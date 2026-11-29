@@ -4,6 +4,7 @@
 struct _rubyDuckDBInitInfo {
     duckdb_init_info info;
     void *init_data_handle;
+    struct table_function_local_state *local_state;
 };
 
 typedef struct _rubyDuckDBInitInfo rubyDuckDBInitInfo;
