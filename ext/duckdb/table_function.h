@@ -10,6 +10,10 @@ struct _rubyDuckDBTableFunction {
 
 typedef struct _rubyDuckDBTableFunction rubyDuckDBTableFunction;
 
+struct table_function_local_state {
+    struct worker_proxy *proxy;
+};
+
 extern VALUE cDuckDBTableFunction;
 rubyDuckDBTableFunction *rbduckdb_get_struct_table_function(VALUE self);
 void rbduckdb_init_table_function(void);
