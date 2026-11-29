@@ -282,6 +282,7 @@ module DuckDBTest
       @connection.query('SELECT * FROM test_function_info_stale()').each.to_a
 
       assert_raises(DuckDB::Error) { saved_func_info.init_data }
+      assert_raises(DuckDB::Error) { saved_func_info.local_init_data }
       assert_raises(DuckDB::Error) { saved_func_info.bind_data }
     end
   end
