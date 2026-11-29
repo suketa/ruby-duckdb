@@ -26,11 +26,6 @@ jobs:
       matrix:
         ruby: ['3.3.14', '3.4.13', '4.0.10', '4.1.0-preview1', 'head']
         duckdb: ['1.4.5', '1.5.6', '2.0.1']
-    env:
-      # Released Bundler is broken on ruby-head and 4.1.0-preview1 due to ruby/ruby#16895.
-      # Use Ruby's bundled Bundler until rubygems/rubygems#9529 is released.
-      BUNDLER_VERSION: ${{ (matrix.ruby == 'head' || matrix.ruby == '4.1.0-preview1') && '0' || '' }}
-
     steps:
     - uses: actions/checkout@v4
 
