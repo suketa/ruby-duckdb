@@ -12,6 +12,7 @@ static VALUE table_function_bind_info__add_result_column(VALUE self, VALUE colum
 static VALUE table_function_bind_info_set_cardinality(VALUE self, VALUE cardinality, VALUE is_exact);
 static VALUE table_function_bind_info_set_bind_data(VALUE self, VALUE data);
 static VALUE table_function_bind_info_set_error(VALUE self, VALUE error);
+static VALUE table_function_bind_info_client_context(VALUE self);
 
 static const rb_data_type_t bind_info_data_type = {
     "DuckDB/TableFunctionBindInfo",
@@ -219,6 +220,22 @@ static VALUE table_function_bind_info_set_error(VALUE self, VALUE error) {
     return self;
 }
 
+/*
+ * call-seq:
+ *   bind_info.client_context -> DuckDB::ClientContext
+ *
+ * Returns the client context associated with the bind phase of the table function.
+ */
+static VALUE table_function_bind_info_client_context(VALUE self) {
+    rubyDuckDBBindInfo *ctx;
+    duckdb_client_context client_context;
+
+    ctx = get_valid_bind_info(self);
+    duckdb_table_function_get_client_context(ctx->bind_info, &client_context);
+
+    return rbduckdb_client_context_new(client_context);
+}
+
 void rbduckdb_init_table_function_bind_info(void) {
 #if 0
     VALUE mDuckDB = rb_define_module("DuckDB");
@@ -232,6 +249,7 @@ void rbduckdb_init_table_function_bind_info(void) {
     rb_define_method(cDuckDBTableFunctionBindInfo, "set_cardinality", table_function_bind_info_set_cardinality, 2);
     rb_define_method(cDuckDBTableFunctionBindInfo, "bind_data=", table_function_bind_info_set_bind_data, 1);
     rb_define_method(cDuckDBTableFunctionBindInfo, "set_error", table_function_bind_info_set_error, 1);
+    rb_define_method(cDuckDBTableFunctionBindInfo, "client_context", table_function_bind_info_client_context, 0);
 
     rb_define_private_method(cDuckDBTableFunctionBindInfo, "_add_result_column", table_function_bind_info__add_result_column, 2);
 }
