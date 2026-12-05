@@ -4,7 +4,7 @@ module DuckDB
   # DuckDB::ClientContext represents a DuckDB client context object.
   #
   # Instances are returned by DuckDB::ScalarFunction::BindInfo#client_context
-  # during the bind phase of a scalar function.
+  # and DuckDB::TableFunction::BindInfo#client_context during the bind phase.
   class ClientContext # rubocop:disable Lint/EmptyClass
   end
 end
