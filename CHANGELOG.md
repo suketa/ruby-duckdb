@@ -4,6 +4,7 @@ All notable changes to this project will be documented in this file.
 
 # Unreleased
 - add `DuckDB::TableFunction::BindInfo#client_context` to return the client context of the bind phase as a `DuckDB::ClientContext` object (wraps `duckdb_table_function_get_client_context`) (issue #1557).
+- fix UDF (scalar, aggregate and table function) queries hanging forever in a forked child process, or after the internal executor thread was killed. The executor is now restarted in the child after `fork`, and when a function is registered after the executor thread ended.
 
 # 2.0.1.0 - 2026-11-27
 - bump up DuckDB 2.0.1 on CI.

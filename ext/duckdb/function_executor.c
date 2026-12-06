@@ -232,8 +232,8 @@ static VALUE request_run(VALUE varg) {
     return rb_ensure(request_run_body, varg, request_signal_done, varg);
 }
 
-/* The executor thread main loop (Ruby thread) */
-static VALUE executor_thread_func(void *data) {
+/* The executor thread main loop. Runs as the body of rb_ensure (see below). */
+static VALUE executor_loop_body(VALUE data) {
     struct executor_wait_data w;
     w.stop = 0;
 
@@ -254,12 +254,47 @@ static VALUE executor_thread_func(void *data) {
     return Qnil;
 }
 
+/*
+ * Runs from rb_ensure when the executor thread ends (Thread#kill, an escaped
+ * exception, VM shutdown), so the next ensure_started starts a new one.
+ */
+static VALUE executor_mark_stopped(VALUE data) {
+    g_executor_started = 0;
+    return Qnil;
+}
+
+/* The executor thread entry point (Ruby thread). */
+static VALUE executor_thread_func(void *data) {
+    return rb_ensure(executor_loop_body, Qnil, executor_mark_stopped, Qnil);
+}
+
+#ifndef _WIN32
+/*
+ * pthread_atfork child handler. The child has none of the parent's threads,
+ * so forget the executor and the proxies and re-create the lock and condvar
+ * (another thread may have held the lock at fork time). Only plain C stores
+ * here: the Ruby VM has not finished its own after-fork work yet. The next
+ * ensure_started starts a new executor in the child.
+ */
+static void executor_atfork_child(void) {
+    sync_mutex_init(&g_executor_lock);
+    sync_cond_init(&g_executor_cond);
+    g_request_list = NULL;
+    g_executor_thread = Qnil;
+    g_executor_started = 0;
+    g_proxy_threads = Qnil;
+}
+#endif
+
 void rbduckdb_function_executor_ensure_started(void) {
     if (g_executor_started) return;
 
     if (!g_sync_initialized) {
         sync_mutex_init(&g_executor_lock);
         sync_cond_init(&g_executor_cond);
+#ifndef _WIN32
+        pthread_atfork(NULL, NULL, executor_atfork_child);
+#endif
         g_sync_initialized = 1;
     }
 
