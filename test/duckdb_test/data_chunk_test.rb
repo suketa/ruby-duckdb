@@ -577,6 +577,92 @@ module DuckDBTest
       assert_equal :integer, vector.logical_type.type
     end
 
+    def test_set_value_raises_if_to_s_reinitializes_chunk
+      chunk = DuckDB::DataChunk.new([DuckDB::LogicalType::VARCHAR])
+      old_vector = chunk.get_vector(0)
+      value = Object.new
+      value.define_singleton_method(:to_s) do
+        chunk.send(:initialize, [DuckDB::LogicalType::VARCHAR])
+        chunk.set_value(0, 0, 'set in to_s')
+        'returned by to_s'
+      end
+
+      assert_raises(DuckDB::Error) { chunk.set_value(0, 0, value) }
+      assert_raises(DuckDB::Error) { old_vector.logical_type }
+
+      chunk.size = 1
+      @conn.execute('CREATE TABLE t_reinit (s VARCHAR)')
+      appender = @conn.appender('t_reinit')
+      appender.append_data_chunk(chunk)
+      appender.close
+
+      assert_equal [['set in to_s']], @conn.query('SELECT * FROM t_reinit').to_a
+    end
+
+    def test_set_value_raises_if_to_int_reinitializes_chunk
+      chunk = DuckDB::DataChunk.new([DuckDB::LogicalType::INTEGER])
+      value = Object.new
+      value.define_singleton_method(:to_int) do
+        chunk.send(:initialize, [DuckDB::LogicalType::VARCHAR])
+        1
+      end
+
+      assert_raises(DuckDB::Error) { chunk.set_value(0, 0, value) }
+      assert_equal :varchar, chunk.get_vector(0).logical_type.type
+    end
+
+    def test_conversion_error_after_reinitialize_is_passed_through
+      chunk = DuckDB::DataChunk.new([DuckDB::LogicalType::INTEGER])
+      value = Object.new
+      value.define_singleton_method(:to_int) do
+        chunk.send(:initialize, [DuckDB::LogicalType::VARCHAR])
+        raise ArgumentError, 'conversion failed'
+      end
+
+      error = assert_raises(ArgumentError) { chunk.set_value(0, 0, value) }
+      assert_equal 'conversion failed', error.message
+    end
+
+    def test_execute_output_runs_data_chunk_initialize
+      original_initialize = DuckDB::DataChunk.instance_method(:initialize)
+      redefine_data_chunk_initialize(proc do |*args|
+        original_initialize.bind_call(self, *args)
+        @default_value = 7
+      end)
+      default_value = nil
+      table_function = stale_output_table_function('test_output_initialize') do |output|
+        default_value = output.instance_variable_get(:@default_value)
+      end
+      @conn.register_table_function(table_function)
+
+      @conn.query('SELECT * FROM test_output_initialize()').each.to_a
+
+      assert_equal 7, default_value
+    ensure
+      redefine_data_chunk_initialize(original_initialize)
+    end
+
+    def test_execute_output_detaches_chunk_created_by_initialize
+      original_initialize = DuckDB::DataChunk.instance_method(:initialize)
+      redefine_data_chunk_initialize(proc do |*|
+        original_initialize.bind_call(self, [DuckDB::LogicalType::INTEGER])
+        @vector_from_initialize = get_vector(0)
+      end)
+      error = nil
+      table_function = stale_output_table_function('test_output_detach') do |output|
+        output.instance_variable_get(:@vector_from_initialize).logical_type
+      rescue DuckDB::Error => e
+        error = e
+      end
+      @conn.register_table_function(table_function)
+
+      @conn.query('SELECT * FROM test_output_detach()').each.to_a
+
+      assert_instance_of DuckDB::Error, error
+    ensure
+      redefine_data_chunk_initialize(original_initialize)
+    end
+
     def test_reinitialize_execute_output_raises
       error = nil
       table_function = stale_output_table_function('test_reinit_output') do |output|
@@ -611,6 +697,14 @@ module DuckDBTest
       @conn.register_table_function(table_function)
       @conn.query('SELECT * FROM size_bounds()').to_a
       error
+    end
+
+    def redefine_data_chunk_initialize(body)
+      verbose = $VERBOSE
+      $VERBOSE = nil
+      DuckDB::DataChunk.define_method(:initialize, body)
+    ensure
+      $VERBOSE = verbose
     end
 
     def time_parts(time)
