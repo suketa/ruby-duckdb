@@ -109,7 +109,7 @@ static void *execute_task_without_gvl(void *ptr) {
  */
 static VALUE pending_result_execute_task(VALUE self) {
     rubyDuckDBPendingResult *ctx = get_live_pending_result(self);
-    rb_thread_call_without_gvl(execute_task_without_gvl, ctx, NULL, NULL);
+    rb_thread_call_without_gvl(execute_task_without_gvl, ctx, RUBY_UBF_IO, 0);
     return Qnil;
 }
 
@@ -166,15 +166,17 @@ static void *execute_pending_without_gvl(void *ptr) {
 static VALUE pending_result_execute_pending(VALUE self) {
     rubyDuckDBPendingResult *ctx;
     rubyDuckDBResult *ctxr;
-    execute_pending_args args;
     VALUE result;
 
     ctx = get_live_pending_result(self);
     result = rbduckdb_create_result();
     ctxr = rbduckdb_get_struct_result(result);
-    args.pending_result = ctx->pending_result;
-    args.out_result = &(ctxr->result);
-    rb_thread_call_without_gvl(execute_pending_without_gvl, &args, NULL, NULL);
+    execute_pending_args args = {
+        .pending_result = ctx->pending_result,
+        .out_result = &(ctxr->result),
+        .retval = DuckDBError,
+    };
+    rb_thread_call_without_gvl(execute_pending_without_gvl, &args, RUBY_UBF_IO, 0);
     if (args.retval == DuckDBError) {
         rb_raise(eDuckDBError, "%s", duckdb_pending_error(ctx->pending_result));
     }
