@@ -3,6 +3,7 @@
 All notable changes to this project will be documented in this file.
 
 # Unreleased
+- fix deadlock when `DuckDB::PendingResult#execute_task` / `#execute_pending` run a query that calls a Ruby UDF on DuckDB worker threads, and when the GC frees an abandoned `DuckDB::PendingResult` while such a query is running.
 - add `DuckDB::TableFunction::BindInfo#client_context` to return the client context of the bind phase as a `DuckDB::ClientContext` object (wraps `duckdb_table_function_get_client_context`) (issue #1557).
 
 # 2.0.1.0 - 2026-11-27

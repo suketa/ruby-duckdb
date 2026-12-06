@@ -1,9 +1,17 @@
 # frozen_string_literal: true
 
 require 'test_helper'
+require 'open3'
 
 module DuckDBTest
   class PendingResultTest < Minitest::Test
+    CHILD_SETUP = <<~RUBY
+      con = DuckDB::Database.open.connect
+      con.query('SET threads=8')
+      con.query('CREATE TABLE t AS SELECT i FROM range(3000000) t(i)')
+      con.register_scalar_function(name: 'plus1', return_type: :bigint, parameter_types: [:bigint]) { |x| x + 1 }
+    RUBY
+
     def setup
       @db = DuckDB::Database.open
       @con = @db.connect
@@ -129,6 +137,54 @@ module DuckDBTest
       pending_result.destroy
 
       assert_equal [[1]], result.to_a
+    end
+
+    # DuckDB hands UDF calls from its worker threads to a Ruby thread, which
+    # needs the GVL; holding it across execute_task/execute_pending deadlocked.
+    # A table (not range()) puts the UDF calls on the worker threads.
+    def test_execute_with_scalar_function_on_worker_threads
+      out = run_child_ruby(<<~RUBY)
+        #{CHILD_SETUP}
+        pending = con.async_query('SELECT sum(plus1(i)) FROM t')
+        pending.execute_task while pending.state == :not_ready
+        puts pending.execute_pending.first.first
+      RUBY
+
+      assert_equal '4500001500000', out.strip
+    end
+
+    # The GC freed a running pending result holding the GVL, while the
+    # workers waited for it to run the UDF.
+    def test_gc_of_abandoned_pending_result_with_scalar_function
+      out = run_child_ruby(<<~RUBY)
+        #{CHILD_SETUP}
+        def abandon(con)
+          pending = con.async_query('SELECT sum(plus1(i)) FROM t')
+          3.times { pending.execute_task }
+          nil
+        end
+        # In a thread so no stale stack slot keeps the pending result alive.
+        Thread.new { abandon(con) }.join
+        GC.start
+        puts con.query('SELECT 42').first.first
+      RUBY
+
+      assert_equal '42', out.strip
+    end
+
+    private
+
+    # Runs script in a child ruby and returns its output. Fails if the child
+    # exits non-zero or outlives timeout (it is killed then).
+    def run_child_ruby(script, timeout: 60)
+      lib = File.expand_path('../../lib', __dir__)
+      Open3.popen2e(RbConfig.ruby, '-I', lib, '-rduckdb', '-e', script) do |stdin, out, wait_thr|
+        stdin.close
+        Process.kill(:KILL, wait_thr.pid) unless wait_thr.join(timeout)
+        output = out.read
+        flunk "child ruby failed (#{wait_thr.value}):\n#{output}" unless wait_thr.value.success?
+        output
+      end
     end
   end
 end
