@@ -68,14 +68,14 @@ static VALUE expression_foldable_p(VALUE self) {
  */
 static VALUE expression__fold(VALUE self, VALUE client_context) {
     rubyDuckDBExpression *expr_ctx;
-    duckdb_client_context client_context_ptr;
+    duckdb_client_context duckdb_ctx;
     duckdb_value out_value = NULL;
     duckdb_error_data error_data;
 
     TypedData_Get_Struct(self, rubyDuckDBExpression, &expression_data_type, expr_ctx);
-    client_context_ptr = rbduckdb_get_client_context(client_context);
+    duckdb_ctx = rbduckdb_get_valid_client_context(client_context);
 
-    error_data = duckdb_expression_fold(client_context_ptr, expr_ctx->expression, &out_value);
+    error_data = duckdb_expression_fold(duckdb_ctx, expr_ctx->expression, &out_value);
 
     if (duckdb_error_data_has_error(error_data)) {
         VALUE msg = rb_str_new_cstr(duckdb_error_data_message(error_data));

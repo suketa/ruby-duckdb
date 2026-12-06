@@ -40,9 +40,13 @@ VALUE rbduckdb_client_context_new(duckdb_client_context client_context) {
  * Destroys the duckdb_client_context held by +obj+ and marks +obj+ as no
  * longer usable. Called when the bind callback that created it returns,
  * because the underlying context may be freed after that.
+ * Does nothing if +obj+ is nil (no client context was created).
  */
 void rbduckdb_client_context_invalidate(VALUE obj) {
     rubyDuckDBClientContext *ctx;
+    if (NIL_P(obj)) {
+        return;
+    }
     TypedData_Get_Struct(obj, rubyDuckDBClientContext, &client_context_data_type, ctx);
     if (ctx->client_context) {
         duckdb_destroy_client_context(&(ctx->client_context));
@@ -54,7 +58,7 @@ void rbduckdb_client_context_invalidate(VALUE obj) {
  * Returns the duckdb_client_context held by +obj+, raising DuckDB::Error if
  * it has been invalidated (i.e. used after the bind callback has returned).
  */
-duckdb_client_context rbduckdb_get_client_context(VALUE obj) {
+duckdb_client_context rbduckdb_get_valid_client_context(VALUE obj) {
     rubyDuckDBClientContext *ctx;
     TypedData_Get_Struct(obj, rubyDuckDBClientContext, &client_context_data_type, ctx);
     if (ctx->client_context == NULL) {
@@ -70,7 +74,7 @@ duckdb_client_context rbduckdb_get_client_context(VALUE obj) {
  * Returns the connection id of the client context.
  */
 static VALUE client_context_connection_id(VALUE self) {
-    return ULL2NUM(duckdb_client_context_get_connection_id(rbduckdb_get_client_context(self)));
+    return ULL2NUM(duckdb_client_context_get_connection_id(rbduckdb_get_valid_client_context(self)));
 }
 
 void rbduckdb_init_client_context(void) {

@@ -3,6 +3,7 @@
 VALUE cDuckDBTableFunctionBindInfo;
 
 static void mark(void *ctx);
+static void compact(void *ctx);
 static void deallocate(void *ctx);
 static VALUE allocate(VALUE klass);
 static size_t memsize(const void *p);
@@ -17,13 +18,18 @@ static VALUE table_function_bind_info_client_context(VALUE self);
 
 static const rb_data_type_t bind_info_data_type = {
     "DuckDB/TableFunctionBindInfo",
-    {mark, deallocate, memsize,},
+    {mark, deallocate, memsize, compact},
     0, 0, RUBY_TYPED_FREE_IMMEDIATELY | RUBY_TYPED_WB_PROTECTED
 };
 
 static void mark(void *ctx) {
     rubyDuckDBBindInfo *p = (rubyDuckDBBindInfo *)ctx;
-    rb_gc_mark(p->client_context);
+    rb_gc_mark_movable(p->client_context);
+}
+
+static void compact(void *ctx) {
+    rubyDuckDBBindInfo *p = (rubyDuckDBBindInfo *)ctx;
+    p->client_context = rb_gc_location(p->client_context);
 }
 
 static void deallocate(void *ctx) {
@@ -56,10 +62,7 @@ void rbduckdb_table_function_bind_info_invalidate(VALUE obj) {
     rubyDuckDBBindInfo *ctx;
     TypedData_Get_Struct(obj, rubyDuckDBBindInfo, &bind_info_data_type, ctx);
     ctx->bind_info = NULL;
-    if (!NIL_P(ctx->client_context)) {
-        rbduckdb_client_context_invalidate(ctx->client_context);
-        RB_OBJ_WRITE(obj, &ctx->client_context, Qnil);
-    }
+    rbduckdb_client_context_invalidate(ctx->client_context);
 }
 
 /*

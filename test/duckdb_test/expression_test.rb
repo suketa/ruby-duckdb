@@ -294,6 +294,8 @@ module DuckDBTest
 
     # Registers a scalar function, executes sql, and returns
     # [expression, client_context] captured from the first argument during bind.
+    # The returned client_context is already invalidated (the bind callback has
+    # returned); use fold_argument_of to fold.
     # +return_type+ defaults to +type+ but can be overridden when the parameter
     # type is not valid as a scalar function return type (e.g. :timestamp_s).
     # +function+ is the body passed to set_function; defaults to a pass-through.
