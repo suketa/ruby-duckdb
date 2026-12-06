@@ -412,6 +412,7 @@ static void execute_execute_callback_protected(void *user_data) {
     func_info_ctx->info = darg->info;
 
     data_chunk_obj = rb_class_new_instance(0, NULL, cDuckDBDataChunk);
+    rbduckdb_data_chunk_invalidate(data_chunk_obj);
     data_chunk_ctx = rbduckdb_get_struct_data_chunk(data_chunk_obj);
     data_chunk_ctx->data_chunk = darg->output;
 

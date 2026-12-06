@@ -301,6 +301,22 @@ static duckdb_logical_type column_type(rubyDuckDBDataChunk *ctx, idx_t col_idx) 
     return ctx->column_types[col_idx];
 }
 
+struct current_vector_arg {
+    VALUE self;
+    uint64_t generation;
+    idx_t col;
+};
+
+static duckdb_vector current_vector(void *user_data) {
+    struct current_vector_arg *arg = (struct current_vector_arg *)user_data;
+    rubyDuckDBDataChunk *ctx = get_valid_data_chunk(arg->self);
+
+    if (ctx->generation != arg->generation) {
+        rb_raise(eDuckDBError, "DuckDB::DataChunk was re-initialized while set_value was converting the value");
+    }
+    return duckdb_data_chunk_get_vector(ctx->data_chunk, arg->col);
+}
+
 /*
  * call-seq:
  *   data_chunk.set_value(col_idx, row_idx, value) -> value
@@ -313,15 +329,15 @@ static duckdb_logical_type column_type(rubyDuckDBDataChunk *ctx, idx_t col_idx) 
  *   output.set_value(1, 0, 'Alice')  # column 1, row 0
  *   output.set_value(0, 1, nil)      # NULL
  *
- * Raises IndexError if +col_idx+ or +row_idx+ is out of range, and
- * ArgumentError if the column type is not supported.
+ * Raises IndexError if +col_idx+ or +row_idx+ is out of range,
+ * ArgumentError if the column type is not supported, and DuckDB::Error if
+ * the data chunk was re-initialized while +value+ was being converted.
+ * An exception raised by the conversion itself is passed through.
  */
 static VALUE data_chunk_set_value(VALUE self, VALUE col_idx, VALUE row_idx, VALUE value) {
     rubyDuckDBDataChunk *ctx;
     idx_t col;
     idx_t row;
-    duckdb_vector vector;
-    duckdb_logical_type type;
 
     /* Convert arguments first: to_int may run Ruby code. */
     if (NUM2LL(col_idx) < 0) {
@@ -341,9 +357,8 @@ static VALUE data_chunk_set_value(VALUE self, VALUE col_idx, VALUE row_idx, VALU
                  (unsigned long long)row, (unsigned long long)duckdb_vector_size());
     }
 
-    vector = duckdb_data_chunk_get_vector(ctx->data_chunk, col);
-    type = column_type(ctx, col);
-    rbduckdb_vector_set_value_at(vector, type, row, value);
+    struct current_vector_arg arg = {self, ctx->generation, col};
+    rbduckdb_vector_set_value_later(column_type(ctx, col), row, value, current_vector, &arg);
 
     return value;
 }
