@@ -4,6 +4,7 @@ All notable changes to this project will be documented in this file.
 
 # Unreleased
 - add `DuckDB::TableFunction::BindInfo#client_context` to return the client context of the bind phase as a `DuckDB::ClientContext` object (wraps `duckdb_table_function_get_client_context`) (issue #1557).
+- fix out-of-bounds memory access: `DuckDB::Vector#assign_string_element`, `#assign_string_element_len` and `#set_validity` now raise `IndexError` when the index is `DuckDB.vector_size` or larger, `DuckDB::DataChunk#size=` raises `ArgumentError` when the size exceeds `DuckDB.vector_size`, and `DuckDB::Appender#append_varchar_length` raises `ArgumentError` when the length exceeds the string's bytesize.
 
 # 2.0.1.0 - 2026-11-27
 - bump up DuckDB 2.0.1 on CI.

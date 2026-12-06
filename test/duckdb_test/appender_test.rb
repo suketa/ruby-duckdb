@@ -517,6 +517,20 @@ module DuckDBTest
       end
     end
 
+    def test_append_varchar_length_accepts_bytesize
+      assert_duckdb_appender('ありがとう', 'VARCHAR') do |appender|
+        appender.append_varchar_length('ありがとう', 'ありがとう'.bytesize)
+      end
+    end
+
+    def test_append_varchar_length_raises_argument_error_beyond_bytesize
+      create_appender('col VARCHAR')
+
+      assert_raises(ArgumentError) { @appender.append_varchar_length('foo', 4) }
+    ensure
+      safe_drop_table
+    end
+
     def test_append_blob
       data = "\0\1\2\3\4\5"
       value = DuckDB::Blob.new(data)
