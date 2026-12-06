@@ -56,7 +56,7 @@ module DuckDBTest
     # Expression#fold(client_context) evaluates a foldable expression at
     # planning time and returns a native Ruby object holding the constant result.
     # The client_context is obtained from bind_info.client_context inside the
-    # scalar function bind callback.
+    # scalar function bind callback, and can only be used there.
     # Calling fold on a non-foldable expression raises DuckDB::Error.
     #
     # Usage:
@@ -67,25 +67,19 @@ module DuckDBTest
     #   end
 
     def test_fold_returns_integer_for_integer_literal
-      expr, client_context = bind_argument_of('test_fold_int', :integer, 'SELECT test_fold_int(42)')
-
-      value = expr.fold(client_context)
+      value = fold_argument_of('test_fold_int', :integer, 'SELECT test_fold_int(42)')
 
       assert_equal 42, value
     end
 
     def test_fold_returns_string_for_varchar_literal
-      expr, client_context = bind_argument_of('test_fold_str', :varchar, "SELECT test_fold_str('hello')")
-
-      value = expr.fold(client_context)
+      value = fold_argument_of('test_fold_str', :varchar, "SELECT test_fold_str('hello')")
 
       assert_equal 'hello', value
     end
 
     def test_fold_returns_integer_for_constant_arithmetic
-      expr, client_context = bind_argument_of('test_fold_arith', :bigint, 'SELECT test_fold_arith((40 + 2)::BIGINT)')
-
-      value = expr.fold(client_context)
+      value = fold_argument_of('test_fold_arith', :bigint, 'SELECT test_fold_arith((40 + 2)::BIGINT)')
 
       assert_equal 42, value
     end
@@ -93,18 +87,16 @@ module DuckDBTest
     def test_fold_raises_for_non_foldable_expression
       @conn.execute('CREATE TABLE t_fold_col (x INTEGER)')
       @conn.execute('INSERT INTO t_fold_col VALUES (1)')
-      expr, client_context = bind_argument_of('test_fold_col', :integer, 'SELECT test_fold_col(x) FROM t_fold_col')
-
-      assert_raises(DuckDB::Error) { expr.fold(client_context) }
+      assert_raises(DuckDB::Error) do
+        fold_argument_of('test_fold_col', :integer, 'SELECT test_fold_col(x) FROM t_fold_col')
+      end
     end
 
     def test_fold_returns_time_for_timestamp_literal # rubocop:disable Minitest/MultipleAssertions
-      expr, client_context = bind_argument_of(
+      value = fold_argument_of(
         'test_fold_ts', :timestamp,
         "SELECT test_fold_ts('2025-01-15 12:34:56.123456'::TIMESTAMP)"
       )
-
-      value = expr.fold(client_context)
 
       assert_instance_of Time, value
       assert_equal 2025,    value.year
@@ -117,12 +109,10 @@ module DuckDBTest
     end
 
     def test_fold_returns_date_for_date_literal # rubocop:disable Minitest/MultipleAssertions
-      expr, client_context = bind_argument_of(
+      value = fold_argument_of(
         'test_fold_date', :date,
         "SELECT test_fold_date('2025-06-30'::DATE)"
       )
-
-      value = expr.fold(client_context)
 
       assert_instance_of Date, value
       assert_equal 2025, value.year
@@ -131,12 +121,10 @@ module DuckDBTest
     end
 
     def test_fold_returns_time_for_time_literal # rubocop:disable Minitest/MultipleAssertions
-      expr, client_context = bind_argument_of(
+      value = fold_argument_of(
         'test_fold_time', :time,
         "SELECT test_fold_time('12:34:56.123456'::TIME)"
       )
-
-      value = expr.fold(client_context)
 
       assert_instance_of Time, value
       assert_equal 12,      value.hour
@@ -146,14 +134,12 @@ module DuckDBTest
     end
 
     def test_fold_returns_time_for_timestamp_s_literal # rubocop:disable Minitest/MultipleAssertions
-      expr, client_context = bind_argument_of(
+      value = fold_argument_of(
         'test_fold_ts_s', :timestamp_s,
         "SELECT test_fold_ts_s('2025-03-15 08:30:45'::TIMESTAMP_S)",
         return_type: :bigint,
         function: ->(_v) { 0 }
       )
-
-      value = expr.fold(client_context)
 
       assert_instance_of Time, value
       assert_equal 2025, value.year
@@ -165,14 +151,12 @@ module DuckDBTest
     end
 
     def test_fold_returns_time_for_timestamp_ms_literal # rubocop:disable Minitest/MultipleAssertions
-      expr, client_context = bind_argument_of(
+      value = fold_argument_of(
         'test_fold_ts_ms', :timestamp_ms,
         "SELECT test_fold_ts_ms('2025-06-20 14:22:33'::TIMESTAMP_MS)",
         return_type: :bigint,
         function: ->(_v) { 0 }
       )
-
-      value = expr.fold(client_context)
 
       assert_instance_of Time, value
       assert_equal 2025, value.year
@@ -184,14 +168,12 @@ module DuckDBTest
     end
 
     def test_fold_returns_time_for_timestamp_ns_literal # rubocop:disable Minitest/MultipleAssertions
-      expr, client_context = bind_argument_of(
+      value = fold_argument_of(
         'test_fold_ts_ns', :timestamp_ns,
         "SELECT test_fold_ts_ns('2025-09-10 20:11:59'::TIMESTAMP_NS)",
         return_type: :bigint,
         function: ->(_v) { 0 }
       )
-
-      value = expr.fold(client_context)
 
       assert_instance_of Time, value
       assert_equal 2025, value.year
@@ -203,14 +185,12 @@ module DuckDBTest
     end
 
     def test_fold_returns_time_for_time_tz_literal # rubocop:disable Minitest/MultipleAssertions
-      expr, client_context = bind_argument_of(
+      value = fold_argument_of(
         'test_fold_time_tz', :time_tz,
         "SELECT test_fold_time_tz('08:30:45+05:30'::TIMETZ)",
         return_type: :bigint,
         function: ->(_v) { 0 }
       )
-
-      value = expr.fold(client_context)
 
       assert_instance_of Time, value
       assert_equal 8,     value.hour
@@ -220,14 +200,12 @@ module DuckDBTest
     end
 
     def test_fold_returns_time_for_timestamp_tz_literal # rubocop:disable Minitest/MultipleAssertions
-      expr, client_context = bind_argument_of(
+      value = fold_argument_of(
         'test_fold_ts_tz', :timestamp_tz,
         "SELECT test_fold_ts_tz('2025-06-15 10:30:45+00'::TIMESTAMPTZ)",
         return_type: :bigint,
         function: ->(_v) { 0 }
       )
-
-      value = expr.fold(client_context)
 
       assert_instance_of Time, value
       assert_equal 2025, value.year
@@ -240,42 +218,36 @@ module DuckDBTest
     end
 
     def test_fold_returns_integer_for_hugeint_literal
-      expr, client_context = bind_argument_of(
+      value = fold_argument_of(
         'test_fold_hugeint', :hugeint,
         'SELECT test_fold_hugeint(18446744073709551616::HUGEINT)',
         return_type: :bigint,
         function: ->(_v) { 0 }
       )
 
-      value = expr.fold(client_context)
-
       assert_instance_of Integer, value
       assert_equal 18_446_744_073_709_551_616, value
     end
 
     def test_fold_returns_integer_for_uhugeint_literal
-      expr, client_context = bind_argument_of(
+      value = fold_argument_of(
         'test_fold_uhugeint', :uhugeint,
         'SELECT test_fold_uhugeint(170141183460469231731687303715884105728::UHUGEINT)',
         return_type: :bigint,
         function: ->(_v) { 0 }
       )
 
-      value = expr.fold(client_context)
-
       assert_instance_of Integer, value
       assert_equal 170_141_183_460_469_231_731_687_303_715_884_105_728, value
     end
 
     def test_fold_returns_interval_for_interval_literal # rubocop:disable Minitest/MultipleAssertions
-      expr, client_context = bind_argument_of(
+      value = fold_argument_of(
         'test_fold_interval', :interval,
         "SELECT test_fold_interval('1 year 2 months 3 days 04:05:06'::INTERVAL)",
         return_type: :bigint,
         function: ->(_v) { 0 }
       )
-
-      value = expr.fold(client_context)
 
       assert_instance_of DuckDB::Interval, value
       assert_equal 14,             value.interval_months
@@ -284,19 +256,41 @@ module DuckDBTest
     end
 
     def test_fold_returns_string_for_uuid_literal
-      expr, client_context = bind_argument_of(
+      value = fold_argument_of(
         'test_fold_uuid', :uuid,
         "SELECT test_fold_uuid('550e8400-e29b-41d4-a716-446655440000'::UUID)",
         return_type: :varchar,
         function: ->(_v) { '' }
       )
 
-      value = expr.fold(client_context)
-
       assert_equal '550e8400-e29b-41d4-a716-446655440000', value
     end
 
+    def test_fold_with_client_context_used_after_bind_callback_raises
+      expr, client_context = bind_argument_of('test_fold_stale_ctx', :integer, 'SELECT test_fold_stale_ctx(42)')
+
+      assert_raises(DuckDB::Error) { expr.fold(client_context) }
+    end
+
     private
+
+    # Like bind_argument_of, but folds the first argument inside the bind callback
+    # (a client context is only valid there) and returns the folded value.
+    # A DuckDB::Error raised by fold is re-raised here.
+    def fold_argument_of(func_name, type, sql, return_type: type, function: ->(v) { v })
+      value = error = nil
+      sf = build_scalar_function(func_name, type, return_type: return_type, function: function)
+      sf.set_bind do |b|
+        value = b.get_argument(0).fold(b.client_context)
+      rescue DuckDB::Error => e
+        error = e
+      end
+      @conn.register_scalar_function(sf)
+      @conn.execute(sql)
+      raise error if error
+
+      value
+    end
 
     # Registers a scalar function, executes sql, and returns
     # [expression, client_context] captured from the first argument during bind.

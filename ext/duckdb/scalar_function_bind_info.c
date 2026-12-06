@@ -2,6 +2,7 @@
 
 VALUE cDuckDBScalarFunctionBindInfo;
 
+static void mark(void *ctx);
 static void deallocate(void *ctx);
 static VALUE allocate(VALUE klass);
 static size_t memsize(const void *p);
@@ -12,9 +13,14 @@ static VALUE scalar_function_bind_info_client_context(VALUE self);
 
 static const rb_data_type_t scalar_function_bind_info_data_type = {
     "DuckDB/ScalarFunction/BindInfo",
-    {NULL, deallocate, memsize,},
+    {mark, deallocate, memsize,},
     0, 0, RUBY_TYPED_FREE_IMMEDIATELY | RUBY_TYPED_WB_PROTECTED
 };
+
+static void mark(void *ctx) {
+    rubyDuckDBScalarFunctionBindInfo *p = (rubyDuckDBScalarFunctionBindInfo *)ctx;
+    rb_gc_mark(p->client_context);
+}
 
 static void deallocate(void *ctx) {
     rubyDuckDBScalarFunctionBindInfo *p = (rubyDuckDBScalarFunctionBindInfo *)ctx;
@@ -23,7 +29,9 @@ static void deallocate(void *ctx) {
 
 static VALUE allocate(VALUE klass) {
     rubyDuckDBScalarFunctionBindInfo *ctx;
-    return TypedData_Make_Struct(klass, rubyDuckDBScalarFunctionBindInfo, &scalar_function_bind_info_data_type, ctx);
+    VALUE obj = TypedData_Make_Struct(klass, rubyDuckDBScalarFunctionBindInfo, &scalar_function_bind_info_data_type, ctx);
+    ctx->client_context = Qnil;
+    return obj;
 }
 
 static size_t memsize(const void *p) {
@@ -46,6 +54,10 @@ void rbduckdb_scalar_function_bind_info_invalidate(VALUE obj) {
     rubyDuckDBScalarFunctionBindInfo *ctx;
     TypedData_Get_Struct(obj, rubyDuckDBScalarFunctionBindInfo, &scalar_function_bind_info_data_type, ctx);
     ctx->bind_info = NULL;
+    if (!NIL_P(ctx->client_context)) {
+        rbduckdb_client_context_invalidate(ctx->client_context);
+        RB_OBJ_WRITE(obj, &ctx->client_context, Qnil);
+    }
 }
 
 /*
@@ -116,13 +128,18 @@ static VALUE scalar_function_bind_info__get_argument(VALUE self, VALUE index) {
  *   bind_info.client_context -> DuckDB::ClientContext
  *
  * Returns the client context associated with the bind phase of the scalar function.
+ * The client context can only be used inside the bind callback.
  */
 static VALUE scalar_function_bind_info_client_context(VALUE self) {
     rubyDuckDBScalarFunctionBindInfo *ctx;
     duckdb_client_context client_context;
     ctx = get_valid_bind_info(self);
-    duckdb_scalar_function_get_client_context(ctx->bind_info, &client_context);
-    return rbduckdb_client_context_new(client_context);
+    if (NIL_P(ctx->client_context)) {
+        duckdb_scalar_function_get_client_context(ctx->bind_info, &client_context);
+        /* Kept so that it is invalidated together with this BindInfo. */
+        RB_OBJ_WRITE(self, &ctx->client_context, rbduckdb_client_context_new(client_context));
+    }
+    return ctx->client_context;
 }
 
 void rbduckdb_init_scalar_function_bind_info(void) {
