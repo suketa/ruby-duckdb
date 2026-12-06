@@ -913,7 +913,8 @@ module DuckDBTest
     def test_scalar_function_works_after_executor_thread_killed
       script = <<~RUBY
         require 'duckdb'
-        con = DuckDB::Database.open.connect
+        db = DuckDB::Database.open
+        con = db.connect
         con.execute('SET threads=8')
         con.execute('CREATE TABLE t AS SELECT i FROM range(3000000) t(i)')
         con.register_scalar_function(name: 'plus1', return_type: :bigint, parameter_types: [:bigint]) { |x| x + 1 }
@@ -921,6 +922,8 @@ module DuckDBTest
         (Thread.list - [Thread.current]).each(&:kill).each(&:join)
         con.register_scalar_function(name: 'plus2', return_type: :bigint, parameter_types: [:bigint]) { |x| x + 2 }
         puts con.execute('SELECT SUM(plus2(i)) FROM t').first.first
+        con.close
+        db.close
       RUBY
       lib = File.expand_path('../../lib', __dir__)
       out = run_child_ruby(['-I', lib, '-e', script], timeout: 60)
