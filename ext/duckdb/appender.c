@@ -333,9 +333,14 @@ static VALUE appender__append_varchar(VALUE self, VALUE val) {
 
 /* :nodoc: */
 static VALUE appender__append_varchar_length(VALUE self, VALUE val, VALUE len) {
-
-    char *pval = StringValuePtr(val);
+    /* Convert len first: to_int may run Ruby code that changes val. */
     idx_t length = (idx_t)NUM2ULL(len);
+    char *pval = StringValuePtr(val);
+
+    if (length > (idx_t)RSTRING_LEN(val)) {
+        rb_raise(rb_eArgError, "length %llu exceeds the string bytesize (%ld)",
+                 (unsigned long long)length, RSTRING_LEN(val));
+    }
 
     return state_to_rbool(duckdb_append_varchar_length(appender_of(self), pval, length));
 }

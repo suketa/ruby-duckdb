@@ -42,6 +42,32 @@ module DuckDBTest
       assert_predicate(time, :utc?)
     end
 
+    # Europe/Berlin is UTC+1 on 1970-01-01 but UTC+2 in summer, so these
+    # catch conversions that apply the epoch's UTC offset to a DST date.
+    def test_timestamp_s_in_dst_keeps_wall_clock_in_local_timezone
+      @conn.execute('CREATE TABLE test (value TIMESTAMP_S);')
+      @conn.execute("INSERT INTO test VALUES ('2024-06-15 12:34:56');")
+      time = @conn.execute('SELECT value FROM test;').each.to_a.first.first
+
+      assert_equal(Time.local(2024, 6, 15, 12, 34, 56), time)
+    end
+
+    def test_timestamp_ms_in_dst_keeps_wall_clock_in_local_timezone
+      @conn.execute('CREATE TABLE test (value TIMESTAMP_MS);')
+      @conn.execute("INSERT INTO test VALUES ('2024-06-15 12:34:56.789');")
+      time = @conn.execute('SELECT value FROM test;').each.to_a.first.first
+
+      assert_equal(Time.local(2024, 6, 15, 12, 34, 56, 789_000), time)
+    end
+
+    def test_timestamp_ns_in_dst_keeps_wall_clock_in_local_timezone
+      @conn.execute('CREATE TABLE test (value TIMESTAMP_NS);')
+      @conn.execute("INSERT INTO test VALUES ('2024-06-15 12:34:56.123456789');")
+      time = @conn.execute('SELECT value FROM test;').each.to_a.first.first
+
+      assert_equal(Time.local(2024, 6, 15, 12, 34, 56, Rational(123_456_789, 1000)), time)
+    end
+
     def test_timestamp_ms_respects_default_timezone_utc
       DuckDB.default_timezone = :utc
 
