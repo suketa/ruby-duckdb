@@ -50,7 +50,7 @@ jobs:
 
     - name: duckdb cache
       id: duckdb-cache
-      uses: actions/cache@v4
+      uses: actions/cache@v6
       with:
         path: libduckdb-linux-amd64
         key: ${{ runner.os }}-duckdb-v${{ matrix.duckdb }}
