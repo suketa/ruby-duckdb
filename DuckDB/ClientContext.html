@@ -542,7 +542,7 @@
     
 <p><a href="ClientContext.html"><code>DuckDB::ClientContext</code></a> represents a <a href="../DuckDB.html"><code>DuckDB</code></a> client context object.</p>
 
-<p>Instances are returned by DuckDB::ScalarFunction::BindInfo#client_context and DuckDB::TableFunction::BindInfo#client_context during the bind phase.</p>
+<p>Instances are returned by DuckDB::ScalarFunction::BindInfo#client_context and DuckDB::TableFunction::BindInfo#client_context during the bind phase. They can only be used inside the bind callback: after it returns, their methods raise <a href="Error.html"><code>DuckDB::Error</code></a>. They cannot be created with ClientContext.new.</p>
 
   </section>
 
@@ -595,9 +595,7 @@
           </div>
           <div class="method-source-code" id="connection_id-source">
             <pre class="c" data-language="c">static VALUE client_context_connection_id(VALUE self) {
-    rubyDuckDBClientContext *ctx;
-    TypedData_Get_Struct(self, rubyDuckDBClientContext, &amp;client_context_data_type, ctx);
-    return ULL2NUM(duckdb_client_context_get_connection_id(ctx-&gt;client_context));
+    return ULL2NUM(duckdb_client_context_get_connection_id(rbduckdb_get_valid_client_context(self)));
 }</pre>
           </div>
 
