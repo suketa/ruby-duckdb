@@ -11,7 +11,7 @@
   <meta name="keywords" content="ruby,documentation,CHANGELOG">
   <meta
     name="description"
-    content="CHANGELOG: Changelog All notable changes to this project will be documented in this file. Unreleased - fix `TIMESTAMP_S`, `TIMESTAMP_MS` and `TIMESTAMP_NS` valu"
+    content="CHANGELOG: Changelog All notable changes to this project will be documented in this file. PendingResult` while such a query is running."
   >
 
 
@@ -23,7 +23,7 @@
 
 
 
-    <meta property="og:description" content="Changelog All notable changes to this project will be documented in this file. Unreleased - fix `TIMESTAMP_S`, `TIMESTAMP_MS` and `TIMESTAMP_NS` valu">
+    <meta property="og:description" content="Changelog All notable changes to this project will be documented in this file. PendingResult` while such a query is running.">
 
 
 
@@ -35,7 +35,7 @@
 
 
 
-    <meta name="twitter:description" content="Changelog All notable changes to this project will be documented in this file. Unreleased - fix `TIMESTAMP_S`, `TIMESTAMP_MS` and `TIMESTAMP_NS` valu">
+    <meta name="twitter:description" content="Changelog All notable changes to this project will be documented in this file. PendingResult` while such a query is running.">
 
 
 
@@ -473,6 +473,8 @@
 
 <h1 id="label-Unreleased"><a href="#label-Unreleased">Unreleased</a></h1>
 <ul><li>
+<p>fix deadlock when <a href="DuckDB/PendingResult.html#method-i-execute_task"><code>DuckDB::PendingResult#execute_task</code></a> / execute_pending run a query that calls a Ruby UDF on <a href="DuckDB.html"><code>DuckDB</code></a> worker threads, and when the GC frees an abandoned <a href="DuckDB/PendingResult.html"><code>DuckDB::PendingResult</code></a> while such a query is running.</p>
+</li><li>
 <p>fix <code>TIMESTAMP_S</code>, <code>TIMESTAMP_MS</code> and <code>TIMESTAMP_NS</code> values being returned with the wrong wall-clock time (e.g. one hour off for dates in daylight saving time) when <a href="DuckDB.html#attribute-c-default_timezone"><code>DuckDB.default_timezone</code></a> is <code>:local</code> and the local UTC offset differs from the one on 1970-01-01. The values now match <code>TIMESTAMP</code> (issue #1574).</p>
 </li><li>
 <p>add <code>DuckDB::TableFunction::BindInfo#client_context</code> to return the client context of the bind phase as a <a href="DuckDB/ClientContext.html"><code>DuckDB::ClientContext</code></a> object (wraps <code>duckdb_table_function_get_client_context</code>) (issue #1557).</p>

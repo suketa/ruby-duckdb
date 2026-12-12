@@ -810,7 +810,13 @@
     ctx = get_live_pending_result(self);
     result = rbduckdb_create_result();
     ctxr = rbduckdb_get_struct_result(result);
-    if (duckdb_execute_pending(ctx-&gt;pending_result, &amp;(ctxr-&gt;result)) == DuckDBError) {
+    execute_pending_args args = {
+        .pending_result = ctx-&gt;pending_result,
+        .out_result = &amp;(ctxr-&gt;result),
+        .retval = DuckDBError,
+    };
+    rb_thread_call_without_gvl(execute_pending_without_gvl, &amp;args, RUBY_UBF_IO, 0);
+    if (args.retval == DuckDBError) {
         rb_raise(eDuckDBError, &quot;%s&quot;, duckdb_pending_error(ctx-&gt;pending_result));
     }
     return result;
@@ -865,7 +871,7 @@
           <div class="method-source-code" id="execute_task-source">
             <pre class="c" data-language="c">static VALUE pending_result_execute_task(VALUE self) {
     rubyDuckDBPendingResult *ctx = get_live_pending_result(self);
-    ctx-&gt;state = duckdb_pending_execute_task(ctx-&gt;pending_result);
+    rb_thread_call_without_gvl(execute_task_without_gvl, ctx, RUBY_UBF_IO, 0);
     return Qnil;
 }</pre>
           </div>
