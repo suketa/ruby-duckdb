@@ -27,7 +27,7 @@ jobs:
         ruby: ['3.3.14', '3.4.13', '4.0.10', '4.1.0-preview1', 'head']
         duckdb: ['1.4.5', '1.5.6', '2.0.1']
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
 
     - name: Set up Ruby
       uses: ruby/setup-ruby@v1
@@ -37,7 +37,7 @@ jobs:
 
     - name: duckdb cache
       id: duckdb-cache
-      uses: actions/cache@v4
+      uses: actions/cache@v6
       with:
         path: libduckdb-osx-universal
         key: ${{ runner.os }}-duckdb-v${{ matrix.duckdb }}
