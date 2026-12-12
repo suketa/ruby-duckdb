@@ -3,6 +3,7 @@
 All notable changes to this project will be documented in this file.
 
 # Unreleased
+- fix deadlock when `DuckDB::PendingResult#execute_task` / `#execute_pending` run a query that calls a Ruby UDF on DuckDB worker threads, and when the GC frees an abandoned `DuckDB::PendingResult` while such a query is running.
 - fix `TIMESTAMP_S`, `TIMESTAMP_MS` and `TIMESTAMP_NS` values being returned with the wrong wall-clock time (e.g. one hour off for dates in daylight saving time) when `DuckDB.default_timezone` is `:local` and the local UTC offset differs from the one on 1970-01-01. The values now match `TIMESTAMP` (issue #1574).
 - add `DuckDB::TableFunction::BindInfo#client_context` to return the client context of the bind phase as a `DuckDB::ClientContext` object (wraps `duckdb_table_function_get_client_context`) (issue #1557).
 - fix UDF (scalar, aggregate and table function) queries hanging forever in a forked child process, or after the internal executor thread was killed. The executor is now restarted in the child after `fork`, and when a function callback is set (`set_function` and the like) after the executor thread ended.
