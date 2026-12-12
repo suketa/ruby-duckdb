@@ -73,6 +73,13 @@ static rubyDuckDBVector *get_valid_vector(VALUE self) {
     return ctx;
 }
 
+static void check_row_index(idx_t idx) {
+    if (idx >= duckdb_vector_size()) {
+        rb_raise(rb_eIndexError, "row index %llu out of range (vector size is %llu)",
+                 (unsigned long long)idx, (unsigned long long)duckdb_vector_size());
+    }
+}
+
 /*
  * call-seq:
  *   vector.get_data -> Integer (pointer address)
@@ -134,6 +141,7 @@ static VALUE vector_assign_string_element(VALUE self, VALUE index, VALUE str) {
     idx = NUM2ULL(index);
     string_val = StringValueCStr(str);
     ctx = get_valid_vector(self);
+    check_row_index(idx);
 
     duckdb_vector_assign_string_element(ctx->vector, idx, string_val);
 
@@ -160,6 +168,7 @@ static VALUE vector_assign_string_element_len(VALUE self, VALUE index, VALUE str
     string_val = StringValuePtr(str);
     str_len = RSTRING_LEN(str);
     ctx = get_valid_vector(self);
+    check_row_index(idx);
 
     duckdb_vector_assign_string_element_len(ctx->vector, idx, string_val, str_len);
 
@@ -204,6 +213,7 @@ static VALUE vector_set_validity(VALUE self, VALUE index, VALUE valid) {
     /* Convert arguments first: to_int may run Ruby code. */
     idx = NUM2ULL(index);
     ctx = get_valid_vector(self);
+    check_row_index(idx);
 
     if (RTEST(valid)) {
         // Setting to valid - ensure validity mask exists and set bit

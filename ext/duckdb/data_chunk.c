@@ -229,6 +229,10 @@ static VALUE data_chunk_set_size(VALUE self, VALUE size) {
     /* Convert arguments first: to_int may run Ruby code. */
     sz = NUM2ULL(size);
     ctx = get_valid_data_chunk(self);
+    if (sz > duckdb_vector_size()) {
+        rb_raise(rb_eArgError, "size %llu exceeds the data chunk capacity (%llu)",
+                 (unsigned long long)sz, (unsigned long long)duckdb_vector_size());
+    }
     duckdb_data_chunk_set_size(ctx->data_chunk, sz);
 
     return size;
