@@ -74,10 +74,11 @@ jobs:
       run: |
         bundle exec rake build -- --with-duckdb-include=../../../../libduckdb-windows-amd64 --with-duckdb-lib=../../../../libduckdb-windows-amd64
 
+    # Bound the step: the suite takes ~40 seconds, ~1 minute on a slow runner.
     - name: rake test
       uses: nick-fields/retry@v3
       with:
-        timeout_minutes: 1
+        timeout_minutes: 2
         max_attempts: 1
         command: bundle exec rake test TESTOPTS="--verbose"
 
