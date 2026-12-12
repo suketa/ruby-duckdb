@@ -867,6 +867,70 @@ module DuckDBTest
       assert_equal (1_999_999 * 2_000_000 / 2 * 3).to_s, sum
     end
 
+    # A forked child inherits the "executor started" state but not the
+    # executor thread. The child's UDF query must not hang. The grandchild is
+    # killed after 30s so a hang fails the test instead of leaking a process.
+    def test_scalar_function_works_in_forked_child
+      skip 'fork is not available' unless Process.respond_to?(:fork)
+
+      script = <<~RUBY
+        require 'duckdb'
+        def run
+          db = DuckDB::Database.open
+          con = db.connect
+          con.execute('SET threads=8')
+          con.execute('CREATE TABLE t AS SELECT i FROM range(3000000) t(i)')
+          con.register_scalar_function(name: 'plus1', return_type: :bigint, parameter_types: [:bigint]) { |x| x + 1 }
+          sum = con.execute('SELECT SUM(plus1(i)) FROM t').first.first
+          con.close
+          db.close
+          sum
+        end
+        puts run
+        pid = fork { puts run; $stdout.flush; exit!(0) }
+        deadline = Time.now + 30
+        until Process.wait(pid, Process::WNOHANG)
+          if Time.now > deadline
+            Process.kill(:KILL, pid)
+            Process.wait(pid)
+            puts 'hung'
+            exit 1
+          end
+          sleep 0.1
+        end
+        puts $?.success? ? 'ok' : 'failed'
+      RUBY
+      lib = File.expand_path('../../lib', __dir__)
+      out = run_child_ruby(['-I', lib, '-e', script], timeout: 60)
+      expected = 4_500_001_500_000.to_s # SUM(i + 1) for i in 0...3_000_000
+
+      assert_equal [expected, expected, 'ok'], out.split, out
+    end
+
+    # The executor thread is killed from Ruby (as with Thread.list.each(&:kill)).
+    # Registering a function afterwards must start a new executor, so the next
+    # UDF query does not hang. Runs in a child process killed after 60s.
+    def test_scalar_function_works_after_executor_thread_killed
+      script = <<~RUBY
+        require 'duckdb'
+        db = DuckDB::Database.open
+        con = db.connect
+        con.execute('SET threads=8')
+        con.execute('CREATE TABLE t AS SELECT i FROM range(3000000) t(i)')
+        con.register_scalar_function(name: 'plus1', return_type: :bigint, parameter_types: [:bigint]) { |x| x + 1 }
+        con.execute('SELECT SUM(plus1(i)) FROM t')
+        (Thread.list - [Thread.current]).each(&:kill).each(&:join)
+        con.register_scalar_function(name: 'plus2', return_type: :bigint, parameter_types: [:bigint]) { |x| x + 2 }
+        puts con.execute('SELECT SUM(plus2(i)) FROM t').first.first
+        con.close
+        db.close
+      RUBY
+      lib = File.expand_path('../../lib', __dir__)
+      out = run_child_ruby(['-I', lib, '-e', script], timeout: 60)
+
+      assert_equal 4_500_004_500_000.to_s, out.strip # SUM(i + 2)
+    end
+
     # Runs ruby with args and returns its output. Fails if the child exits
     # non-zero or outlives timeout (it is killed then).
     def run_child_ruby(args, timeout:)

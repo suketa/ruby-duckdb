@@ -3,6 +3,7 @@
 
 struct _rubyDuckDBScalarFunctionBindInfo {
     duckdb_bind_info bind_info;
+    VALUE client_context;
 };
 
 typedef struct _rubyDuckDBScalarFunctionBindInfo rubyDuckDBScalarFunctionBindInfo;
