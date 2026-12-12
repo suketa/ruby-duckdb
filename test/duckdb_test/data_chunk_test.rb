@@ -591,7 +591,27 @@ module DuckDBTest
       assert_instance_of DuckDB::Error, error
     end
 
+    def test_size_accepts_vector_size
+      assert_nil size_error_in_execute(DuckDB.vector_size)
+    end
+
+    def test_size_raises_argument_error_beyond_vector_size
+      assert_instance_of ArgumentError, size_error_in_execute(DuckDB.vector_size + 1)
+    end
+
     private
+
+    def size_error_in_execute(size)
+      error = nil
+      table_function = stale_output_table_function('size_bounds') do |output|
+        output.size = size
+      rescue StandardError => e
+        error = e
+      end
+      @conn.register_table_function(table_function)
+      @conn.query('SELECT * FROM size_bounds()').to_a
+      error
+    end
 
     def time_parts(time)
       [time.year, time.month, time.day, time.hour, time.min, time.sec]

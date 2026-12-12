@@ -3,6 +3,7 @@
 static VALUE cDuckDBPendingResult;
 
 static void deallocate(void *ctx);
+static void *destroy_pending_without_gvl(void *ctx);
 static VALUE allocate(VALUE klass);
 static size_t memsize(const void *p);
 static VALUE pending_result_initialize(VALUE self, VALUE oDuckDBPreparedStatement);
@@ -18,6 +19,8 @@ static rubyDuckDBPendingResult *get_live_pending_result(VALUE self);
  * No RUBY_TYPED_FREE_IMMEDIATELY: deallocate can block, and must not run
  * during GC sweep: the pending result holds a ClientContext reference; dropping the last
  * one rolls back an open transaction and may shut the database down.
+ * Without the flag, dfree runs deferred and may release the GVL
+ * (doc/extension.rdoc), which deallocate needs: see destroy_pending_without_gvl.
  */
 static const rb_data_type_t pending_result_data_type = {
     "DuckDB/PendingResult",
@@ -28,7 +31,7 @@ static const rb_data_type_t pending_result_data_type = {
 static void deallocate(void *ctx) {
     rubyDuckDBPendingResult *p = (rubyDuckDBPendingResult *)ctx;
 
-    duckdb_destroy_pending(&(p->pending_result));
+    rb_thread_call_without_gvl(destroy_pending_without_gvl, &(p->pending_result), NULL, NULL);
     xfree(p);
 }
 
@@ -84,6 +87,16 @@ static VALUE pending_result_initialize(VALUE self, VALUE oDuckDBPreparedStatemen
 }
 
 /*
+ * DuckDB's workers hand UDF callbacks to a Ruby thread that needs the GVL,
+ * so running the query while holding it deadlocks. Called without the GVL.
+ */
+static void *execute_task_without_gvl(void *ptr) {
+    rubyDuckDBPendingResult *ctx = (rubyDuckDBPendingResult *)ptr;
+    ctx->state = duckdb_pending_execute_task(ctx->pending_result);
+    return NULL;
+}
+
+/*
  * call-seq:
  *   pending_result.execute_task -> nil
  *
@@ -96,7 +109,7 @@ static VALUE pending_result_initialize(VALUE self, VALUE oDuckDBPreparedStatemen
  */
 static VALUE pending_result_execute_task(VALUE self) {
     rubyDuckDBPendingResult *ctx = get_live_pending_result(self);
-    ctx->state = duckdb_pending_execute_task(ctx->pending_result);
+    rb_thread_call_without_gvl(execute_task_without_gvl, ctx, RUBY_UBF_IO, 0);
     return Qnil;
 }
 
@@ -125,6 +138,19 @@ static VALUE pending_result_execution_finished_p(VALUE self) {
     return duckdb_pending_execution_is_finished(ctx->state) ? Qtrue : Qfalse;
 }
 
+typedef struct {
+    duckdb_pending_result pending_result;
+    duckdb_result *out_result;
+    duckdb_state retval;
+} execute_pending_args;
+
+/* Called without the GVL, like execute_task_without_gvl. */
+static void *execute_pending_without_gvl(void *ptr) {
+    execute_pending_args *args = (execute_pending_args *)ptr;
+    args->retval = duckdb_execute_pending(args->pending_result, args->out_result);
+    return NULL;
+}
+
 /*
  * call-seq:
  *   pending_result.execute_pending -> DuckDB::Result
@@ -145,7 +171,13 @@ static VALUE pending_result_execute_pending(VALUE self) {
     ctx = get_live_pending_result(self);
     result = rbduckdb_create_result();
     ctxr = rbduckdb_get_struct_result(result);
-    if (duckdb_execute_pending(ctx->pending_result, &(ctxr->result)) == DuckDBError) {
+    execute_pending_args args = {
+        .pending_result = ctx->pending_result,
+        .out_result = &(ctxr->result),
+        .retval = DuckDBError,
+    };
+    rb_thread_call_without_gvl(execute_pending_without_gvl, &args, RUBY_UBF_IO, 0);
+    if (args.retval == DuckDBError) {
         rb_raise(eDuckDBError, "%s", duckdb_pending_error(ctx->pending_result));
     }
     return result;

@@ -9,6 +9,7 @@ typedef struct _rubyDuckDBClientContext rubyDuckDBClientContext;
 
 void rbduckdb_init_client_context(void);
 VALUE rbduckdb_client_context_new(duckdb_client_context client_context);
-rubyDuckDBClientContext *rbduckdb_get_struct_client_context(VALUE obj);
+duckdb_client_context rbduckdb_get_valid_client_context(VALUE obj);
+void rbduckdb_client_context_invalidate(VALUE obj);
 
 #endif
