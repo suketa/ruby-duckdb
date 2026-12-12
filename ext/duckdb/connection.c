@@ -19,6 +19,7 @@ static VALUE connection__register_aggregate_function(VALUE self, VALUE aggregate
 static VALUE connection__register_aggregate_function_set(VALUE self, VALUE aggregate_function_set);
 static VALUE connection__register_table_function(VALUE self, VALUE table_function);
 static VALUE connection__get_table_names(VALUE self, VALUE query, VALUE qualified);
+static VALUE connection__profiling_info(VALUE self);
 
 /*
  * No RUBY_TYPED_FREE_IMMEDIATELY: deallocate can block, and must not run
@@ -340,6 +341,40 @@ static VALUE connection__register_table_function(VALUE self, VALUE table_functio
     return connection_check_registered(self, state, table_function, "table function");
 }
 
+/*
+ * Copies one profiling node and its children into [metrics, [child, ...]].
+ * The tree is owned by the connection and replaced by its next query, so
+ * nothing keeps a pointer to it. This does not guard against a query that
+ * another thread is running on the same connection at the same time.
+ */
+static VALUE profiling_info_to_ruby(duckdb_profiling_info info) {
+    duckdb_value metrics_value = duckdb_profiling_info_get_metrics(info);
+    VALUE metrics = metrics_value ? rbduckdb_duckdb_value_to_ruby_and_destroy(metrics_value) : rb_hash_new();
+    idx_t count = duckdb_profiling_info_get_child_count(info);
+    VALUE children = rb_ary_new_capa((long)count);
+    duckdb_profiling_info child;
+    idx_t i;
+
+    for (i = 0; i < count; i++) {
+        child = duckdb_profiling_info_get_child(info, i);
+        if (child) {
+            rb_ary_push(children, profiling_info_to_ruby(child));
+        }
+    }
+    return rb_ary_new_from_args(2, metrics, children);
+}
+
+/* :nodoc: */
+static VALUE connection__profiling_info(VALUE self) {
+    rubyDuckDBConnection *ctx = rbduckdb_get_open_struct_connection(self);
+    duckdb_profiling_info info = duckdb_get_profiling_info(ctx->con);
+
+    if (info == NULL) {
+        return Qnil;
+    }
+    return profiling_info_to_ruby(info);
+}
+
 void rbduckdb_init_connection(void) {
 #if 0
     VALUE mDuckDB = rb_define_module("DuckDB");
@@ -359,4 +394,5 @@ void rbduckdb_init_connection(void) {
     rb_define_private_method(cDuckDBConnection, "_connect", connection__connect, 1);
     rb_define_private_method(cDuckDBConnection, "_query_sql", connection__query_sql, 1);
     rb_define_private_method(cDuckDBConnection, "_get_table_names", connection__get_table_names, 2);
+    rb_define_private_method(cDuckDBConnection, "_profiling_info", connection__profiling_info, 0);
 }
