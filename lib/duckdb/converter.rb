@@ -23,7 +23,6 @@ module DuckDB
     HALF_HUGEINT_BIT = 64
     HALF_HUGEINT = 1 << HALF_HUGEINT_BIT
     LOWER_HUGEINT_MASK = HALF_HUGEINT - 1
-    EPOCH = Time.local(1970, 1, 1)
     EPOCH_UTC = Time.utc(1970, 1, 1)
 
     module_function
@@ -67,23 +66,23 @@ module DuckDB
     end
 
     def _to_time_from_duckdb_timestamp_s(time)
-      if default_timezone_utc?
-        EPOCH_UTC + time
-      else
-        EPOCH + time
-      end
+      _to_time_from_wall_clock_seconds(time, 0)
     end
 
     def _to_time_from_duckdb_timestamp_ms(time)
-      _to_time_from_duckdb_timestamp_s(time / 1000).then do |tm|
-        _to_time(tm.year, tm.month, tm.day, tm.hour, tm.min, tm.sec, time % 1000 * 1000)
-      end
+      _to_time_from_wall_clock_seconds(time / 1000, time % 1000 * 1000)
     end
 
     def _to_time_from_duckdb_timestamp_ns(time)
-      _to_time_from_duckdb_timestamp_s(time / 1_000_000_000).then do |tm|
-        _to_time(tm.year, tm.month, tm.day, tm.hour, tm.min, tm.sec, Rational(time % 1_000_000_000, 1000))
-      end
+      _to_time_from_wall_clock_seconds(time / 1_000_000_000, Rational(time % 1_000_000_000, 1000))
+    end
+
+    # +seconds+ counts wall-clock seconds since 1970-01-01, not an instant,
+    # so read the fields in UTC and let _to_time rebuild them in the
+    # default timezone (keeps DST dates on the same wall clock).
+    def _to_time_from_wall_clock_seconds(seconds, microsecond)
+      tm = EPOCH_UTC + seconds
+      _to_time(tm.year, tm.month, tm.day, tm.hour, tm.min, tm.sec, microsecond)
     end
 
     def _to_time_from_duckdb_time_ns(nanos)
