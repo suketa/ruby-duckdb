@@ -476,6 +476,8 @@
 <p>fix <code>TIMESTAMP_S</code>, <code>TIMESTAMP_MS</code> and <code>TIMESTAMP_NS</code> values being returned with the wrong wall-clock time (e.g. one hour off for dates in daylight saving time) when <a href="DuckDB.html#attribute-c-default_timezone"><code>DuckDB.default_timezone</code></a> is <code>:local</code> and the local UTC offset differs from the one on 1970-01-01. The values now match <code>TIMESTAMP</code> (issue #1574).</p>
 </li><li>
 <p>add <code>DuckDB::TableFunction::BindInfo#client_context</code> to return the client context of the bind phase as a <a href="DuckDB/ClientContext.html"><code>DuckDB::ClientContext</code></a> object (wraps <code>duckdb_table_function_get_client_context</code>) (issue #1557).</p>
+</li><li>
+<p>fix out-of-bounds memory access: <a href="DuckDB/Vector.html#method-i-assign_string_element"><code>DuckDB::Vector#assign_string_element</code></a>, assign_string_element_len and set_validity now raise <code>IndexError</code> when the index is <a href="DuckDB.html#method-c-vector_size"><code>DuckDB.vector_size</code></a> or larger, <a href="DuckDB/DataChunk.html#method-i-size-3D"><code>DuckDB::DataChunk#size=</code></a> raises <code>ArgumentError</code> when the size exceeds <a href="DuckDB.html#method-c-vector_size"><code>DuckDB.vector_size</code></a>, and <a href="DuckDB/Appender.html#method-i-append_varchar_length"><code>DuckDB::Appender#append_varchar_length</code></a> raises <code>ArgumentError</code> when the length exceeds the string’s bytesize.</p>
 </li></ul>
 
 <h1 id="label-2.0.1.0+-+2026-11-27"><a href="#label-2.0.1.0+-+2026-11-27">2.0.1.0 - 2026-11-27</a></h1>

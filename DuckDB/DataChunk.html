@@ -1036,6 +1036,10 @@
     /* Convert arguments first: to_int may run Ruby code. */
     sz = NUM2ULL(size);
     ctx = get_valid_data_chunk(self);
+    if (sz &gt; duckdb_vector_size()) {
+        rb_raise(rb_eArgError, &quot;size %llu exceeds the data chunk capacity (%llu)&quot;,
+                 (unsigned long long)sz, (unsigned long long)duckdb_vector_size());
+    }
     duckdb_data_chunk_set_size(ctx-&gt;data_chunk, sz);
 
     return size;
