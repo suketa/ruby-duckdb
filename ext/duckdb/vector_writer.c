@@ -353,6 +353,18 @@ void rbduckdb_vector_set_value_at(duckdb_vector vector, duckdb_logical_type elem
     RB_GC_GUARD(converted.string);
 }
 
+void rbduckdb_vector_set_value_later(duckdb_logical_type element_type, idx_t index, VALUE value, rbduckdb_vector_getter_t get_vector, void *user_data) {
+    struct vector_writer_type type = {0};
+    struct vector_writer_value converted;
+
+    if (value != Qnil) {
+        vector_writer_type_load(element_type, &type);
+    }
+    vector_writer_convert(&type, value, &converted);
+    vector_writer_write(get_vector(user_data), index, &converted);
+    RB_GC_GUARD(converted.string);
+}
+
 void rbduckdb_input_columns_load(duckdb_data_chunk input, idx_t n, duckdb_vector **vectors, duckdb_logical_type **types) {
     idx_t j;
 
