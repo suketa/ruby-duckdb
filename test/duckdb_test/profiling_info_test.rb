@@ -72,6 +72,15 @@ module DuckDBTest
       assert(parts.all?(&:frozen?), 'expected nodes, metrics, children and metric values to be frozen')
     end
 
+    def test_profiling_info_compares_by_value
+      leaf = DuckDB::ProfilingInfo.new({ 'name' => +'TABLE_SCAN' }, [])
+      same = DuckDB::ProfilingInfo.new({ 'name' => +'TABLE_SCAN' }, [])
+      other = DuckDB::ProfilingInfo.new({ 'name' => +'FILTER' }, [])
+
+      assert_equal(DuckDB::ProfilingInfo.new({}, [leaf]), DuckDB::ProfilingInfo.new({}, [same]))
+      refute_equal(leaf, other)
+    end
+
     def test_profiling_info_raises_on_closed_connection
       @con.close
 

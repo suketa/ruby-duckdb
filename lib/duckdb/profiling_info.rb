@@ -14,18 +14,18 @@ module DuckDB
   #   con.query('SELECT 42')
   #   info = con.profiling_info
   #   info.metrics  # => { ... }
-  #   info.children # => [#<DuckDB::ProfilingInfo ...>, ...]
-  class ProfilingInfo
-    # @return [Hash{String => String}] the metrics of this node.
-    attr_reader :metrics
+  #   info.children # => [#<data DuckDB::ProfilingInfo ...>, ...]
+  #
+  # It is defined using +Data.define+, so nodes compare by value with +==+.
+  # The metrics Hash, its values and the children Array are frozen as well.
+  ProfilingInfo = Data.define(:metrics, :children) do
+    # @!attribute [r] metrics
+    #   @return [Hash{String => String}] the metrics of this node.
+    # @!attribute [r] children
+    #   @return [Array<DuckDB::ProfilingInfo>] the child nodes.
 
-    # @return [Array<DuckDB::ProfilingInfo>] the child nodes.
-    attr_reader :children
-
-    def initialize(metrics, children)
-      @metrics = metrics.each_value(&:freeze).freeze
-      @children = children.freeze
-      freeze
+    def initialize(metrics:, children:)
+      super(metrics: metrics.each_value(&:freeze).freeze, children: children.freeze)
     end
   end
 end
