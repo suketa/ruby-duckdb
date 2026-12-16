@@ -24,6 +24,12 @@ module DuckDBTest
       assert_instance_of(DuckDB::Value, DuckDB::Value.create_enum(enum_type, :neutral))
     end
 
+    def test_create_enum_with_member_given_as_binary
+      value = DuckDB::Value.create_enum(%w[café x], 'café'.b)
+
+      assert_equal('café', value.to_ruby)
+    end
+
     def test_create_enum_with_index_member
       assert_instance_of(DuckDB::Value, DuckDB::Value.create_enum(enum_type, 2))
     end

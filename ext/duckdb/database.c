@@ -162,7 +162,7 @@ static VALUE database__initialize(VALUE self, VALUE file, VALUE config) {
         if (need_destroy_config) {
             duckdb_destroy_config(&config_to_use);
         }
-        rb_raise(eDuckDBError, "failed to open database: %s", StringValueCStr(error_msg));
+        rbduckdb_raise("failed to open database: %s", StringValueCStr(error_msg));
     }
 
     if (need_destroy_config) {

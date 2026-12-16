@@ -382,12 +382,22 @@ static VALUE convert_struct_fields(VALUE varg) {
     VALUE key = Qnil;
     duckdb_vector child;
     char *p;
+    long len;
+    int cr;
 
 
     for (idx_t i = 0; i < child_count; ++i) {
         p = duckdb_struct_type_child_name(arg->ty, i);
         if (p) {
-            key = ID2SYM(rb_intern3(p, (long)strlen(p), rb_utf8_encoding()));
+            /*
+             * A UTF-8 Symbol, or ASCII-8BIT if the name isn't valid UTF-8, keeping its bytes
+             * (as rbduckdb_utf8_or_binary does for Strings). Scan the C string, so no String
+             * is allocated per field per row; a truncated last character leaves cr UNKNOWN.
+             */
+            len = (long)strlen(p);
+            cr = ENC_CODERANGE_UNKNOWN;
+            rb_str_coderange_scan_restartable(p, p + len, rb_utf8_encoding(), &cr);
+            key = ID2SYM(rb_intern3(p, len, (cr == ENC_CODERANGE_7BIT || cr == ENC_CODERANGE_VALID) ? rb_utf8_encoding() : rb_ascii8bit_encoding()));
             duckdb_free(p);
             child = duckdb_struct_vector_get_child(arg->vector, i);
             arg->child_type = duckdb_struct_type_child_type(arg->ty, i);

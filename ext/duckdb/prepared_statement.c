@@ -91,7 +91,7 @@ VALUE rbduckdb_prepared_statement_new(duckdb_connection con, duckdb_extracted_st
 
     if (duckdb_prepare_extracted_statement(con, extracted_statements, index, &(ctx->prepared_statement)) == DuckDBError) {
         const char *error = duckdb_prepare_error(ctx->prepared_statement);
-        rb_raise(eDuckDBError, "%s", error ? error : "Failed to create DuckDB::PreparedStatement object.");
+        rbduckdb_raise("%s", error ? error : "Failed to create DuckDB::PreparedStatement object.");
     }
     return obj;
 }
@@ -109,7 +109,7 @@ static VALUE prepared_statement_initialize(VALUE self, VALUE con, VALUE query) {
 
     if (duckdb_prepare(ctxcon->con, StringValuePtr(query), &(ctx->prepared_statement)) == DuckDBError) {
         const char *error = duckdb_prepare_error(ctx->prepared_statement);
-        rb_raise(eDuckDBError, "%s", error ? error : "Failed to prepare statement(Database connection closed?).");
+        rbduckdb_raise("%s", error ? error : "Failed to prepare statement(Database connection closed?).");
     }
     return self;
 }
@@ -158,7 +158,7 @@ static VALUE prepared_statement_execute(VALUE self) {
             /* error originates from the result, which carries an error type */
             rbduckdb_raise_result_error(args.out_result);
         }
-        rb_raise(eDuckDBError, "%s", error);
+        rbduckdb_raise("%s", error);
     }
 
     return result;
@@ -209,9 +209,9 @@ static VALUE prepared_statement_parameter_name(VALUE self, VALUE vidx) {
     if (name == NULL) {
         rb_raise(eDuckDBError, "fail to get name of %llu parameter", (unsigned long long)idx);
     }
-    vname = rb_str_new2(name);
+    vname = rb_utf8_str_new_cstr(name);
     duckdb_free((void *)name);
-    return vname;
+    return rbduckdb_utf8_or_binary(vname);
 }
 
 /*
@@ -248,7 +248,7 @@ static VALUE prepared_statement_clear_bindings(VALUE self) {
 
     if (duckdb_clear_bindings(ctx->prepared_statement) == DuckDBError) {
         const char *error = duckdb_prepare_error(ctx->prepared_statement);
-        rb_raise(eDuckDBError, "fail to clear bindings. %s", error);
+        rbduckdb_raise("fail to clear bindings. %s", error);
     }
     return self;
 }
@@ -404,9 +404,9 @@ static VALUE prepared_statement_column_name(VALUE self, VALUE vidx) {
     if (name == NULL) {
         rb_raise(eDuckDBError, "fail to get column name at %llu. column index is out of range.", (unsigned long long)idx);
     }
-    vname = rb_str_new2(name);
+    vname = rb_utf8_str_new_cstr(name);
     duckdb_free((void *)name);
-    return vname;
+    return rbduckdb_utf8_or_binary(vname);
 }
 
 /* :nodoc: */

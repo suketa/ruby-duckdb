@@ -10,7 +10,7 @@ void rbduckdb_raise_result_error(duckdb_result *result) {
     if (!msg) {
         msg = "DuckDB error";
     }
-    VALUE exc = rb_funcall(eDuckDBError, rb_intern("new"), 2, rb_str_new_cstr(msg), INT2FIX(duckdb_result_error_type(result)));
+    VALUE exc = rb_funcall(eDuckDBError, rb_intern("new"), 2, rbduckdb_scrub(rb_utf8_str_new_cstr(msg)), INT2FIX(duckdb_result_error_type(result)));
     rb_exc_raise(exc);
 }
 

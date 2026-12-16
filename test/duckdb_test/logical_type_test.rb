@@ -554,6 +554,32 @@ module DuckDBTest
       assert_raises(ArgumentError) { DuckDB::LogicalType.create_enum('ok', "bad\0name") }
     end
 
+    # DuckDB accepts such a member, but aborts the process when it reads it back: duckdb_enum_dictionary_value
+    # throws a C++ exception that its C API doesn't catch (a DuckDB bug).
+    def test_s_create_enum_with_invalid_utf8_member
+      assert_raises(ArgumentError) { DuckDB::LogicalType.create_enum('ok', "a\xFF".b) }
+      assert_raises(ArgumentError) { DuckDB::LogicalType.create_enum('café'.encode(Encoding::ISO_8859_1)) }
+    end
+
+    def test_s_create_enum_passes_the_member_bytes_it_validated
+      first = +'ok'
+      second = Object.new
+      # Turns the first member invalid after create_enum has read it, as another thread could.
+      second.define_singleton_method(:to_s) do
+        first.replace("a\xFF".b)
+        'second'
+      end
+      enum_type = DuckDB::LogicalType.create_enum(first, second)
+
+      assert_equal(%w[ok second], enum_type.each_dictionary_value.to_a)
+    end
+
+    def test_s_create_enum_with_binary_member_that_is_valid_utf8
+      enum_type = DuckDB::LogicalType.create_enum('café'.b)
+
+      assert_equal('café', enum_type.dictionary_value_at(0))
+    end
+
     def test_s_create_decimal
       decimal_type = DuckDB::LogicalType.create_decimal(18, 3)
 

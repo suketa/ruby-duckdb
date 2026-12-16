@@ -232,10 +232,10 @@ static VALUE appender_error_message(VALUE self) {
     error_data = duckdb_appender_error_data(appender_of(self));
     if (duckdb_error_data_has_error(error_data)) {
         msg = duckdb_error_data_message(error_data);
-        rb_msg = rb_str_new2(msg);
+        rb_msg = rb_utf8_str_new_cstr(msg);
     }
     duckdb_destroy_error_data(&error_data);
-    return rb_msg;
+    return NIL_P(rb_msg) ? Qnil : rbduckdb_scrub(rb_msg);
 }
 
 /* :nodoc: */
