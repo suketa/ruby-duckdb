@@ -83,7 +83,7 @@ static VALUE expression__fold(VALUE self, VALUE client_context) {
         if (out_value) {
             duckdb_destroy_value(&out_value);
         }
-        rb_raise(eDuckDBError, "%s", StringValueCStr(msg));
+        rbduckdb_raise("%s", StringValueCStr(msg));
     }
     duckdb_destroy_error_data(&error_data);
 

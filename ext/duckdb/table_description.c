@@ -49,7 +49,7 @@ static rubyDuckDBTableDescription *get_struct_table_description(VALUE obj) {
 static VALUE table_description_error_message(VALUE self) {
     rubyDuckDBTableDescription *ctx = get_struct_table_description(self);
     const char *p = duckdb_table_description_error(ctx->table_description);
-    return p ? rb_str_new2(p) : Qnil;
+    return p ? rbduckdb_scrub(rb_utf8_str_new_cstr(p)) : Qnil;
 }
 
 /* nodoc */

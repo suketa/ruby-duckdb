@@ -81,7 +81,7 @@ static VALUE pending_result_initialize(VALUE self, VALUE oDuckDBPreparedStatemen
     state = duckdb_pending_prepared(stmt->prepared_statement, &(ctx->pending_result));
 
     if (state == DuckDBError) {
-        rb_raise(eDuckDBError, "%s", duckdb_pending_error(ctx->pending_result));
+        rbduckdb_raise("%s", duckdb_pending_error(ctx->pending_result));
     }
     return self;
 }
@@ -178,7 +178,7 @@ static VALUE pending_result_execute_pending(VALUE self) {
     };
     rb_thread_call_without_gvl(execute_pending_without_gvl, &args, RUBY_UBF_IO, 0);
     if (args.retval == DuckDBError) {
-        rb_raise(eDuckDBError, "%s", duckdb_pending_error(ctx->pending_result));
+        rbduckdb_raise("%s", duckdb_pending_error(ctx->pending_result));
     }
     return result;
 }

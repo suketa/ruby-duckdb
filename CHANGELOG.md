@@ -3,6 +3,7 @@
 All notable changes to this project will be documented in this file.
 
 # Unreleased
+- fix `DuckDB::Error#message` being an ASCII-8BIT `String` when the message comes from DuckDB. It is now UTF-8, the same as query results, so a message with non-ASCII text (e.g. the `±` in a timestamp conversion error, or a non-ASCII identifier echoed by a binder error) can be passed to `JSON.generate` or interpolated into a UTF-8 `String` without raising. Invalid UTF-8 bytes that DuckDB repeats from the input (e.g. from a query containing them) are replaced with U+FFFD, so the message is always valid UTF-8.
 - fix deadlock when `DuckDB::PendingResult#execute_task` / `#execute_pending` run a query that calls a Ruby UDF on DuckDB worker threads, and when the GC frees an abandoned `DuckDB::PendingResult` while such a query is running.
 - fix `TIMESTAMP_S`, `TIMESTAMP_MS` and `TIMESTAMP_NS` values being returned with the wrong wall-clock time (e.g. one hour off for dates in daylight saving time) when `DuckDB.default_timezone` is `:local` and the local UTC offset differs from the one on 1970-01-01. The values now match `TIMESTAMP` (issue #1574).
 - add `DuckDB::TableFunction::BindInfo#client_context` to return the client context of the bind phase as a `DuckDB::ClientContext` object (wraps `duckdb_table_function_get_client_context`) (issue #1557).

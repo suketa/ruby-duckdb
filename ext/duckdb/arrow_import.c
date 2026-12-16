@@ -59,7 +59,7 @@ static void raise_error_data(duckdb_error_data error_data) {
     }
     message = rb_str_new_cstr(duckdb_error_data_message(error_data));
     duckdb_destroy_error_data(&error_data);
-    rb_raise(eDuckDBError, "%s", StringValueCStr(message));
+    rbduckdb_raise("%s", StringValueCStr(message));
 }
 
 static struct ArrowArrayStream *stream_from_address(VALUE address) {
@@ -87,7 +87,7 @@ static VALUE connection__arrow_converted_schema(VALUE self, VALUE address) {
     rc = stream->get_schema(stream, &schema);
     if (rc != 0) {
         const char *err = stream->get_last_error(stream);
-        rb_raise(eDuckDBError, "failed to get Arrow schema: %s", err ? err : "unknown error");
+        rbduckdb_raise("failed to get Arrow schema: %s", err ? err : "unknown error");
     }
 
     error_data = duckdb_schema_from_arrow(ctx->con, &schema, &converted_schema);
@@ -120,7 +120,7 @@ static VALUE connection__arrow_next_chunk(VALUE self, VALUE address, VALUE conve
     rc = stream->get_next(stream, &array);
     if (rc != 0) {
         const char *err = stream->get_last_error(stream);
-        rb_raise(eDuckDBError, "failed to get next Arrow chunk: %s", err ? err : "unknown error");
+        rbduckdb_raise("failed to get next Arrow chunk: %s", err ? err : "unknown error");
     }
     /* End of stream: a released array (release == NULL). */
     if (array.release == NULL) {

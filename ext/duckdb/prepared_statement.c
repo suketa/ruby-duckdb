@@ -91,7 +91,7 @@ VALUE rbduckdb_prepared_statement_new(duckdb_connection con, duckdb_extracted_st
 
     if (duckdb_prepare_extracted_statement(con, extracted_statements, index, &(ctx->prepared_statement)) == DuckDBError) {
         const char *error = duckdb_prepare_error(ctx->prepared_statement);
-        rb_raise(eDuckDBError, "%s", error ? error : "Failed to create DuckDB::PreparedStatement object.");
+        rbduckdb_raise("%s", error ? error : "Failed to create DuckDB::PreparedStatement object.");
     }
     return obj;
 }
@@ -109,7 +109,7 @@ static VALUE prepared_statement_initialize(VALUE self, VALUE con, VALUE query) {
 
     if (duckdb_prepare(ctxcon->con, StringValuePtr(query), &(ctx->prepared_statement)) == DuckDBError) {
         const char *error = duckdb_prepare_error(ctx->prepared_statement);
-        rb_raise(eDuckDBError, "%s", error ? error : "Failed to prepare statement(Database connection closed?).");
+        rbduckdb_raise("%s", error ? error : "Failed to prepare statement(Database connection closed?).");
     }
     return self;
 }
@@ -158,7 +158,7 @@ static VALUE prepared_statement_execute(VALUE self) {
             /* error originates from the result, which carries an error type */
             rbduckdb_raise_result_error(args.out_result);
         }
-        rb_raise(eDuckDBError, "%s", error);
+        rbduckdb_raise("%s", error);
     }
 
     return result;
@@ -248,7 +248,7 @@ static VALUE prepared_statement_clear_bindings(VALUE self) {
 
     if (duckdb_clear_bindings(ctx->prepared_statement) == DuckDBError) {
         const char *error = duckdb_prepare_error(ctx->prepared_statement);
-        rb_raise(eDuckDBError, "fail to clear bindings. %s", error);
+        rbduckdb_raise("fail to clear bindings. %s", error);
     }
     return self;
 }
