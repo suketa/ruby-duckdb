@@ -209,9 +209,9 @@ static VALUE prepared_statement_parameter_name(VALUE self, VALUE vidx) {
     if (name == NULL) {
         rb_raise(eDuckDBError, "fail to get name of %llu parameter", (unsigned long long)idx);
     }
-    vname = rb_str_new2(name);
+    vname = rb_utf8_str_new_cstr(name);
     duckdb_free((void *)name);
-    return vname;
+    return rbduckdb_utf8_or_binary(vname);
 }
 
 /*
@@ -404,9 +404,9 @@ static VALUE prepared_statement_column_name(VALUE self, VALUE vidx) {
     if (name == NULL) {
         rb_raise(eDuckDBError, "fail to get column name at %llu. column index is out of range.", (unsigned long long)idx);
     }
-    vname = rb_str_new2(name);
+    vname = rb_utf8_str_new_cstr(name);
     duckdb_free((void *)name);
-    return vname;
+    return rbduckdb_utf8_or_binary(vname);
 }
 
 /* :nodoc: */

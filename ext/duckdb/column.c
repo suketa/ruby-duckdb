@@ -83,6 +83,7 @@ VALUE column_logical_type(VALUE oDuckDBColumn) {
 VALUE column_name(VALUE oDuckDBColumn) {
     rubyDuckDBColumn *ctx;
     VALUE result;
+    VALUE name;
     rubyDuckDBResult *ctxresult;
 
     TypedData_Get_Struct(oDuckDBColumn, rubyDuckDBColumn, &column_data_type, ctx);
@@ -91,7 +92,8 @@ VALUE column_name(VALUE oDuckDBColumn) {
 
     ctxresult = rbduckdb_get_struct_result(result);
 
-    return rb_utf8_str_new_cstr(duckdb_column_name(&(ctxresult->result), ctx->col));
+    name = rb_utf8_str_new_cstr(duckdb_column_name(&(ctxresult->result), ctx->col));
+    return rbduckdb_utf8_or_binary(name);
 }
 
 VALUE rbduckdb_create_column(VALUE oDuckDBResult, idx_t col) {

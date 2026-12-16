@@ -103,6 +103,7 @@ static VALUE table_description__column_name(VALUE self, VALUE idx) {
     char *p = duckdb_table_description_get_column_name(ctx->table_description, NUM2ULL(idx));
     if (p) {
         name = rb_utf8_str_new_cstr(p);
+        name = rbduckdb_utf8_or_binary(name);
         duckdb_free(p);
     }
     return name;

@@ -18,6 +18,15 @@
 #endif
 
 #include "./error.h"
+
+/*
+ * A name from DuckDB (column, parameter, STRUCT or UNION member) as a UTF-8 String, or
+ * as ASCII-8BIT if it isn't valid UTF-8, keeping its bytes. DuckDB doesn't check names
+ * given through the C API, or in queries before 2.0. They aren't scrubbed, which would
+ * change the name. str is a UTF-8 String; it's evaluated more than once, so pass a variable.
+ */
+#define rbduckdb_utf8_or_binary(str) \
+    (rb_enc_str_coderange(str) == ENC_CODERANGE_BROKEN ? rb_enc_associate((str), rb_ascii8bit_encoding()) : (str))
 #include "./database.h"
 #include "./connection.h"
 #include "./result.h"
