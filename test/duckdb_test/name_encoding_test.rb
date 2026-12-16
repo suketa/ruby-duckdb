@@ -75,6 +75,26 @@ module DuckDBTest
       assert_equal @con.query('SELECT * FROM t').columns.first.name, name
     end
 
+    def test_struct_value_key_with_invalid_utf8_is_binary_symbol
+      value = DuckDB::Value.create_struct({ invalid_name.to_sym => :integer }, [DuckDB::Value.create_int32(1)])
+
+      assert_equal({ invalid_name.b.to_sym => 1 }, value.to_ruby)
+    end
+
+    def test_struct_value_key_with_truncated_utf8_is_binary_symbol
+      name = "caf\xC3".b
+      value = DuckDB::Value.create_struct({ name.to_sym => :integer }, [DuckDB::Value.create_int32(1)])
+
+      assert_equal({ name.to_sym => 1 }, value.to_ruby)
+    end
+
+    def test_struct_value_key_is_utf8_symbol
+      value = DuckDB::Value.create_struct({ fé: :integer }, [DuckDB::Value.create_int32(1)])
+
+      assert_equal({ fé: 1 }, value.to_ruby)
+      assert_equal Encoding::UTF_8, value.to_ruby.keys.first.encoding
+    end
+
     def test_create_union_finds_tag_given_as_binary
       type = DuckDB::LogicalType.create_union('café'.b.to_sym => :integer)
       value = DuckDB::Value.create_union(type, 'café'.b.to_sym, DuckDB::Value.create_int32(1))
