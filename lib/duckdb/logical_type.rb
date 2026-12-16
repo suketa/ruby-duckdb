@@ -159,8 +159,18 @@ module DuckDB
       #   enum_type.type #=> :enum
       #   enum_type.dictionary_size #=> 3
       #   enum_type.dictionary_value_at(0) #=> "happy"
+      #
+      # @raise [ArgumentError] if a member's bytes are not valid UTF-8. DuckDB
+      #   accepts such a member, but aborts the process when it reads it back:
+      #   duckdb_enum_dictionary_value throws a C++ exception that its C API
+      #   doesn't catch (a DuckDB bug).
       def create_enum(*members)
-        _create_enum_type(members.map(&:to_s))
+        # Validate copies of the bytes, and pass those copies, so a caller's String can't change in between.
+        members = members.map { |member| String.new(member.to_s, encoding: Encoding::UTF_8) }
+        invalid = members.find { |member| !member.valid_encoding? }
+        raise ArgumentError, "enum member is not valid UTF-8: #{invalid.inspect}" if invalid
+
+        _create_enum_type(members)
       end
 
       # Creates a decimal logical type with the given width and scale.

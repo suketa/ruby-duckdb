@@ -617,7 +617,9 @@ module DuckDB
       end
 
       def enum_member_index_by_name(enum_type, member)
-        index = enum_type.each_dictionary_value.find_index(member.to_s)
+        # Compare bytes, so a member given in another encoding (e.g. ASCII-8BIT) is still found.
+        member_bytes = member.to_s.b
+        index = enum_type.each_dictionary_value.find_index { |name| name.b == member_bytes }
         raise ArgumentError, "`#{member}` is not a member of the enum" if index.nil?
 
         index
