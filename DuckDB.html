@@ -595,6 +595,25 @@
         </dd>
 
 
+        <dt id="ProfilingInfo">ProfilingInfo</dt>
+
+        <dd>
+
+          <p>A snapshot of DuckDB’s profiling tree for the last query run on a connection. See <a href="DuckDB/Connection.html#method-i-profiling_info"><code>Connection#profiling_info</code></a>.</p>
+
+<p>Each node holds its metrics as a Hash of String to String, exactly as <a href="DuckDB.html"><code>DuckDB</code></a> reports them, and its child nodes. The metric names and the shape of the tree are defined by <a href="DuckDB.html"><code>DuckDB</code></a> and differ between <a href="DuckDB.html"><code>DuckDB</code></a> versions (for example, <a href="DuckDB.html"><code>DuckDB</code></a> 1.4 uses keys like “OPERATOR_TIMING” while 2.0 uses “timing”).</p>
+
+<pre class="ruby"><span class="ruby-identifier">con</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&quot;PRAGMA enable_profiling = &#39;no_output&#39;&quot;</span>)
+<span class="ruby-identifier">con</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&#39;SELECT 42&#39;</span>)
+<span class="ruby-identifier">info</span> = <span class="ruby-identifier">con</span>.<span class="ruby-identifier">profiling_info</span>
+<span class="ruby-identifier">info</span>.<span class="ruby-identifier">metrics</span>  <span class="ruby-comment"># =&gt; { ... }</span>
+<span class="ruby-identifier">info</span>.<span class="ruby-identifier">children</span> <span class="ruby-comment"># =&gt; [#&lt;data DuckDB::ProfilingInfo ...&gt;, ...]</span>
+</pre>
+
+<p>It is defined using <code>Data.define</code>, so nodes compare by value with +==+. The metrics Hash, its values and the children Array are frozen as well.</p>
+        </dd>
+
+
         <dt id="QueryProgress">QueryProgress</dt>
 
         <dd>
@@ -682,7 +701,7 @@
             </details>
           </div>
           <div class="method-source-code" id="default_timezone-3D-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb.rb, line 58</span>
+            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb.rb, line 59</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">default_timezone=</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">raise</span> <span class="ruby-constant">ArgumentError</span>, <span class="ruby-string">&#39;DuckDB.default_timezone must be either :utc or :local.&#39;</span> <span class="ruby-keyword">unless</span> <span class="ruby-node">%i[local utc]</span>.<span class="ruby-identifier">include?</span>(<span class="ruby-identifier">value</span>)
 

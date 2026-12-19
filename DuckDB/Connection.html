@@ -509,6 +509,8 @@
 
         <li ><a href="#method-i-prepared_statement">prepared_statement</a></li>
 
+        <li ><a href="#method-i-profiling_info">profiling_info</a></li>
+
         <li ><a href="#method-i-query">query</a></li>
 
         <li ><a href="#method-i-query_multi_sql">query_multi_sql</a></li>
@@ -1251,6 +1253,62 @@
         <div class="aliases">
           Also aliased as: <a href="Connection.html#method-i-prepare">prepare</a>
         </div>
+
+
+
+      </div>
+
+
+      <div id="method-i-profiling_info" class="method-detail anchor-link ">
+        <div class="method-header">
+
+            <div class="method-heading">
+              <a href="#method-i-profiling_info" title="Link to this method">
+                <span class="method-name">profiling_info</span>
+                <span class="method-args">()</span>
+              </a>
+            </div>
+
+        </div>
+
+
+          <div class="method-controls">
+            <details class="method-source-toggle">
+              <summary>Source</summary>
+            </details>
+          </div>
+          <div class="method-source-code" id="profiling_info-source">
+            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/connection.rb, line 477</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">profiling_info</span>
+  <span class="ruby-identifier">tree</span> = <span class="ruby-identifier">_profiling_info</span>
+  <span class="ruby-identifier">tree</span> <span class="ruby-operator">&amp;&amp;</span> <span class="ruby-identifier">build_profiling_info</span>(<span class="ruby-identifier">tree</span>)
+<span class="ruby-keyword">end</span></pre>
+          </div>
+
+
+
+        <div class="method-description">
+
+
+          <p>Returns the profiling information of the last query run on this connection, or nil if profiling is not enabled or <a href="../DuckDB.html"><code>DuckDB</code></a> recorded no profile for that query (e.g. <a href="../DuckDB.html"><code>DuckDB</code></a> 2.0 answers a bare <code>SELECT count(*) FROM t</code> from table statistics).</p>
+
+<p>The result is a copy, so it stays valid after later queries. Metric names and the shape of the tree depend on the <a href="../DuckDB.html"><code>DuckDB</code></a> version; see DuckDB::ProfilingInfo.</p>
+
+<p>Do not call this while another thread runs a query on the same connection.</p>
+
+<p>@return [DuckDB::ProfilingInfo, nil] the root node of the profiling tree @raise [DuckDB::Error] if the connection is closed</p>
+
+<p>@example</p>
+
+<pre class="ruby"><span class="ruby-identifier">con</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&quot;PRAGMA enable_profiling = &#39;no_output&#39;&quot;</span>)
+<span class="ruby-identifier">con</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&#39;SELECT 42&#39;</span>)
+<span class="ruby-identifier">con</span>.<span class="ruby-identifier">profiling_info</span>.<span class="ruby-identifier">children</span>.<span class="ruby-identifier">first</span>.<span class="ruby-identifier">metrics</span>
+</pre>
+
+
+        </div>
+
+
 
 
 

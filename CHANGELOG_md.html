@@ -477,6 +477,8 @@
 </li><li>
 <p>fix <code>TIMESTAMP_S</code>, <code>TIMESTAMP_MS</code> and <code>TIMESTAMP_NS</code> values being returned with the wrong wall-clock time (e.g. one hour off for dates in daylight saving time) when <a href="DuckDB.html#attribute-c-default_timezone"><code>DuckDB.default_timezone</code></a> is <code>:local</code> and the local UTC offset differs from the one on 1970-01-01. The values now match <code>TIMESTAMP</code> (issue #1574).</p>
 </li><li>
+<p>add <a href="DuckDB/Connection.html#method-i-profiling_info"><code>DuckDB::Connection#profiling_info</code></a> to return the profiling tree of the last query as a frozen <code>DuckDB::ProfilingInfo</code> snapshot (metrics, children), or <code>nil</code> when profiling is disabled (wraps <code>duckdb_get_profiling_info</code>) (issue #1267).</p>
+</li><li>
 <p>add <code>DuckDB::TableFunction::BindInfo#client_context</code> to return the client context of the bind phase as a <a href="DuckDB/ClientContext.html"><code>DuckDB::ClientContext</code></a> object (wraps <code>duckdb_table_function_get_client_context</code>) (issue #1557).</p>
 </li><li>
 <p>fix UDF (scalar, aggregate and table function) queries hanging forever in a forked child process, or after the internal executor thread was killed. The executor is now restarted in the child after <code>fork</code>, and when a function callback is set (<code>set_function</code> and the like) after the executor thread ended.</p>
