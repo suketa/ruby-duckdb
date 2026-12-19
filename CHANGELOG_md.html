@@ -11,7 +11,7 @@
   <meta name="keywords" content="ruby,documentation,CHANGELOG">
   <meta
     name="description"
-    content="CHANGELOG: Changelog All notable changes to this project will be documented in this file. PendingResult` while such a query is running."
+    content="CHANGELOG: Changelog All notable changes to this project will be documented in this file. Error#message` being an ASCII-8BIT `String` when the message comes fro"
   >
 
 
@@ -23,7 +23,7 @@
 
 
 
-    <meta property="og:description" content="Changelog All notable changes to this project will be documented in this file. PendingResult` while such a query is running.">
+    <meta property="og:description" content="Changelog All notable changes to this project will be documented in this file. Error#message` being an ASCII-8BIT `String` when the message comes fro">
 
 
 
@@ -35,7 +35,7 @@
 
 
 
-    <meta name="twitter:description" content="Changelog All notable changes to this project will be documented in this file. PendingResult` while such a query is running.">
+    <meta name="twitter:description" content="Changelog All notable changes to this project will be documented in this file. Error#message` being an ASCII-8BIT `String` when the message comes fro">
 
 
 
@@ -473,6 +473,14 @@
 
 <h1 id="label-Unreleased"><a href="#label-Unreleased">Unreleased</a></h1>
 <ul><li>
+<p>fix <code>DuckDB::Error#message</code> being an ASCII-8BIT <code>String</code> when the message comes from <a href="DuckDB.html"><code>DuckDB</code></a>. It is now UTF-8, the same as query results, so a message with non-ASCII text (e.g. the <code>±</code> in a timestamp conversion error, or a non-ASCII identifier echoed by a binder error) can be passed to <code>JSON.generate</code> or interpolated into a UTF-8 <code>String</code> without raising. Invalid UTF-8 bytes that <a href="DuckDB.html"><code>DuckDB</code></a> repeats from the input (e.g. from a query containing them) are replaced with U+FFFD, so the message is always valid UTF-8.</p>
+</li><li>
+<p><a href="DuckDB/PreparedStatement.html#method-i-column_name"><code>DuckDB::PreparedStatement#column_name</code></a>, <a href="DuckDB/PreparedStatement.html#method-i-parameter_name"><code>DuckDB::PreparedStatement#parameter_name</code></a>, <a href="DuckDB/LogicalType.html#method-i-child_name_at"><code>DuckDB::LogicalType#child_name_at</code></a> and <a href="DuckDB/LogicalType.html#method-i-member_name_at"><code>DuckDB::LogicalType#member_name_at</code></a> now return UTF-8 <code>String</code>s instead of ASCII-8BIT ones, the same as the column names of query results. A name that is not valid UTF-8 (<a href="DuckDB.html"><code>DuckDB</code></a> does not check names given through its C API, or in queries before <a href="DuckDB.html"><code>DuckDB</code></a> 2.0) stays ASCII-8BIT, keeping its bytes. <a href="DuckDB/Column.html#method-i-name"><code>DuckDB::Column#name</code></a> and the names in <a href="DuckDB/TableDescription.html#method-i-column_descriptions"><code>DuckDB::TableDescription#column_descriptions</code></a> now do the same, instead of returning such a name as an invalid UTF-8 <code>String</code>. <a href="DuckDB/Value.html#method-c-create_union"><code>DuckDB::Value.create_union</code></a> compares its tag with the member names byte for byte, so a tag given in another encoding (e.g. ASCII-8BIT) still finds its member.</p>
+</li><li>
+<p>fix <a href="DuckDB/LogicalType.html#method-c-create_enum"><code>DuckDB::LogicalType.create_enum</code></a> accepting a member that is not valid UTF-8, after which reading the member (e.g. <code>dictionary_value_at</code>) aborted the Ruby process. It now raises <code>ArgumentError</code>. <a href="DuckDB/Value.html#method-c-create_enum"><code>DuckDB::Value.create_enum</code></a> now finds a member given in another encoding (e.g. ASCII-8BIT), comparing it with the members byte for byte.</p>
+</li><li>
+<p>fix <code>EncodingError</code> when a STRUCT value (in query results or <a href="DuckDB/Value.html#method-i-to_ruby"><code>DuckDB::Value#to_ruby</code></a>) has a field name that is not valid UTF-8. Its key is now an ASCII-8BIT <code>Symbol</code>, keeping the name’s bytes, as the other names do.</p>
+</li><li>
 <p>fix deadlock when <a href="DuckDB/PendingResult.html#method-i-execute_task"><code>DuckDB::PendingResult#execute_task</code></a> / execute_pending run a query that calls a Ruby UDF on <a href="DuckDB.html"><code>DuckDB</code></a> worker threads, and when the GC frees an abandoned <a href="DuckDB/PendingResult.html"><code>DuckDB::PendingResult</code></a> while such a query is running.</p>
 </li><li>
 <p>fix <code>TIMESTAMP_S</code>, <code>TIMESTAMP_MS</code> and <code>TIMESTAMP_NS</code> values being returned with the wrong wall-clock time (e.g. one hour off for dates in daylight saving time) when <a href="DuckDB.html#attribute-c-default_timezone"><code>DuckDB.default_timezone</code></a> is <code>:local</code> and the local UTC offset differs from the one on 1970-01-01. The values now match <code>TIMESTAMP</code> (issue #1574).</p>

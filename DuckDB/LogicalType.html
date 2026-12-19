@@ -722,7 +722,7 @@
             </details>
           </div>
           <div class="method-source-code" id="create_decimal-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/logical_type.rb, line 174</span>
+            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/logical_type.rb, line 184</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">create_decimal</span>(<span class="ruby-identifier">width</span>, <span class="ruby-identifier">scale</span>)
   <span class="ruby-identifier">raise</span> <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Error</span>, <span class="ruby-string">&#39;width must be between 1 and 38&#39;</span> <span class="ruby-keyword">unless</span> <span class="ruby-constant">Converter</span><span class="ruby-operator">::</span><span class="ruby-constant">RANGE_DECIMAL_WIDTH</span>.<span class="ruby-identifier">cover?</span>(<span class="ruby-identifier">width</span>)
   <span class="ruby-identifier">raise</span> <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Error</span>, <span class="ruby-node">&quot;scale must be between 0 and width(#{width})&quot;</span> <span class="ruby-keyword">unless</span> (<span class="ruby-value">0</span><span class="ruby-operator">..</span><span class="ruby-identifier">width</span>).<span class="ruby-identifier">cover?</span>(<span class="ruby-identifier">scale</span>)
@@ -775,9 +775,14 @@
             </details>
           </div>
           <div class="method-source-code" id="create_enum-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/logical_type.rb, line 162</span>
+            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/logical_type.rb, line 167</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">create_enum</span>(<span class="ruby-operator">*</span><span class="ruby-identifier">members</span>)
-  <span class="ruby-identifier">_create_enum_type</span>(<span class="ruby-identifier">members</span>.<span class="ruby-identifier">map</span>(<span class="ruby-operator">&amp;</span><span class="ruby-value">:to_s</span>))
+  <span class="ruby-comment"># Validate copies of the bytes, and pass those copies, so a caller&#39;s String can&#39;t change in between.</span>
+  <span class="ruby-identifier">members</span> = <span class="ruby-identifier">members</span>.<span class="ruby-identifier">map</span> { <span class="ruby-operator">|</span><span class="ruby-identifier">member</span><span class="ruby-operator">|</span> <span class="ruby-constant">String</span>.<span class="ruby-identifier">new</span>(<span class="ruby-identifier">member</span>.<span class="ruby-identifier">to_s</span>, <span class="ruby-value">encoding:</span> <span class="ruby-constant">Encoding</span><span class="ruby-operator">::</span><span class="ruby-constant">UTF_8</span>) }
+  <span class="ruby-identifier">invalid</span> = <span class="ruby-identifier">members</span>.<span class="ruby-identifier">find</span> { <span class="ruby-operator">|</span><span class="ruby-identifier">member</span><span class="ruby-operator">|</span> <span class="ruby-operator">!</span><span class="ruby-identifier">member</span>.<span class="ruby-identifier">valid_encoding?</span> }
+  <span class="ruby-identifier">raise</span> <span class="ruby-constant">ArgumentError</span>, <span class="ruby-node">&quot;enum member is not valid UTF-8: #{invalid.inspect}&quot;</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">invalid</span>
+
+  <span class="ruby-identifier">_create_enum_type</span>(<span class="ruby-identifier">members</span>)
 <span class="ruby-keyword">end</span></pre>
           </div>
 
@@ -797,6 +802,12 @@
 <span class="ruby-identifier">enum_type</span>.<span class="ruby-identifier">dictionary_size</span> <span class="ruby-comment">#=&gt; 3</span>
 <span class="ruby-identifier">enum_type</span>.<span class="ruby-identifier">dictionary_value_at</span>(<span class="ruby-value">0</span>) <span class="ruby-comment">#=&gt; &quot;happy&quot;</span>
 </pre>
+
+<p>@raise [ArgumentError] if a member’s bytes are not valid UTF-8. <a href="../DuckDB.html"><code>DuckDB</code></a></p>
+
+<pre>accepts such a member, but aborts the process when it reads it back:
+duckdb_enum_dictionary_value throws a C++ exception that its C API
+doesn&#39;t catch (a DuckDB bug).</pre>
 
 
         </div>
@@ -1287,7 +1298,7 @@
           </div>
           <div class="method-source-code" id="child_name_at-source">
             <pre class="c" data-language="c">static VALUE logical_type_child_name_at(VALUE self, VALUE cidx) {
-    return string_at(self, cidx, duckdb_struct_type_child_name, &quot;fail to get name of %llu child&quot;, 0);
+    return string_at(self, cidx, duckdb_struct_type_child_name, &quot;fail to get name of %llu child&quot;);
 }</pre>
           </div>
 
@@ -1483,7 +1494,7 @@
           </div>
           <div class="method-source-code" id="dictionary_value_at-source">
             <pre class="c" data-language="c">static VALUE logical_type_dictionary_value_at(VALUE self, VALUE didx) {
-    return string_at(self, didx, duckdb_enum_dictionary_value, &quot;fail to get dictionary value of %llu&quot;, 1);
+    return string_at(self, didx, duckdb_enum_dictionary_value, &quot;fail to get dictionary value of %llu&quot;);
 }</pre>
           </div>
 
@@ -1523,7 +1534,7 @@
             </details>
           </div>
           <div class="method-source-code" id="each_child_name-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/logical_type.rb, line 281</span>
+            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/logical_type.rb, line 291</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">each_child_name</span>
   <span class="ruby-keyword">return</span> <span class="ruby-identifier">to_enum</span>(<span class="ruby-identifier">__method__</span>) { <span class="ruby-identifier">child_count</span> } <span class="ruby-keyword">unless</span> <span class="ruby-identifier">block_given?</span>
 
@@ -1582,7 +1593,7 @@
             </details>
           </div>
           <div class="method-source-code" id="each_child_type-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/logical_type.rb, line 303</span>
+            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/logical_type.rb, line 313</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">each_child_type</span>
   <span class="ruby-keyword">return</span> <span class="ruby-identifier">to_enum</span>(<span class="ruby-identifier">__method__</span>) { <span class="ruby-identifier">child_count</span> } <span class="ruby-keyword">unless</span> <span class="ruby-identifier">block_given?</span>
 
@@ -1641,7 +1652,7 @@
             </details>
           </div>
           <div class="method-source-code" id="each_dictionary_value-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/logical_type.rb, line 325</span>
+            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/logical_type.rb, line 335</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">each_dictionary_value</span>
   <span class="ruby-keyword">return</span> <span class="ruby-identifier">to_enum</span>(<span class="ruby-identifier">__method__</span>) { <span class="ruby-identifier">dictionary_size</span> } <span class="ruby-keyword">unless</span> <span class="ruby-identifier">block_given?</span>
 
@@ -1700,7 +1711,7 @@
             </details>
           </div>
           <div class="method-source-code" id="each_member_name-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/logical_type.rb, line 237</span>
+            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/logical_type.rb, line 247</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">each_member_name</span>
   <span class="ruby-keyword">return</span> <span class="ruby-identifier">to_enum</span>(<span class="ruby-identifier">__method__</span>) { <span class="ruby-identifier">member_count</span> } <span class="ruby-keyword">unless</span> <span class="ruby-identifier">block_given?</span>
 
@@ -1759,7 +1770,7 @@
             </details>
           </div>
           <div class="method-source-code" id="each_member_type-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/logical_type.rb, line 259</span>
+            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/logical_type.rb, line 269</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">each_member_type</span>
   <span class="ruby-keyword">return</span> <span class="ruby-identifier">to_enum</span>(<span class="ruby-identifier">__method__</span>) { <span class="ruby-identifier">member_count</span> } <span class="ruby-keyword">unless</span> <span class="ruby-identifier">block_given?</span>
 
@@ -1874,7 +1885,7 @@
             </details>
           </div>
           <div class="method-source-code" id="internal_type-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/logical_type.rb, line 218</span>
+            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/logical_type.rb, line 228</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">internal_type</span>
   <span class="ruby-identifier">type_id</span> = <span class="ruby-identifier">_internal_type</span>
   <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Converter</span><span class="ruby-operator">::</span><span class="ruby-constant">IntToSym</span>.<span class="ruby-identifier">type_to_sym</span>(<span class="ruby-identifier">type_id</span>)
@@ -2020,7 +2031,7 @@
           </div>
           <div class="method-source-code" id="member_name_at-source">
             <pre class="c" data-language="c">static VALUE logical_type_member_name_at(VALUE self, VALUE midx) {
-    return string_at(self, midx, duckdb_union_type_member_name, &quot;fail to get name of %llu member&quot;, 0);
+    return string_at(self, midx, duckdb_union_type_member_name, &quot;fail to get name of %llu member&quot;);
 }</pre>
           </div>
 
@@ -2248,7 +2259,7 @@
             </details>
           </div>
           <div class="method-source-code" id="type-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/logical_type.rb, line 200</span>
+            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/logical_type.rb, line 210</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">type</span>
   <span class="ruby-identifier">type_id</span> = <span class="ruby-identifier">_type</span>
   <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Converter</span><span class="ruby-operator">::</span><span class="ruby-constant">IntToSym</span>.<span class="ruby-identifier">type_to_sym</span>(<span class="ruby-identifier">type_id</span>)

@@ -663,6 +663,7 @@
             <pre class="c" data-language="c">VALUE column_name(VALUE oDuckDBColumn) {
     rubyDuckDBColumn *ctx;
     VALUE result;
+    VALUE name;
     rubyDuckDBResult *ctxresult;
 
     TypedData_Get_Struct(oDuckDBColumn, rubyDuckDBColumn, &amp;column_data_type, ctx);
@@ -671,7 +672,8 @@
 
     ctxresult = rbduckdb_get_struct_result(result);
 
-    return rb_utf8_str_new_cstr(duckdb_column_name(&amp;(ctxresult-&gt;result), ctx-&gt;col));
+    name = rb_utf8_str_new_cstr(duckdb_column_name(&amp;(ctxresult-&gt;result), ctx-&gt;col));
+    return rbduckdb_utf8_or_binary(name);
 }</pre>
           </div>
 

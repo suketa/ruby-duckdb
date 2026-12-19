@@ -704,7 +704,7 @@
 
     if (duckdb_prepare(ctxcon-&gt;con, StringValuePtr(query), &amp;(ctx-&gt;prepared_statement)) == DuckDBError) {
         const char *error = duckdb_prepare_error(ctx-&gt;prepared_statement);
-        rb_raise(eDuckDBError, &quot;%s&quot;, error ? error : &quot;Failed to prepare statement(Database connection closed?).&quot;);
+        rbduckdb_raise(&quot;%s&quot;, error ? error : &quot;Failed to prepare statement(Database connection closed?).&quot;);
     }
     return self;
 }</pre>
@@ -2213,7 +2213,7 @@
 
     if (duckdb_clear_bindings(ctx-&gt;prepared_statement) == DuckDBError) {
         const char *error = duckdb_prepare_error(ctx-&gt;prepared_statement);
-        rb_raise(eDuckDBError, &quot;fail to clear bindings. %s&quot;, error);
+        rbduckdb_raise(&quot;fail to clear bindings. %s&quot;, error);
     }
     return self;
 }</pre>
@@ -2384,9 +2384,9 @@
     if (name == NULL) {
         rb_raise(eDuckDBError, &quot;fail to get column name at %llu. column index is out of range.&quot;, (unsigned long long)idx);
     }
-    vname = rb_str_new2(name);
+    vname = rb_utf8_str_new_cstr(name);
     duckdb_free((void *)name);
-    return vname;
+    return rbduckdb_utf8_or_binary(vname);
 }</pre>
           </div>
 
@@ -2508,7 +2508,7 @@
             /* error originates from the result, which carries an error type */
             rbduckdb_raise_result_error(args.out_result);
         }
-        rb_raise(eDuckDBError, &quot;%s&quot;, error);
+        rbduckdb_raise(&quot;%s&quot;, error);
     }
 
     return result;
@@ -2711,9 +2711,9 @@
     if (name == NULL) {
         rb_raise(eDuckDBError, &quot;fail to get name of %llu parameter&quot;, (unsigned long long)idx);
     }
-    vname = rb_str_new2(name);
+    vname = rb_utf8_str_new_cstr(name);
     duckdb_free((void *)name);
-    return vname;
+    return rbduckdb_utf8_or_binary(vname);
 }</pre>
           </div>
 

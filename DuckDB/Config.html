@@ -922,7 +922,7 @@ r.first.first # =&gt; 4</pre>
     TypedData_Get_Struct(self, rubyDuckDBConfig, &amp;config_data_type, ctx);
 
     if (duckdb_set_config(ctx-&gt;config, pkey, pval) == DuckDBError) {
-        rb_raise(eDuckDBError, &quot;failed to set config %s =&gt; %s&quot;, pkey, pval);
+        rbduckdb_raise(&quot;failed to set config %s =&gt; %s&quot;, pkey, pval);
     }
     return self;
 }</pre>
