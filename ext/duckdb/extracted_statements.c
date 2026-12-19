@@ -62,7 +62,7 @@ static VALUE extracted_statements__initialize(VALUE self, VALUE con, VALUE query
      */
     error = duckdb_extract_statements_error(ctx->extracted_statements);
     if (error) {
-        rb_raise(eDuckDBError, "%s", error);
+        rbduckdb_raise("%s", error);
     }
 
     return self;

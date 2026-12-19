@@ -74,7 +74,7 @@ static VALUE config_set_config(VALUE self, VALUE key, VALUE value) {
     TypedData_Get_Struct(self, rubyDuckDBConfig, &config_data_type, ctx);
 
     if (duckdb_set_config(ctx->config, pkey, pval) == DuckDBError) {
-        rb_raise(eDuckDBError, "failed to set config %s => %s", pkey, pval);
+        rbduckdb_raise("failed to set config %s => %s", pkey, pval);
     }
     return self;
 }

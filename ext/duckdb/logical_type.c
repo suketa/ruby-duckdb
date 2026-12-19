@@ -65,7 +65,7 @@ static duckdb_logical_type logical_type_of(VALUE self) {
     return ctx->logical_type;
 }
 
-static VALUE string_at(VALUE self, VALUE vidx, char *(*getter)(duckdb_logical_type, idx_t), const char *error_format, int utf8) {
+static VALUE string_at(VALUE self, VALUE vidx, char *(*getter)(duckdb_logical_type, idx_t), const char *error_format) {
     VALUE str;
     const char *cstr;
     idx_t idx = NUM2ULL(vidx);
@@ -74,9 +74,9 @@ static VALUE string_at(VALUE self, VALUE vidx, char *(*getter)(duckdb_logical_ty
     if (cstr == NULL) {
         rb_raise(eDuckDBError, error_format, (unsigned long long)idx);
     }
-    str = utf8 ? rb_utf8_str_new_cstr(cstr) : rb_str_new_cstr(cstr);
+    str = rb_utf8_str_new_cstr(cstr);
     duckdb_free((void *)cstr);
-    return str;
+    return rbduckdb_utf8_or_binary(str);
 }
 
 static VALUE logical_type_at(VALUE self, VALUE vidx, duckdb_logical_type (*getter)(duckdb_logical_type, idx_t), const char *error_format) {
@@ -170,7 +170,7 @@ static VALUE logical_type_child_count(VALUE self) {
  *
  */
 static VALUE logical_type_child_name_at(VALUE self, VALUE cidx) {
-    return string_at(self, cidx, duckdb_struct_type_child_name, "fail to get name of %llu child", 0);
+    return string_at(self, cidx, duckdb_struct_type_child_name, "fail to get name of %llu child");
 }
 
 /*
@@ -268,7 +268,7 @@ static VALUE logical_type_member_count(VALUE self) {
  *
  */
 static VALUE logical_type_member_name_at(VALUE self, VALUE midx) {
-    return string_at(self, midx, duckdb_union_type_member_name, "fail to get name of %llu member", 0);
+    return string_at(self, midx, duckdb_union_type_member_name, "fail to get name of %llu member");
 }
 
 /*
@@ -329,7 +329,7 @@ static VALUE logical_type_dictionary_size(VALUE self) {
  *
  */
 static VALUE logical_type_dictionary_value_at(VALUE self, VALUE didx) {
-    return string_at(self, didx, duckdb_enum_dictionary_value, "fail to get dictionary value of %llu", 1);
+    return string_at(self, didx, duckdb_enum_dictionary_value, "fail to get dictionary value of %llu");
 }
 
 /*

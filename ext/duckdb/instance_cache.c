@@ -133,7 +133,7 @@ static VALUE instance_cache_get_or_create(int argc, VALUE *argv, VALUE self) {
         if (error) {
             VALUE message = rb_str_new_cstr(error);
             duckdb_free(error);
-            rb_raise(eDuckDBError, "%s", StringValuePtr(message));
+            rbduckdb_raise("%s", StringValuePtr(message));
         } else {
             rb_raise(eDuckDBError, "Failed to get or create database from instance cache");
         }

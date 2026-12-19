@@ -446,7 +446,9 @@ module DuckDB
         raise ArgumentError, "expected UNION LogicalType, got #{union_type.type}" unless union_type.type == :union
 
         check_type!(member_value, DuckDB::Value)
-        tag_index = union_type.each_member_name.find_index(tag.to_s)
+        # Compare bytes: a member name is UTF-8, or ASCII-8BIT if it isn't valid UTF-8, and tag can be either.
+        tag_bytes = tag.to_s.b
+        tag_index = union_type.each_member_name.find_index { |name| name.b == tag_bytes }
         raise ArgumentError, "`#{tag}` is not a member of the union" if tag_index.nil?
 
         _create_union(union_type, tag_index, member_value)
@@ -615,7 +617,9 @@ module DuckDB
       end
 
       def enum_member_index_by_name(enum_type, member)
-        index = enum_type.each_dictionary_value.find_index(member.to_s)
+        # Compare bytes, so a member given in another encoding (e.g. ASCII-8BIT) is still found.
+        member_bytes = member.to_s.b
+        index = enum_type.each_dictionary_value.find_index { |name| name.b == member_bytes }
         raise ArgumentError, "`#{member}` is not a member of the enum" if index.nil?
 
         index
