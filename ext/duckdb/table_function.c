@@ -432,6 +432,7 @@ static void execute_execute_callback_protected(void *user_data) {
 static void table_function_execute_callback(duckdb_function_info info, duckdb_data_chunk output) {
     rubyDuckDBTableFunction *ctx;
     struct execute_dispatch_arg darg;
+    struct table_function_local_state *local_state;
     struct worker_proxy *proxy = NULL;
 
     ctx = (rubyDuckDBTableFunction *)duckdb_function_get_extra_info(info);
@@ -441,28 +442,41 @@ static void table_function_execute_callback(duckdb_function_info info, duckdb_da
     darg.info = info;
     darg.output = output;
 
-#ifdef HAVE_DUCKDB_H_GE_V1_5_0
-    /* On DuckDB >= 1.5.0 each worker thread carries its own proxy (see local_init). */
-    proxy = (struct worker_proxy *)duckdb_function_get_local_init_data(info);
-#endif
+    local_state = (struct table_function_local_state *)duckdb_function_get_local_init_data(info);
+    if (local_state != NULL) {
+        proxy = local_state->proxy;
+    }
     rbduckdb_function_executor_dispatch_via_proxy(execute_execute_callback_protected, &darg, proxy);
 }
 
 #ifdef HAVE_DUCKDB_H_GE_V1_5_0
+static void table_function_local_state_destroy(void *data) {
+    struct table_function_local_state *state = (struct table_function_local_state *)data;
+
+    rbduckdb_worker_proxy_destroy(state->proxy);
+    free(state);
+}
+
 /*
  * Per-worker init for the execute path (DuckDB >= 1.5.0).
  *
  * Runs once on each worker thread that will execute the callback. Creates the
- * worker's proxy and stores it as thread-local init data, so the execute callback
+ * worker's proxy and keeps it in the local state, so the execute callback
  * dispatches through it rather than the shared global executor. DuckDB calls
- * rbduckdb_worker_proxy_destroy when the local state is freed.
+ * table_function_local_state_destroy when the local state is freed.
  */
 static void table_function_local_init_callback(duckdb_init_info info) {
-    struct worker_proxy *proxy = rbduckdb_worker_proxy_create_for_current_thread();
+    /*
+     * Use calloc (not xcalloc): this callback and
+     * table_function_local_state_destroy can run on a non-Ruby thread,
+     * where xcalloc and xfree are unsafe.
+     */
+    struct table_function_local_state *state = calloc(1, sizeof(*state));
 
-    if (proxy != NULL) {
-        duckdb_init_set_init_data(info, proxy, rbduckdb_worker_proxy_destroy);
-    }
+    if (state == NULL) return;
+    duckdb_init_set_init_data(info, state, table_function_local_state_destroy);
+
+    state->proxy = rbduckdb_worker_proxy_create_for_current_thread();
 }
 #endif
 
