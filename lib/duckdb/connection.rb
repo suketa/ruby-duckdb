@@ -455,7 +455,35 @@ module DuckDB
       _get_table_names(query, qualified).to_ruby
     end
 
+    # Returns the profiling information of the last query run on this
+    # connection, or nil if profiling is not enabled or DuckDB recorded no
+    # profile for that query (e.g. DuckDB 2.0 answers a bare
+    # <tt>SELECT count(*) FROM t</tt> from table statistics).
+    #
+    # The result is a copy, so it stays valid after later queries. Metric
+    # names and the shape of the tree depend on the DuckDB version; see
+    # DuckDB::ProfilingInfo.
+    #
+    # Do not call this while another thread runs a query on the same
+    # connection.
+    #
+    # @return [DuckDB::ProfilingInfo, nil] the root node of the profiling tree
+    # @raise [DuckDB::Error] if the connection is closed
+    #
+    # @example
+    #   con.query("PRAGMA enable_profiling = 'no_output'")
+    #   con.query('SELECT 42')
+    #   con.profiling_info.children.first.metrics
+    def profiling_info
+      tree = _profiling_info
+      tree && build_profiling_info(tree)
+    end
+
     private
+
+    def build_profiling_info((metrics, children))
+      ProfilingInfo.new(metrics, children.map { |child| build_profiling_info(child) })
+    end
 
     # Drives the Arrow stream at +address+ chunk by chunk into +table+,
     # returning the number of rows appended.
