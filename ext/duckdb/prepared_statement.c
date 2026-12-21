@@ -101,7 +101,7 @@ static VALUE prepared_statement_initialize(VALUE self, VALUE con, VALUE query) {
     rubyDuckDBPreparedStatement *ctx;
 
     if (!rb_obj_is_kind_of(con, cDuckDBConnection)) {
-        rb_raise(rb_eTypeError, "1st argument should be instance of DackDB::Connection");
+        rb_raise(rb_eTypeError, "1st argument should be instance of DuckDB::Connection");
     }
 
     TypedData_Get_Struct(self, rubyDuckDBPreparedStatement, &prepared_statement_data_type, ctx);
