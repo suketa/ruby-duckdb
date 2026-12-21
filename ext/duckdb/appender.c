@@ -114,7 +114,7 @@ static VALUE appender_s_create_query(VALUE klass, VALUE con, VALUE query, VALUE 
     duckdb_state state;
 
     if (!rb_obj_is_kind_of(con, cDuckDBConnection)) {
-        rb_raise(rb_eTypeError, "1st argument should be instance of DackDB::Connection");
+        rb_raise(rb_eTypeError, "1st argument should be instance of DuckDB::Connection");
     }
     if (rb_obj_is_kind_of(types, rb_cArray) == Qfalse) {
         rb_raise(rb_eTypeError, "2nd argument should be an Array");

@@ -63,6 +63,14 @@ module DuckDBTest
       assert_raises(ArgumentError) { create_query_appender([]) }
     end
 
+    def test_non_connection_raises_type_error
+      error = assert_raises(TypeError) do
+        DuckDB::Appender.create_query(1, QUERY, types, 'my_appended_data', %w[i val])
+      end
+
+      assert_equal('1st argument should be instance of DuckDB::Connection', error.message)
+    end
+
     def test_nil_column_names_falls_back_to_the_duckdb_defaults
       appender = DuckDB::Appender.create_query(
         @con, 'INSERT INTO t SELECT col1, col2 FROM my_appended_data', types, 'my_appended_data', nil

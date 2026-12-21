@@ -91,7 +91,8 @@ module DuckDBTest
 
     def test_s_new_type_errors
       assert_raises(TypeError) { DuckDB::PreparedStatement.new(@con, 1) }
-      assert_raises(TypeError) { DuckDB::PreparedStatement.new(1, 1) }
+      error = assert_raises(TypeError) { DuckDB::PreparedStatement.new(1, 1) }
+      assert_equal('1st argument should be instance of DuckDB::Connection', error.message)
     end
 
     def test_s_new_invalid_sql
