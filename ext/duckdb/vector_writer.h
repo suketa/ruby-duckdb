@@ -32,6 +32,14 @@ void rbduckdb_vector_set_value_at(duckdb_vector vector,
                                   idx_t index,
                                   VALUE value);
 
+typedef duckdb_vector (*rbduckdb_vector_getter_t)(void *user_data);
+
+void rbduckdb_vector_set_value_later(duckdb_logical_type element_type,
+                                     idx_t index,
+                                     VALUE value,
+                                     rbduckdb_vector_getter_t get_vector,
+                                     void *user_data);
+
 /*
  * Load the vector and logical type of each of the `n` columns of `input`.
  * Allocates both arrays with ALLOC_N; release them with
