@@ -11,7 +11,7 @@
   <meta name="keywords" content="ruby,documentation,CHANGELOG">
   <meta
     name="description"
-    content="CHANGELOG: Changelog All notable changes to this project will be documented in this file. Error#message` being an ASCII-8BIT `String` when the message comes fro"
+    content="CHANGELOG: Changelog All notable changes to this project will be documented in this file. DataChunk#set_value` (e."
   >
 
 
@@ -23,7 +23,7 @@
 
 
 
-    <meta property="og:description" content="Changelog All notable changes to this project will be documented in this file. Error#message` being an ASCII-8BIT `String` when the message comes fro">
+    <meta property="og:description" content="Changelog All notable changes to this project will be documented in this file. DataChunk#set_value` (e.">
 
 
 
@@ -35,7 +35,7 @@
 
 
 
-    <meta name="twitter:description" content="Changelog All notable changes to this project will be documented in this file. Error#message` being an ASCII-8BIT `String` when the message comes fro">
+    <meta name="twitter:description" content="Changelog All notable changes to this project will be documented in this file. DataChunk#set_value` (e.">
 
 
 
@@ -473,6 +473,8 @@
 
 <h1 id="label-Unreleased"><a href="#label-Unreleased">Unreleased</a></h1>
 <ul><li>
+<p>fix use-after-free when converting the value passed to <a href="DuckDB/DataChunk.html#method-i-set_value"><code>DuckDB::DataChunk#set_value</code></a> (e.g. its <code>to_s</code> or <code>to_int</code>) re-initializes the same chunk. <code>set_value</code> now converts the value before it writes to the chunk, and raises <a href="DuckDB/Error.html"><code>DuckDB::Error</code></a> instead of writing if the chunk was re-initialized meanwhile (issue #1561).</p>
+</li><li>
 <p>fix <code>DuckDB::Error#message</code> being an ASCII-8BIT <code>String</code> when the message comes from <a href="DuckDB.html"><code>DuckDB</code></a>. It is now UTF-8, the same as query results, so a message with non-ASCII text (e.g. the <code>±</code> in a timestamp conversion error, or a non-ASCII identifier echoed by a binder error) can be passed to <code>JSON.generate</code> or interpolated into a UTF-8 <code>String</code> without raising. Invalid UTF-8 bytes that <a href="DuckDB.html"><code>DuckDB</code></a> repeats from the input (e.g. from a query containing them) are replaced with U+FFFD, so the message is always valid UTF-8.</p>
 </li><li>
 <p><a href="DuckDB/PreparedStatement.html#method-i-column_name"><code>DuckDB::PreparedStatement#column_name</code></a>, <a href="DuckDB/PreparedStatement.html#method-i-parameter_name"><code>DuckDB::PreparedStatement#parameter_name</code></a>, <a href="DuckDB/LogicalType.html#method-i-child_name_at"><code>DuckDB::LogicalType#child_name_at</code></a> and <a href="DuckDB/LogicalType.html#method-i-member_name_at"><code>DuckDB::LogicalType#member_name_at</code></a> now return UTF-8 <code>String</code>s instead of ASCII-8BIT ones, the same as the column names of query results. A name that is not valid UTF-8 (<a href="DuckDB.html"><code>DuckDB</code></a> does not check names given through its C API, or in queries before <a href="DuckDB.html"><code>DuckDB</code></a> 2.0) stays ASCII-8BIT, keeping its bytes. <a href="DuckDB/Column.html#method-i-name"><code>DuckDB::Column#name</code></a> and the names in <a href="DuckDB/TableDescription.html#method-i-column_descriptions"><code>DuckDB::TableDescription#column_descriptions</code></a> now do the same, instead of returning such a name as an invalid UTF-8 <code>String</code>. <a href="DuckDB/Value.html#method-c-create_union"><code>DuckDB::Value.create_union</code></a> compares its tag with the member names byte for byte, so a tag given in another encoding (e.g. ASCII-8BIT) still finds its member.</p>

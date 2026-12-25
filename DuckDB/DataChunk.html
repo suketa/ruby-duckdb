@@ -900,8 +900,6 @@
     rubyDuckDBDataChunk *ctx;
     idx_t col;
     idx_t row;
-    duckdb_vector vector;
-    duckdb_logical_type type;
 
     /* Convert arguments first: to_int may run Ruby code. */
     if (NUM2LL(col_idx) &lt; 0) {
@@ -921,9 +919,8 @@
                  (unsigned long long)row, (unsigned long long)duckdb_vector_size());
     }
 
-    vector = duckdb_data_chunk_get_vector(ctx-&gt;data_chunk, col);
-    type = column_type(ctx, col);
-    rbduckdb_vector_set_value_at(vector, type, row, value);
+    struct current_vector_arg arg = {self, ctx-&gt;generation, col};
+    rbduckdb_vector_set_value_later(column_type(ctx, col), row, value, current_vector, &amp;arg);
 
     return value;
 }</pre>
@@ -941,7 +938,7 @@
 <span class="ruby-identifier">output</span>.<span class="ruby-identifier">set_value</span>(<span class="ruby-value">0</span>, <span class="ruby-value">1</span>, <span class="ruby-keyword">nil</span>)      <span class="ruby-comment"># NULL</span>
 </pre>
 
-<p>Raises IndexError if <code>col_idx</code> or <code>row_idx</code> is out of range, and ArgumentError if the column type is not supported.</p>
+<p>Raises IndexError if <code>col_idx</code> or <code>row_idx</code> is out of range, ArgumentError if the column type is not supported, and <a href="Error.html"><code>DuckDB::Error</code></a> if the data chunk was re-initialized while <code>value</code> was being converted. An exception raised by the conversion itself is passed through.</p>
 
 
         </div>
