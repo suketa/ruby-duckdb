@@ -105,7 +105,7 @@ module DuckDB
         sign = to_sign(matched)
         year, month, day, hour, min, sec = %i[year month day hour min sec].map { |k| matched[k].to_i }
         usec = to_usec(matched)
-        usec *= -1 if sec.negative?
+        usec *= -1 if matched[:sec].to_s.start_with?('-') # -0 has no sign as an Integer
         value = [year, month, day, hour, min, sec, usec]
         sign.positive? ? value : value.map { |v| v * sign }
       end

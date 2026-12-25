@@ -53,6 +53,11 @@ module DuckDBTest
       assert_equal(DuckDB::Interval.new(interval_micros: 1), DuckDB::Interval.iso8601_parse('PT0.000001S'))
     end
 
+    def test_s_iso8601_parse_negative_fraction_of_a_second
+      assert_equal(DuckDB::Interval.new(interval_micros: -500_000), DuckDB::Interval.iso8601_parse('PT-0.5S'))
+      assert_equal(DuckDB::Interval.new(interval_micros: 500_000), DuckDB::Interval.iso8601_parse('-PT-0.5S'))
+    end
+
     def test_s_iso8601_parse_invalid
       assert_raises(ArgumentError) { DuckDB::Interval.iso8601_parse('1Y2M3DT4H5M6.7') }
     end
