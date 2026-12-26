@@ -50,41 +50,51 @@
 </script>
 
 <script
-  src="../js/theme-toggle.js?v=7.0.4"
+  src="../js/theme-toggle.js?v=8.2.0"
 ></script>
 
 <script
-  src="../js/search_navigation.js?v=7.0.4"
+  src="../js/search_navigation.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="../js/search_data.js?v=7.0.4"
+  src="../js/search_data.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="../js/search_ranker.js?v=7.0.4"
+  src="../js/navigation.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="../js/search_controller.js?v=7.0.4"
+  src="../js/search_ranker.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="../js/c_highlighter.js?v=7.0.4"
+  src="../js/search_controller.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="../js/aliki.js?v=7.0.4"
+  src="../js/c_highlighter.js?v=8.2.0"
+  defer
+></script>
+
+<script
+  src="../js/bash_highlighter.js?v=8.2.0"
+  defer
+></script>
+
+<script
+  src="../js/aliki.js?v=8.2.0"
   defer
 ></script>
 
 <link
-  href="../css/rdoc.css?v=7.0.4"
+  href="../css/rdoc.css?v=8.2.0"
   rel="stylesheet"
 >
 
@@ -306,24 +316,36 @@
     RDoc Documentation
   </a>
 
-  <!-- Desktop search bar -->
-  <div class="navbar-search navbar-search-desktop" role="search">
-    <form action="#" method="get" accept-charset="utf-8">
-      <input id="search-field" role="combobox" aria-label="Search"
-             aria-autocomplete="list" aria-controls="search-results-desktop"
-             type="text" name="search" placeholder="Search (/) for a class, method..."
-             spellcheck="false" autocomplete="off"
-             title="Type to search, Up and Down to navigate, Enter to load">
-      <ul id="search-results-desktop" aria-label="Search Results"
-          aria-busy="false" aria-expanded="false"
-          aria-atomic="false" class="initially-hidden search-results"></ul>
-    </form>
-  </div>
+  <div class="navbar-search" data-search-container>
+    <button id="search-toggle" class="navbar-search-mobile" aria-label="Open search"
+            aria-controls="search-surface" aria-expanded="false" type="button">
+      <span aria-hidden="true">🔍</span>
+    </button>
 
-  <!-- Mobile search icon button -->
-  <button id="search-toggle" class="navbar-search-mobile" aria-label="Open search" type="button">
-    <span aria-hidden="true">🔍</span>
-  </button>
+    <div class="search-backdrop" data-search-close></div>
+    <div id="search-surface" class="search-surface">
+      <form class="search-form" role="search" action="#" method="get" accept-charset="utf-8">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input id="search-field" role="combobox" aria-label="Search"
+               aria-autocomplete="list" aria-controls="search-results"
+               type="text" name="search" placeholder="Search (/) for a class, method..."
+               spellcheck="false" autocomplete="off"
+               title="Type to search, Up and Down to navigate, Enter to load">
+        <button type="button" class="search-close" aria-label="Close search" data-search-close>
+          <span aria-hidden="true">esc</span>
+        </button>
+      </form>
+
+      <div class="search-body">
+        <ul id="search-results" aria-label="Search Results"
+            aria-busy="false" aria-expanded="false"
+            aria-atomic="false" class="initially-hidden search-results"></ul>
+        <div class="search-empty">
+          <p>No recent searches</p>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Theme toggle button -->
   <button id="theme-toggle" class="theme-toggle" aria-label="Switch to dark mode" type="button">
@@ -331,39 +353,12 @@
   </button>
 </header>
 
-<!-- Search Modal (Mobile) -->
-<div id="search-modal" class="search-modal" hidden aria-modal="true" role="dialog" aria-label="Search">
-  <div class="search-modal-backdrop"></div>
-  <div class="search-modal-content">
-    <div class="search-modal-header">
-      <form class="search-modal-form" action="#" method="get" accept-charset="utf-8">
-        <span class="search-modal-icon" aria-hidden="true">🔍</span>
-        <input id="search-field-mobile" role="combobox" aria-label="Search"
-               aria-autocomplete="list" aria-controls="search-results-mobile"
-               type="text" name="search" placeholder="Search documentation"
-               spellcheck="false" autocomplete="off">
-        <button type="button" class="search-modal-close" aria-label="Close search" id="search-modal-close">
-          <span aria-hidden="true">esc</span>
-        </button>
-      </form>
-    </div>
-    <div class="search-modal-body">
-      <ul id="search-results-mobile" aria-label="Search Results"
-          aria-busy="false" aria-expanded="false"
-          aria-atomic="false" class="search-results search-modal-results initially-hidden"></ul>
-      <div class="search-modal-empty">
-        <p>No recent searches</p>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div id="navigation-toggle" role="button" tabindex="0" aria-label="Toggle sidebar" aria-expanded="true" aria-controls="navigation">
+<div id="sidebar-navigation-toggle" role="button" tabindex="0" aria-label="Toggle sidebar" aria-expanded="false" aria-controls="sidebar-navigation">
   <span aria-hidden="true">&#9776;</span>
 </div>
 
 
-<nav id="navigation" role="navigation" hidden>
+<nav id="sidebar-navigation" role="navigation" hidden>
   
 
 
@@ -433,15 +428,6 @@
             <li>
               <a href="../LICENSE.html">
                 LICENSE
-              </a>
-            </li>
-
-
-
-
-            <li>
-              <a href="../README_md.html">
-                README
               </a>
             </li>
 
@@ -518,13 +504,13 @@
       </span>
     </summary>
 
-    <ul class="link-list nav-list"><li><code><a href="../CSVTableAdapter.html">CSVTableAdapter</a></code></li><li><details><summary><code><a href="../DuckDB.html">DuckDB</a></code></summary><ul class="link-list nav-list"><li><code><a href="../DuckDB/AggregateFunction.html">AggregateFunction</a></code></li><li><code><a href="../DuckDB/AggregateFunctionSet.html">AggregateFunctionSet</a></code></li><li><code><a href="../DuckDB/Appender.html">Appender</a></code></li><li><code><a href="../DuckDB/ArrowArrayStream.html">ArrowArrayStream</a></code></li><li><code><a href="../DuckDB/ArrowConvertedSchema.html">ArrowConvertedSchema</a></code></li><li><code><a href="../DuckDB/Blob.html">Blob</a></code></li><li><code><a href="../DuckDB/Casting.html">Casting</a></code></li><li><code><a href="../DuckDB/ClientContext.html">ClientContext</a></code></li><li><code><a href="../DuckDB/Column.html">Column</a></code></li><li><code><a href="../DuckDB/Config.html">Config</a></code></li><li><code><a href="../DuckDB/Connection.html">Connection</a></code></li><li><code><a href="../DuckDB/DataChunk.html">DataChunk</a></code></li><li><code><a href="../DuckDB/Database.html">Database</a></code></li><li><code><a href="../DuckDB/Error.html">Error</a></code></li><li><code><a href="../DuckDB/Expression.html">Expression</a></code></li><li><code><a href="../DuckDB/ExtractedStatements.html">ExtractedStatements</a></code></li><li><code><a href="../DuckDB/FunctionTypeValidation.html">FunctionTypeValidation</a></code></li><li><code><a href="../DuckDB/Infinity.html">Infinity</a></code></li><li><code><a href="../DuckDB/InstanceCache.html">InstanceCache</a></code></li><li><code><a href="../DuckDB/Interval.html">Interval</a></code></li><li><code><a href="../DuckDB/LogicalType.html">LogicalType</a></code></li><li><code><a href="../DuckDB/MemoryHelper.html">MemoryHelper</a></code></li><li><code><a href="../DuckDB/PendingResult.html">PendingResult</a></code></li><li><code><a href="../DuckDB/PreparedStatement.html">PreparedStatement</a></code></li><li><code><a href="../DuckDB/Result.html">Result</a></code></li><li><code><a href="../DuckDB/ScalarFunction.html">ScalarFunction</a></code></li><li><code><a href="../DuckDB/ScalarFunctionSet.html">ScalarFunctionSet</a></code></li><li><code><a href="../DuckDB/TableDescription.html">TableDescription</a></code></li><li><details><summary><code><a href="../DuckDB/TableFunction.html">TableFunction</a></code></summary><ul class="link-list nav-list"><li><code><a href="../DuckDB/TableFunction/FunctionInfo.html">FunctionInfo</a></code></li><li><code><a href="../DuckDB/TableFunction/InitInfo.html">InitInfo</a></code></li></ul></details></li><li><code><a href="../DuckDB/TableNameParser.html">TableNameParser</a></code></li><li><code><a href="../DuckDB/Value.html">Value</a></code></li><li><code><a href="../DuckDB/Vector.html">Vector</a></code></li></ul></details></li><li><code><a href="../Object.html">Object</a></code></li><li><code><a href="../PolarsDataFrameBatchTableAdapter.html">PolarsDataFrameBatchTableAdapter</a></code></li><li><code><a href="../PolarsDataFrameOptimizedTableAdapter.html">PolarsDataFrameOptimizedTableAdapter</a></code></li><li><code><a href="../PolarsDataFrameTableAdapter.html">PolarsDataFrameTableAdapter</a></code></li></ul>
+    <ul id="namespace-navigation" class="link-list nav-list"></ul>
   </details>
 </div>
 
 </nav>
 
-<main role="main" aria-labelledby="class-DuckDB::Vector">
+<main role="main" aria-labelledby="class-duckdb-vector">
   
   
     <ol role="navigation" aria-label="Breadcrumb navigation" class="breadcrumb">
@@ -544,8 +530,12 @@
     </ol>
   
 
-  <h1 id="class-DuckDB::Vector" class="anchor-link class">
-    class DuckDB::Vector
+
+  <span id="class-DuckDB::Vector" class="legacy-anchor"></span>
+
+  <h1 id="class-duckdb-vector" class="anchor-link class page-title">
+    <span class="page-title-kind">class</span>
+    <span class="page-title-name">DuckDB::Vector</span>
   </h1>
 
   <section class="description">
@@ -557,8 +547,8 @@
 <p>Example:</p>
 
 <pre class="ruby"><span class="ruby-identifier">vector</span> = <span class="ruby-identifier">output</span>.<span class="ruby-identifier">get_vector</span>(<span class="ruby-value">0</span>)
-<span class="ruby-identifier">vector</span>.<span class="ruby-identifier">assign_string_element</span>(<span class="ruby-value">0</span>, <span class="ruby-string">&#39;hello&#39;</span>)
-<span class="ruby-identifier">vector</span>.<span class="ruby-identifier">assign_string_element</span>(<span class="ruby-value">1</span>, <span class="ruby-string">&#39;world&#39;</span>)
+<span class="ruby-identifier">vector</span>.<span class="ruby-identifier">assign_string_element</span>(<span class="ruby-value">0</span>, <span class="ruby-string">&#39;</span><span class="ruby-string">hello</span><span class="ruby-string">&#39;</span>)
+<span class="ruby-identifier">vector</span>.<span class="ruby-identifier">assign_string_element</span>(<span class="ruby-value">1</span>, <span class="ruby-string">&#39;</span><span class="ruby-string">world</span><span class="ruby-string">&#39;</span>)
 </pre>
 
 <p>rubocop:disable-next Lint/EmptyClass</p>
@@ -566,7 +556,10 @@
   </section>
 
 
-  <section id="5Buntitled-5D" class="documentation-section anchor-link">
+
+  <span id="5Buntitled-5D" class="legacy-anchor"></span>
+
+  <section class="documentation-section anchor-link">
 
 
 
@@ -585,35 +578,44 @@
 
 
 
-     <section id="public-instance-5Buntitled-5D-method-details" class="method-section anchor-link">
+     <section id="public-instance-untitled-method-details" class="method-section anchor-link">
        <header>
-         <h3 id="public-instance-methods"><a href="#public-instance-methods">Public Instance Methods</a></h3>
+
+         <h2 id="public-instance-untitled-methods"><a href="#public-instance-untitled-methods">Public Instance Methods</a></h2>
+
        </header>
 
 
       <div id="method-i-assign_string_element" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-i-assign_string_element" title="Link to this method">
-                  <span class="method-callseq">
-                    assign_string_element(index, str) &rarr; self
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-i-assign_string_element" title="Link to this method">
+                    <span class="method-callseq">
+                      assign_string_element(index, str) &rarr; self
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="assign_string_element-source">
-            <pre class="c" data-language="c">static VALUE vector_assign_string_element(VALUE self, VALUE index, VALUE str) {
+          <div class="method-source-code" id="method-i-assign_string_element-source">
+            <pre class="c">static VALUE vector_assign_string_element(VALUE self, VALUE index, VALUE str) {
     rubyDuckDBVector *ctx;
     idx_t idx;
     const char *string_val;
@@ -637,7 +639,7 @@
 
           <p>Assigns a string value at the specified index.</p>
 
-<pre class="ruby"><span class="ruby-identifier">vector</span>.<span class="ruby-identifier">assign_string_element</span>(<span class="ruby-value">0</span>, <span class="ruby-string">&#39;hello&#39;</span>)
+<pre class="ruby"><span class="ruby-identifier">vector</span>.<span class="ruby-identifier">assign_string_element</span>(<span class="ruby-value">0</span>, <span class="ruby-string">&#39;</span><span class="ruby-string">hello</span><span class="ruby-string">&#39;</span>)
 </pre>
 
 
@@ -652,27 +654,34 @@
 
       <div id="method-i-assign_string_element_len" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-i-assign_string_element_len" title="Link to this method">
-                  <span class="method-callseq">
-                    assign_string_element_len(index, str) &rarr; self
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-i-assign_string_element_len" title="Link to this method">
+                    <span class="method-callseq">
+                      assign_string_element_len(index, str) &rarr; self
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="assign_string_element_len-source">
-            <pre class="c" data-language="c">static VALUE vector_assign_string_element_len(VALUE self, VALUE index, VALUE str) {
+          <div class="method-source-code" id="method-i-assign_string_element_len-source">
+            <pre class="c">static VALUE vector_assign_string_element_len(VALUE self, VALUE index, VALUE str) {
     rubyDuckDBVector *ctx;
     idx_t idx;
     const char *string_val;
@@ -698,7 +707,7 @@
 
           <p>Assigns a string/blob value at the specified index with explicit length. Supports strings containing null bytes (for BLOB columns).</p>
 
-<pre class="ruby"><span class="ruby-identifier">vector</span>.<span class="ruby-identifier">assign_string_element_len</span>(<span class="ruby-value">0</span>, <span class="ruby-string">&quot;\x00\x01\x02\x03&quot;</span>)
+<pre class="ruby"><span class="ruby-identifier">vector</span>.<span class="ruby-identifier">assign_string_element_len</span>(<span class="ruby-value">0</span>, <span class="ruby-string">&quot;</span><span class="ruby-string">\x00\x01\x02\x03</span><span class="ruby-string">&quot;</span>)
 </pre>
 
 
@@ -713,27 +722,34 @@
 
       <div id="method-i-get_data" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-i-get_data" title="Link to this method">
-                  <span class="method-callseq">
-                    get_data &rarr; Integer (pointer address)
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-i-get_data" title="Link to this method">
+                    <span class="method-callseq">
+                      get_data &rarr; Integer (pointer address)
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="get_data-source">
-            <pre class="c" data-language="c">static VALUE vector_get_data(VALUE self) {
+          <div class="method-source-code" id="method-i-get_data-source">
+            <pre class="c">static VALUE vector_get_data(VALUE self) {
     rubyDuckDBVector *ctx;
     void *data;
 
@@ -767,27 +783,34 @@
 
       <div id="method-i-get_validity" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-i-get_validity" title="Link to this method">
-                  <span class="method-callseq">
-                    get_validity &rarr; Integer or nil (pointer address)
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-i-get_validity" title="Link to this method">
+                    <span class="method-callseq">
+                      get_validity &rarr; Integer or nil (pointer address)
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="get_validity-source">
-            <pre class="c" data-language="c">static VALUE vector_get_validity(VALUE self) {
+          <div class="method-source-code" id="method-i-get_validity-source">
+            <pre class="c">static VALUE vector_get_validity(VALUE self) {
     rubyDuckDBVector *ctx;
     uint64_t *validity;
 
@@ -825,27 +848,34 @@
 
       <div id="method-i-logical_type" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-i-logical_type" title="Link to this method">
-                  <span class="method-callseq">
-                    logical_type &rarr; DuckDB::LogicalType
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-i-logical_type" title="Link to this method">
+                    <span class="method-callseq">
+                      logical_type &rarr; DuckDB::LogicalType
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="logical_type-source">
-            <pre class="c" data-language="c">static VALUE vector_logical_type(VALUE self) {
+          <div class="method-source-code" id="method-i-logical_type-source">
+            <pre class="c">static VALUE vector_logical_type(VALUE self) {
     rubyDuckDBVector *ctx;
     duckdb_logical_type logical_type;
 
@@ -881,27 +911,34 @@
 
       <div id="method-i-set_validity" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-i-set_validity" title="Link to this method">
-                  <span class="method-callseq">
-                    set_validity(index, valid) &rarr; self
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-i-set_validity" title="Link to this method">
+                    <span class="method-callseq">
+                      set_validity(index, valid) &rarr; self
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="set_validity-source">
-            <pre class="c" data-language="c">static VALUE vector_set_validity(VALUE self, VALUE index, VALUE valid) {
+          <div class="method-source-code" id="method-i-set_validity-source">
+            <pre class="c">static VALUE vector_set_validity(VALUE self, VALUE index, VALUE valid) {
     rubyDuckDBVector *ctx;
     idx_t idx;
     uint64_t *validity;
@@ -957,7 +994,7 @@
 
 </main>
 
-<aside class="table-of-contents" role="complementary" aria-label="Table of Contents">
+<aside id="table-of-contents" class="table-of-contents" role="complementary" aria-label="Table of Contents">
   <div class="toc-sticky">
     <h3 class="toc-heading">On This Page</h3>
     <nav class="toc-nav" id="toc-nav" aria-label="Page sections">
@@ -972,7 +1009,7 @@
 
   <div class="footer-bottom">
     <p>
-      Generated by <a href="https://ruby.github.io/rdoc/">RDoc 7.0.4</a>
+      Generated by <a href="https://ruby.github.io/rdoc/">RDoc 8.2.0</a>
       using the Aliki theme by <a href="http://st0012.dev">Stan Lo</a>
     </p>
   </div>

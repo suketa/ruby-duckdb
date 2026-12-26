@@ -56,41 +56,51 @@
 </script>
 
 <script
-  src="../js/theme-toggle.js?v=7.0.4"
+  src="../js/theme-toggle.js?v=8.2.0"
 ></script>
 
 <script
-  src="../js/search_navigation.js?v=7.0.4"
+  src="../js/search_navigation.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="../js/search_data.js?v=7.0.4"
+  src="../js/search_data.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="../js/search_ranker.js?v=7.0.4"
+  src="../js/navigation.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="../js/search_controller.js?v=7.0.4"
+  src="../js/search_ranker.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="../js/c_highlighter.js?v=7.0.4"
+  src="../js/search_controller.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="../js/aliki.js?v=7.0.4"
+  src="../js/c_highlighter.js?v=8.2.0"
+  defer
+></script>
+
+<script
+  src="../js/bash_highlighter.js?v=8.2.0"
+  defer
+></script>
+
+<script
+  src="../js/aliki.js?v=8.2.0"
   defer
 ></script>
 
 <link
-  href="../css/rdoc.css?v=7.0.4"
+  href="../css/rdoc.css?v=8.2.0"
   rel="stylesheet"
 >
 
@@ -312,24 +322,36 @@
     RDoc Documentation
   </a>
 
-  <!-- Desktop search bar -->
-  <div class="navbar-search navbar-search-desktop" role="search">
-    <form action="#" method="get" accept-charset="utf-8">
-      <input id="search-field" role="combobox" aria-label="Search"
-             aria-autocomplete="list" aria-controls="search-results-desktop"
-             type="text" name="search" placeholder="Search (/) for a class, method..."
-             spellcheck="false" autocomplete="off"
-             title="Type to search, Up and Down to navigate, Enter to load">
-      <ul id="search-results-desktop" aria-label="Search Results"
-          aria-busy="false" aria-expanded="false"
-          aria-atomic="false" class="initially-hidden search-results"></ul>
-    </form>
-  </div>
+  <div class="navbar-search" data-search-container>
+    <button id="search-toggle" class="navbar-search-mobile" aria-label="Open search"
+            aria-controls="search-surface" aria-expanded="false" type="button">
+      <span aria-hidden="true">🔍</span>
+    </button>
 
-  <!-- Mobile search icon button -->
-  <button id="search-toggle" class="navbar-search-mobile" aria-label="Open search" type="button">
-    <span aria-hidden="true">🔍</span>
-  </button>
+    <div class="search-backdrop" data-search-close></div>
+    <div id="search-surface" class="search-surface">
+      <form class="search-form" role="search" action="#" method="get" accept-charset="utf-8">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input id="search-field" role="combobox" aria-label="Search"
+               aria-autocomplete="list" aria-controls="search-results"
+               type="text" name="search" placeholder="Search (/) for a class, method..."
+               spellcheck="false" autocomplete="off"
+               title="Type to search, Up and Down to navigate, Enter to load">
+        <button type="button" class="search-close" aria-label="Close search" data-search-close>
+          <span aria-hidden="true">esc</span>
+        </button>
+      </form>
+
+      <div class="search-body">
+        <ul id="search-results" aria-label="Search Results"
+            aria-busy="false" aria-expanded="false"
+            aria-atomic="false" class="initially-hidden search-results"></ul>
+        <div class="search-empty">
+          <p>No recent searches</p>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Theme toggle button -->
   <button id="theme-toggle" class="theme-toggle" aria-label="Switch to dark mode" type="button">
@@ -337,39 +359,12 @@
   </button>
 </header>
 
-<!-- Search Modal (Mobile) -->
-<div id="search-modal" class="search-modal" hidden aria-modal="true" role="dialog" aria-label="Search">
-  <div class="search-modal-backdrop"></div>
-  <div class="search-modal-content">
-    <div class="search-modal-header">
-      <form class="search-modal-form" action="#" method="get" accept-charset="utf-8">
-        <span class="search-modal-icon" aria-hidden="true">🔍</span>
-        <input id="search-field-mobile" role="combobox" aria-label="Search"
-               aria-autocomplete="list" aria-controls="search-results-mobile"
-               type="text" name="search" placeholder="Search documentation"
-               spellcheck="false" autocomplete="off">
-        <button type="button" class="search-modal-close" aria-label="Close search" id="search-modal-close">
-          <span aria-hidden="true">esc</span>
-        </button>
-      </form>
-    </div>
-    <div class="search-modal-body">
-      <ul id="search-results-mobile" aria-label="Search Results"
-          aria-busy="false" aria-expanded="false"
-          aria-atomic="false" class="search-results search-modal-results initially-hidden"></ul>
-      <div class="search-modal-empty">
-        <p>No recent searches</p>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div id="navigation-toggle" role="button" tabindex="0" aria-label="Toggle sidebar" aria-expanded="true" aria-controls="navigation">
+<div id="sidebar-navigation-toggle" role="button" tabindex="0" aria-label="Toggle sidebar" aria-expanded="false" aria-controls="sidebar-navigation">
   <span aria-hidden="true">&#9776;</span>
 </div>
 
 
-<nav id="navigation" role="navigation" hidden>
+<nav id="sidebar-navigation" role="navigation" hidden>
   
 
 
@@ -442,15 +437,6 @@
               </a>
             </li>
 
-
-
-
-            <li>
-              <a href="../README_md.html">
-                README
-              </a>
-            </li>
-
       </ul>
     </details>
   </div>
@@ -478,6 +464,30 @@
   
 
   
+<div id="extends-section" class="nav-section">
+  <details class="nav-section-collapsible" open>
+    <summary class="nav-section-header">
+      <span class="nav-section-icon">
+        <svg><use href="#icon-extends"></use></svg>
+      </span>
+      <span class="nav-section-title">Extended With Modules</span>
+      <span class="nav-section-chevron">
+        <svg><use href="#icon-chevron"></use></svg>
+      </span>
+    </summary>
+
+    <ul class="nav-list">
+
+      <li>
+
+        <span class="extend">DuckDB::Converter</span>
+
+      </li>
+
+    </ul>
+  </details>
+</div>
+
 
   
   <div class="nav-section">
@@ -613,13 +623,13 @@
       </span>
     </summary>
 
-    <ul class="link-list nav-list"><li><code><a href="../CSVTableAdapter.html">CSVTableAdapter</a></code></li><li><details><summary><code><a href="../DuckDB.html">DuckDB</a></code></summary><ul class="link-list nav-list"><li><code><a href="../DuckDB/AggregateFunction.html">AggregateFunction</a></code></li><li><code><a href="../DuckDB/AggregateFunctionSet.html">AggregateFunctionSet</a></code></li><li><code><a href="../DuckDB/Appender.html">Appender</a></code></li><li><code><a href="../DuckDB/ArrowArrayStream.html">ArrowArrayStream</a></code></li><li><code><a href="../DuckDB/ArrowConvertedSchema.html">ArrowConvertedSchema</a></code></li><li><code><a href="../DuckDB/Blob.html">Blob</a></code></li><li><code><a href="../DuckDB/Casting.html">Casting</a></code></li><li><code><a href="../DuckDB/ClientContext.html">ClientContext</a></code></li><li><code><a href="../DuckDB/Column.html">Column</a></code></li><li><code><a href="../DuckDB/Config.html">Config</a></code></li><li><code><a href="../DuckDB/Connection.html">Connection</a></code></li><li><code><a href="../DuckDB/DataChunk.html">DataChunk</a></code></li><li><code><a href="../DuckDB/Database.html">Database</a></code></li><li><code><a href="../DuckDB/Error.html">Error</a></code></li><li><code><a href="../DuckDB/Expression.html">Expression</a></code></li><li><code><a href="../DuckDB/ExtractedStatements.html">ExtractedStatements</a></code></li><li><code><a href="../DuckDB/FunctionTypeValidation.html">FunctionTypeValidation</a></code></li><li><code><a href="../DuckDB/Infinity.html">Infinity</a></code></li><li><code><a href="../DuckDB/InstanceCache.html">InstanceCache</a></code></li><li><code><a href="../DuckDB/Interval.html">Interval</a></code></li><li><code><a href="../DuckDB/LogicalType.html">LogicalType</a></code></li><li><code><a href="../DuckDB/MemoryHelper.html">MemoryHelper</a></code></li><li><code><a href="../DuckDB/PendingResult.html">PendingResult</a></code></li><li><code><a href="../DuckDB/PreparedStatement.html">PreparedStatement</a></code></li><li><code><a href="../DuckDB/Result.html">Result</a></code></li><li><code><a href="../DuckDB/ScalarFunction.html">ScalarFunction</a></code></li><li><code><a href="../DuckDB/ScalarFunctionSet.html">ScalarFunctionSet</a></code></li><li><code><a href="../DuckDB/TableDescription.html">TableDescription</a></code></li><li><details><summary><code><a href="../DuckDB/TableFunction.html">TableFunction</a></code></summary><ul class="link-list nav-list"><li><code><a href="../DuckDB/TableFunction/FunctionInfo.html">FunctionInfo</a></code></li><li><code><a href="../DuckDB/TableFunction/InitInfo.html">InitInfo</a></code></li></ul></details></li><li><code><a href="../DuckDB/TableNameParser.html">TableNameParser</a></code></li><li><code><a href="../DuckDB/Value.html">Value</a></code></li><li><code><a href="../DuckDB/Vector.html">Vector</a></code></li></ul></details></li><li><code><a href="../Object.html">Object</a></code></li><li><code><a href="../PolarsDataFrameBatchTableAdapter.html">PolarsDataFrameBatchTableAdapter</a></code></li><li><code><a href="../PolarsDataFrameOptimizedTableAdapter.html">PolarsDataFrameOptimizedTableAdapter</a></code></li><li><code><a href="../PolarsDataFrameTableAdapter.html">PolarsDataFrameTableAdapter</a></code></li></ul>
+    <ul id="namespace-navigation" class="link-list nav-list"></ul>
   </details>
 </div>
 
 </nav>
 
-<main role="main" aria-labelledby="class-DuckDB::Value">
+<main role="main" aria-labelledby="class-duckdb-value">
   
   
     <ol role="navigation" aria-label="Breadcrumb navigation" class="breadcrumb">
@@ -639,8 +649,12 @@
     </ol>
   
 
-  <h1 id="class-DuckDB::Value" class="anchor-link class">
-    class DuckDB::Value
+
+  <span id="class-DuckDB::Value" class="legacy-anchor"></span>
+
+  <h1 id="class-duckdb-value" class="anchor-link class page-title">
+    <span class="page-title-kind">class</span>
+    <span class="page-title-name">DuckDB::Value</span>
   </h1>
 
   <section class="description">
@@ -648,7 +662,10 @@
   </section>
 
 
-  <section id="5Buntitled-5D" class="documentation-section anchor-link">
+
+  <span id="5Buntitled-5D" class="legacy-anchor"></span>
+
+  <section class="documentation-section anchor-link">
 
 
 
@@ -661,33 +678,42 @@
 
 
 
-     <section id="public-class-5Buntitled-5D-method-details" class="method-section anchor-link">
+     <section id="public-class-untitled-method-details" class="method-section anchor-link">
        <header>
-         <h3 id="public-class-methods"><a href="#public-class-methods">Public Class Methods</a></h3>
+
+         <h2 id="public-class-untitled-methods"><a href="#public-class-untitled-methods">Public Class Methods</a></h2>
+
        </header>
 
 
       <div id="method-c-create_array" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-c-create_array" title="Link to this method">
-                <span class="method-name">create_array</span>
-                <span class="method-args">(child_type, values)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-c-create_array" title="Link to this method">
+                  <span class="method-name">create_array</span>
+                  <span class="method-args">(child_type, values)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="create_array-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 524</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">create_array</span>(<span class="ruby-identifier">child_type</span>, <span class="ruby-identifier">values</span>)
+          <div class="method-source-code" id="method-c-create_array-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 524</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">create_array</span>(<span class="ruby-identifier">child_type</span>, <span class="ruby-identifier">values</span>)
   <span class="ruby-identifier">check_value_array!</span>(<span class="ruby-identifier">values</span>)
 
   <span class="ruby-identifier">_create_array</span>(<span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">LogicalType</span>.<span class="ruby-identifier">resolve</span>(<span class="ruby-identifier">child_type</span>), <span class="ruby-identifier">values</span>)
@@ -702,7 +728,7 @@
           <p>Creates a <a href="Value.html"><code>DuckDB::Value</code></a> of ARRAY type. The array size is the number of elements given. The first argument is the element type: a Symbol (e.g. :integer) or a <a href="LogicalType.html"><code>DuckDB::LogicalType</code></a>. The second argument is an Array of <a href="Value.html"><code>DuckDB::Value</code></a> elements.</p>
 
 <pre class="ruby"><span class="ruby-identifier">values</span> = [<span class="ruby-value">1</span>, <span class="ruby-value">2</span>, <span class="ruby-value">3</span>].<span class="ruby-identifier">map</span> { <span class="ruby-operator">|</span><span class="ruby-identifier">i</span><span class="ruby-operator">|</span> <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_int32</span>(<span class="ruby-identifier">i</span>) }
-<span class="ruby-identifier">array</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_array</span>(<span class="ruby-value">:integer</span>, <span class="ruby-identifier">values</span>)
+<span class="ruby-identifier">array</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_array</span>(<span class="ruby-value">:</span><span class="ruby-value">integer</span>, <span class="ruby-identifier">values</span>)
 </pre>
 
 <p>@param child_type [Symbol, <a href="LogicalType.html"><code>DuckDB::LogicalType</code></a>] the element logical type. @param values [Array&lt;DuckDB::Value&gt;] the array elements. @return [DuckDB::Value] the created <a href="Value.html"><code>Value</code></a> object. @raise [DuckDB::Error] if child_type cannot be resolved to a</p>
@@ -723,30 +749,37 @@
 
       <div id="method-c-create_bignum" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-c-create_bignum" title="Link to this method">
-                <span class="method-name">create_bignum</span>
-                <span class="method-args">(value)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-c-create_bignum" title="Link to this method">
+                  <span class="method-name">create_bignum</span>
+                  <span class="method-args">(value)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="create_bignum-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 481</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">create_bignum</span>(<span class="ruby-identifier">value</span>)
+          <div class="method-source-code" id="method-c-create_bignum-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 481</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">create_bignum</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">check_type!</span>(<span class="ruby-identifier">value</span>, <span class="ruby-constant">Integer</span>)
 
   <span class="ruby-identifier">hex</span> = <span class="ruby-identifier">value</span>.<span class="ruby-identifier">abs</span>.<span class="ruby-identifier">to_s</span>(<span class="ruby-value">16</span>)
-  <span class="ruby-identifier">hex</span> = <span class="ruby-node">&quot;0#{hex}&quot;</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">hex</span>.<span class="ruby-identifier">length</span>.<span class="ruby-identifier">odd?</span>
-  <span class="ruby-identifier">_create_bignum</span>([<span class="ruby-identifier">hex</span>].<span class="ruby-identifier">pack</span>(<span class="ruby-string">&#39;H*&#39;</span>), <span class="ruby-identifier">value</span>.<span class="ruby-identifier">negative?</span>)
+  <span class="ruby-identifier">hex</span> = <span class="ruby-string">&quot;</span><span class="ruby-string">0</span><span class="ruby-string">#{</span><span class="ruby-identifier">hex</span><span class="ruby-string">}</span><span class="ruby-string">&quot;</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">hex</span>.<span class="ruby-identifier">length</span>.<span class="ruby-identifier">odd?</span>
+  <span class="ruby-identifier">_create_bignum</span>([<span class="ruby-identifier">hex</span>].<span class="ruby-identifier">pack</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">H*</span><span class="ruby-string">&#39;</span>), <span class="ruby-identifier">value</span>.<span class="ruby-identifier">negative?</span>)
 <span class="ruby-keyword">end</span></pre>
           </div>
 
@@ -774,30 +807,37 @@
 
       <div id="method-c-create_bit" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-c-create_bit" title="Link to this method">
-                <span class="method-name">create_bit</span>
-                <span class="method-args">(value)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-c-create_bit" title="Link to this method">
+                  <span class="method-name">create_bit</span>
+                  <span class="method-args">(value)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="create_bit-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 465</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">create_bit</span>(<span class="ruby-identifier">value</span>)
+          <div class="method-source-code" id="method-c-create_bit-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 465</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">create_bit</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">check_type!</span>(<span class="ruby-identifier">value</span>, <span class="ruby-constant">String</span>)
-  <span class="ruby-identifier">raise</span> <span class="ruby-constant">ArgumentError</span>, <span class="ruby-string">&quot;expected a String of &#39;0&#39;/&#39;1&#39; characters&quot;</span> <span class="ruby-keyword">unless</span> <span class="ruby-identifier">value</span>.<span class="ruby-identifier">match?</span>(<span class="ruby-regexp">/\A[01]+\z/</span>)
+  <span class="ruby-identifier">raise</span> <span class="ruby-constant">ArgumentError</span>, <span class="ruby-string">&quot;</span><span class="ruby-string">expected a String of &#39;0&#39;/&#39;1&#39; characters</span><span class="ruby-string">&quot;</span> <span class="ruby-keyword">unless</span> <span class="ruby-identifier">value</span>.<span class="ruby-identifier">match?</span>(<span class="ruby-regexp">/\A[01]+\z/</span>)
 
   <span class="ruby-identifier">pad</span> = <span class="ruby-operator">-</span><span class="ruby-identifier">value</span>.<span class="ruby-identifier">length</span> <span class="ruby-operator">%</span> <span class="ruby-value">8</span>
-  <span class="ruby-identifier">_create_bit</span>(<span class="ruby-node">&quot;#{pad.chr}#{[(&#39;1&#39; * pad) + value].pack(&#39;B*&#39;)}&quot;</span>.<span class="ruby-identifier">b</span>)
+  <span class="ruby-identifier">_create_bit</span>(<span class="ruby-string">&quot;</span><span class="ruby-string">#{</span><span class="ruby-identifier">pad</span>.<span class="ruby-identifier">chr</span><span class="ruby-string">}</span><span class="ruby-string">#{</span>[(<span class="ruby-string">&#39;</span><span class="ruby-string">1</span><span class="ruby-string">&#39;</span> <span class="ruby-operator">*</span> <span class="ruby-identifier">pad</span>) <span class="ruby-operator">+</span> <span class="ruby-identifier">value</span>].<span class="ruby-identifier">pack</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">B*</span><span class="ruby-string">&#39;</span>)<span class="ruby-string">}</span><span class="ruby-string">&quot;</span>.<span class="ruby-identifier">b</span>)
 <span class="ruby-keyword">end</span></pre>
           </div>
 
@@ -808,7 +848,7 @@
 
           <p>Creates a <a href="Value.html"><code>DuckDB::Value</code></a> of BIT (bitstring) type.</p>
 
-<pre class="ruby"><span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_bit</span>(<span class="ruby-string">&#39;0101&#39;</span>)
+<pre class="ruby"><span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_bit</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">0101</span><span class="ruby-string">&#39;</span>)
 </pre>
 
 <p>@param value [String] the bitstring: ‘0’/‘1’ characters, MSB first. @return [DuckDB::Value] the created <a href="Value.html"><code>Value</code></a> object. @raise [ArgumentError] if <code>value</code> is not a non-empty String of ‘0’</p>
@@ -827,25 +867,32 @@
 
       <div id="method-c-create_blob" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-c-create_blob" title="Link to this method">
-                <span class="method-name">create_blob</span>
-                <span class="method-args">(value)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-c-create_blob" title="Link to this method">
+                  <span class="method-name">create_blob</span>
+                  <span class="method-args">(value)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="create_blob-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 188</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">create_blob</span>(<span class="ruby-identifier">value</span>)
+          <div class="method-source-code" id="method-c-create_blob-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 188</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">create_blob</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">check_type!</span>(<span class="ruby-identifier">value</span>, <span class="ruby-constant">String</span>)
   <span class="ruby-identifier">check_binary!</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">_create_blob</span>(<span class="ruby-identifier">value</span>)
@@ -859,7 +906,7 @@
 
           <p>Creates a <a href="Value.html"><code>DuckDB::Value</code></a> of BLOB type.</p>
 
-<pre class="ruby"><span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_blob</span>(<span class="ruby-string">&quot;\x00\x01\x02&quot;</span>.<span class="ruby-identifier">b</span>)
+<pre class="ruby"><span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_blob</span>(<span class="ruby-string">&quot;</span><span class="ruby-string">\x00\x01\x02</span><span class="ruby-string">&quot;</span>.<span class="ruby-identifier">b</span>)
 </pre>
 
 <p>@param value [String] the binary string value. @return [DuckDB::Value] the created <a href="Value.html"><code>Value</code></a> object. @raise [ArgumentError] if <code>value</code> is not a BINARY encoded String.</p>
@@ -876,25 +923,32 @@
 
       <div id="method-c-create_bool" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-c-create_bool" title="Link to this method">
-                <span class="method-name">create_bool</span>
-                <span class="method-args">(value)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-c-create_bool" title="Link to this method">
+                  <span class="method-name">create_bool</span>
+                  <span class="method-args">(value)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="create_bool-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 18</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">create_bool</span>(<span class="ruby-identifier">value</span>)
+          <div class="method-source-code" id="method-c-create_bool-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 18</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">create_bool</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">check_type!</span>(<span class="ruby-identifier">value</span>, [<span class="ruby-constant">TrueClass</span>, <span class="ruby-constant">FalseClass</span>])
 
   <span class="ruby-identifier">_create_bool</span>(<span class="ruby-identifier">value</span>)
@@ -908,7 +962,7 @@
 
           <p>Creates a new <a href="Value.html"><code>DuckDB::Value</code></a> with a boolean value.</p>
 
-<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;duckdb&#39;</span>
+<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;</span><span class="ruby-string">duckdb</span><span class="ruby-string">&#39;</span>
 <span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_bool</span>(<span class="ruby-keyword">true</span>)
 </pre>
 
@@ -926,25 +980,32 @@
 
       <div id="method-c-create_date" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-c-create_date" title="Link to this method">
-                <span class="method-name">create_date</span>
-                <span class="method-args">(value)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-c-create_date" title="Link to this method">
+                  <span class="method-name">create_date</span>
+                  <span class="method-args">(value)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="create_date-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 251</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">create_date</span>(<span class="ruby-identifier">value</span>)
+          <div class="method-source-code" id="method-c-create_date-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 251</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">create_date</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">date</span> = <span class="ruby-identifier">_parse_date</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">_create_date</span>(<span class="ruby-identifier">date</span>.<span class="ruby-identifier">year</span>, <span class="ruby-identifier">date</span>.<span class="ruby-identifier">month</span>, <span class="ruby-identifier">date</span>.<span class="ruby-identifier">day</span>)
 <span class="ruby-keyword">end</span></pre>
@@ -958,7 +1019,7 @@
           <p>Creates a <a href="Value.html"><code>DuckDB::Value</code></a> of DATE type. The argument is parsed leniently: a Date, a Time, or a String accepted by Date.parse, matching <a href="Appender.html#method-i-append_date"><code>Appender#append_date</code></a>.</p>
 
 <pre class="ruby"><span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_date</span>(<span class="ruby-constant">Date</span>.<span class="ruby-identifier">new</span>(<span class="ruby-value">2026</span>, <span class="ruby-value">7</span>, <span class="ruby-value">12</span>))
-<span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_date</span>(<span class="ruby-string">&#39;2026-07-12&#39;</span>)
+<span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_date</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">2026-07-12</span><span class="ruby-string">&#39;</span>)
 </pre>
 
 <p>@param value [Date, Time, String] the date value. @return [DuckDB::Value] the created <a href="Value.html"><code>Value</code></a> object. @raise [ArgumentError] if <code>value</code> cannot be parsed to a Date.</p>
@@ -975,29 +1036,36 @@
 
       <div id="method-c-create_decimal" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-c-create_decimal" title="Link to this method">
-                <span class="method-name">create_decimal</span>
-                <span class="method-args">(value)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-c-create_decimal" title="Link to this method">
+                  <span class="method-name">create_decimal</span>
+                  <span class="method-args">(value)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="create_decimal-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 231</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">create_decimal</span>(<span class="ruby-identifier">value</span>)
+          <div class="method-source-code" id="method-c-create_decimal-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 231</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">create_decimal</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">check_type!</span>(<span class="ruby-identifier">value</span>, <span class="ruby-constant">BigDecimal</span>)
 
   <span class="ruby-identifier">width</span> = <span class="ruby-identifier">_decimal_width</span>(<span class="ruby-identifier">value</span>)
-  <span class="ruby-identifier">check_range!</span>(<span class="ruby-identifier">width</span>, <span class="ruby-constant">RANGE_DECIMAL_WIDTH</span>, <span class="ruby-string">&#39;DECIMAL width&#39;</span>)
+  <span class="ruby-identifier">check_range!</span>(<span class="ruby-identifier">width</span>, <span class="ruby-constant">RANGE_DECIMAL_WIDTH</span>, <span class="ruby-string">&#39;</span><span class="ruby-string">DECIMAL width</span><span class="ruby-string">&#39;</span>)
 
   <span class="ruby-identifier">lower</span>, <span class="ruby-identifier">upper</span> = <span class="ruby-identifier">decimal_to_hugeint</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">_create_decimal</span>(<span class="ruby-identifier">lower</span>, <span class="ruby-identifier">upper</span>, <span class="ruby-identifier">width</span>, <span class="ruby-identifier">value</span>.<span class="ruby-identifier">scale</span>)
@@ -1011,7 +1079,7 @@
 
           <p>Creates a <a href="Value.html"><code>DuckDB::Value</code></a> of DECIMAL type.</p>
 
-<pre class="ruby"><span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_decimal</span>(<span class="ruby-constant">BigDecimal</span>(<span class="ruby-string">&#39;12345.678&#39;</span>))
+<pre class="ruby"><span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_decimal</span>(<span class="ruby-constant">BigDecimal</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">12345.678</span><span class="ruby-string">&#39;</span>))
 </pre>
 
 <p>@param value [BigDecimal] the decimal value. @return [DuckDB::Value] the created <a href="Value.html"><code>Value</code></a> object. @raise [ArgumentError] if <code>value</code> is not a BigDecimal or its width is out of range (1..38).</p>
@@ -1028,25 +1096,32 @@
 
       <div id="method-c-create_double" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-c-create_double" title="Link to this method">
-                <span class="method-name">create_double</span>
-                <span class="method-args">(value)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-c-create_double" title="Link to this method">
+                  <span class="method-name">create_double</span>
+                  <span class="method-args">(value)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="create_double-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 163</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">create_double</span>(<span class="ruby-identifier">value</span>)
+          <div class="method-source-code" id="method-c-create_double-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 163</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">create_double</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">check_type!</span>(<span class="ruby-identifier">value</span>, [<span class="ruby-constant">Integer</span>, <span class="ruby-constant">Float</span>])
   <span class="ruby-identifier">_create_double</span>(<span class="ruby-identifier">value</span>)
 <span class="ruby-keyword">end</span></pre>
@@ -1076,28 +1151,35 @@
 
       <div id="method-c-create_enum" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-c-create_enum" title="Link to this method">
-                <span class="method-name">create_enum</span>
-                <span class="method-args">(enum_type, member)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-c-create_enum" title="Link to this method">
+                  <span class="method-name">create_enum</span>
+                  <span class="method-args">(enum_type, member)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="create_enum-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 412</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">create_enum</span>(<span class="ruby-identifier">enum_type</span>, <span class="ruby-identifier">member</span>)
+          <div class="method-source-code" id="method-c-create_enum-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 412</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">create_enum</span>(<span class="ruby-identifier">enum_type</span>, <span class="ruby-identifier">member</span>)
   <span class="ruby-identifier">enum_type</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">LogicalType</span>.<span class="ruby-identifier">create_enum</span>(<span class="ruby-operator">*</span><span class="ruby-identifier">enum_type</span>) <span class="ruby-keyword">if</span> <span class="ruby-identifier">enum_type</span>.<span class="ruby-identifier">is_a?</span>(<span class="ruby-constant">Array</span>)
   <span class="ruby-identifier">check_type!</span>(<span class="ruby-identifier">enum_type</span>, <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">LogicalType</span>)
-  <span class="ruby-identifier">raise</span> <span class="ruby-constant">ArgumentError</span>, <span class="ruby-node">&quot;expected ENUM LogicalType, got #{enum_type.type}&quot;</span> <span class="ruby-keyword">unless</span> <span class="ruby-identifier">enum_type</span>.<span class="ruby-identifier">type</span> <span class="ruby-operator">==</span> <span class="ruby-value">:enum</span>
+  <span class="ruby-identifier">raise</span> <span class="ruby-constant">ArgumentError</span>, <span class="ruby-string">&quot;</span><span class="ruby-string">expected ENUM LogicalType, got </span><span class="ruby-string">#{</span><span class="ruby-identifier">enum_type</span>.<span class="ruby-identifier">type</span><span class="ruby-string">}</span><span class="ruby-string">&quot;</span> <span class="ruby-keyword">unless</span> <span class="ruby-identifier">enum_type</span>.<span class="ruby-identifier">type</span> <span class="ruby-operator">==</span> <span class="ruby-value">:</span><span class="ruby-value">enum</span>
 
   <span class="ruby-identifier">_create_enum</span>(<span class="ruby-identifier">enum_type</span>, <span class="ruby-identifier">enum_member_index</span>(<span class="ruby-identifier">enum_type</span>, <span class="ruby-identifier">member</span>))
 <span class="ruby-keyword">end</span></pre>
@@ -1110,11 +1192,11 @@
 
           <p>Creates a <a href="Value.html"><code>DuckDB::Value</code></a> of ENUM type. The first argument is the enum type: an Array of member names (as accepted by <a href="LogicalType.html#method-c-create_enum"><code>DuckDB::LogicalType.create_enum</code></a>) or an ENUM <a href="LogicalType.html"><code>DuckDB::LogicalType</code></a>. The second argument is the member: its name (String or Symbol) or its 0-based index (Integer).</p>
 
-<pre class="ruby"><span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_enum</span>(<span class="ruby-node">%w[happy sad neutral]</span>, <span class="ruby-string">&#39;sad&#39;</span>)
+<pre class="ruby"><span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_enum</span>(<span class="ruby-string">%w[</span><span class="ruby-string">happy</span> <span class="ruby-string">sad</span> <span class="ruby-string">neutral</span><span class="ruby-string">]</span>, <span class="ruby-string">&#39;</span><span class="ruby-string">sad</span><span class="ruby-string">&#39;</span>)
 
 <span class="ruby-comment"># equivalent, with an explicit ENUM logical type:</span>
-<span class="ruby-identifier">enum_type</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">LogicalType</span>.<span class="ruby-identifier">create_enum</span>(<span class="ruby-string">&#39;happy&#39;</span>, <span class="ruby-string">&#39;sad&#39;</span>, <span class="ruby-string">&#39;neutral&#39;</span>)
-<span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_enum</span>(<span class="ruby-identifier">enum_type</span>, <span class="ruby-string">&#39;sad&#39;</span>)
+<span class="ruby-identifier">enum_type</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">LogicalType</span>.<span class="ruby-identifier">create_enum</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">happy</span><span class="ruby-string">&#39;</span>, <span class="ruby-string">&#39;</span><span class="ruby-string">sad</span><span class="ruby-string">&#39;</span>, <span class="ruby-string">&#39;</span><span class="ruby-string">neutral</span><span class="ruby-string">&#39;</span>)
+<span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_enum</span>(<span class="ruby-identifier">enum_type</span>, <span class="ruby-string">&#39;</span><span class="ruby-string">sad</span><span class="ruby-string">&#39;</span>)
 </pre>
 
 <p>@param enum_type [Array&lt;String&gt;, <a href="LogicalType.html"><code>DuckDB::LogicalType</code></a>] the member names or ENUM logical type. @param member [String, Symbol, Integer] the member name or 0-based index. @return [DuckDB::Value] the created <a href="Value.html"><code>Value</code></a> object. @raise [ArgumentError] if enum_type is not an Array or an ENUM</p>
@@ -1133,25 +1215,32 @@
 
       <div id="method-c-create_float" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-c-create_float" title="Link to this method">
-                <span class="method-name">create_float</span>
-                <span class="method-args">(value)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-c-create_float" title="Link to this method">
+                  <span class="method-name">create_float</span>
+                  <span class="method-args">(value)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="create_float-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 151</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">create_float</span>(<span class="ruby-identifier">value</span>)
+          <div class="method-source-code" id="method-c-create_float-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 151</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">create_float</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">check_type!</span>(<span class="ruby-identifier">value</span>, [<span class="ruby-constant">Integer</span>, <span class="ruby-constant">Float</span>])
   <span class="ruby-identifier">_create_float</span>(<span class="ruby-identifier">value</span>)
 <span class="ruby-keyword">end</span></pre>
@@ -1181,27 +1270,34 @@
 
       <div id="method-c-create_hugeint" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-c-create_hugeint" title="Link to this method">
-                <span class="method-name">create_hugeint</span>
-                <span class="method-args">(value)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-c-create_hugeint" title="Link to this method">
+                  <span class="method-name">create_hugeint</span>
+                  <span class="method-args">(value)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="create_hugeint-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 201</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">create_hugeint</span>(<span class="ruby-identifier">value</span>)
+          <div class="method-source-code" id="method-c-create_hugeint-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 201</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">create_hugeint</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">check_type!</span>(<span class="ruby-identifier">value</span>, <span class="ruby-constant">Integer</span>)
-  <span class="ruby-identifier">check_range!</span>(<span class="ruby-identifier">value</span>, <span class="ruby-constant">RANGE_HUGEINT</span>, <span class="ruby-string">&#39;HUGEINT&#39;</span>)
+  <span class="ruby-identifier">check_range!</span>(<span class="ruby-identifier">value</span>, <span class="ruby-constant">RANGE_HUGEINT</span>, <span class="ruby-string">&#39;</span><span class="ruby-string">HUGEINT</span><span class="ruby-string">&#39;</span>)
 
   <span class="ruby-identifier">lower</span>, <span class="ruby-identifier">upper</span> = <span class="ruby-identifier">integer_to_hugeint</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">_create_hugeint</span>(<span class="ruby-identifier">lower</span>, <span class="ruby-identifier">upper</span>)
@@ -1232,27 +1328,34 @@
 
       <div id="method-c-create_int16" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-c-create_int16" title="Link to this method">
-                <span class="method-name">create_int16</span>
-                <span class="method-args">(value)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-c-create_int16" title="Link to this method">
+                  <span class="method-name">create_int16</span>
+                  <span class="method-args">(value)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="create_int16-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 47</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">create_int16</span>(<span class="ruby-identifier">value</span>)
+          <div class="method-source-code" id="method-c-create_int16-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 47</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">create_int16</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">check_type!</span>(<span class="ruby-identifier">value</span>, <span class="ruby-constant">Integer</span>)
-  <span class="ruby-identifier">check_range!</span>(<span class="ruby-identifier">value</span>, <span class="ruby-constant">RANGE_INT16</span>, <span class="ruby-string">&#39;INT16&#39;</span>)
+  <span class="ruby-identifier">check_range!</span>(<span class="ruby-identifier">value</span>, <span class="ruby-constant">RANGE_INT16</span>, <span class="ruby-string">&#39;</span><span class="ruby-string">INT16</span><span class="ruby-string">&#39;</span>)
 
   <span class="ruby-identifier">_create_int16</span>(<span class="ruby-identifier">value</span>)
 <span class="ruby-keyword">end</span></pre>
@@ -1265,7 +1368,7 @@
 
           <p>Creates a new <a href="Value.html"><code>DuckDB::Value</code></a> with an INT16 (SMALLINT) value.</p>
 
-<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;duckdb&#39;</span>
+<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;</span><span class="ruby-string">duckdb</span><span class="ruby-string">&#39;</span>
 <span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_int16</span>(<span class="ruby-value">32_767</span>)
 </pre>
 
@@ -1283,27 +1386,34 @@
 
       <div id="method-c-create_int32" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-c-create_int32" title="Link to this method">
-                <span class="method-name">create_int32</span>
-                <span class="method-args">(value)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-c-create_int32" title="Link to this method">
+                  <span class="method-name">create_int32</span>
+                  <span class="method-args">(value)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="create_int32-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 62</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">create_int32</span>(<span class="ruby-identifier">value</span>)
+          <div class="method-source-code" id="method-c-create_int32-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 62</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">create_int32</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">check_type!</span>(<span class="ruby-identifier">value</span>, <span class="ruby-constant">Integer</span>)
-  <span class="ruby-identifier">check_range!</span>(<span class="ruby-identifier">value</span>, <span class="ruby-constant">RANGE_INT32</span>, <span class="ruby-string">&#39;INT32&#39;</span>)
+  <span class="ruby-identifier">check_range!</span>(<span class="ruby-identifier">value</span>, <span class="ruby-constant">RANGE_INT32</span>, <span class="ruby-string">&#39;</span><span class="ruby-string">INT32</span><span class="ruby-string">&#39;</span>)
 
   <span class="ruby-identifier">_create_int32</span>(<span class="ruby-identifier">value</span>)
 <span class="ruby-keyword">end</span></pre>
@@ -1316,7 +1426,7 @@
 
           <p>Creates a new <a href="Value.html"><code>DuckDB::Value</code></a> with an INT32 (INTEGER) value.</p>
 
-<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;duckdb&#39;</span>
+<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;</span><span class="ruby-string">duckdb</span><span class="ruby-string">&#39;</span>
 <span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_int32</span>(<span class="ruby-value">2_147_483_647</span>)
 </pre>
 
@@ -1334,27 +1444,34 @@
 
       <div id="method-c-create_int64" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-c-create_int64" title="Link to this method">
-                <span class="method-name">create_int64</span>
-                <span class="method-args">(value)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-c-create_int64" title="Link to this method">
+                  <span class="method-name">create_int64</span>
+                  <span class="method-args">(value)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="create_int64-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 77</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">create_int64</span>(<span class="ruby-identifier">value</span>)
+          <div class="method-source-code" id="method-c-create_int64-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 77</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">create_int64</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">check_type!</span>(<span class="ruby-identifier">value</span>, <span class="ruby-constant">Integer</span>)
-  <span class="ruby-identifier">check_range!</span>(<span class="ruby-identifier">value</span>, <span class="ruby-constant">RANGE_INT64</span>, <span class="ruby-string">&#39;INT64&#39;</span>)
+  <span class="ruby-identifier">check_range!</span>(<span class="ruby-identifier">value</span>, <span class="ruby-constant">RANGE_INT64</span>, <span class="ruby-string">&#39;</span><span class="ruby-string">INT64</span><span class="ruby-string">&#39;</span>)
 
   <span class="ruby-identifier">_create_int64</span>(<span class="ruby-identifier">value</span>)
 <span class="ruby-keyword">end</span></pre>
@@ -1367,7 +1484,7 @@
 
           <p>Creates a new <a href="Value.html"><code>DuckDB::Value</code></a> with an INT64 (BIGINT) value.</p>
 
-<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;duckdb&#39;</span>
+<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;</span><span class="ruby-string">duckdb</span><span class="ruby-string">&#39;</span>
 <span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_int64</span>(<span class="ruby-value">9_223_372_036_854_775_807</span>)
 </pre>
 
@@ -1385,27 +1502,34 @@
 
       <div id="method-c-create_int8" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-c-create_int8" title="Link to this method">
-                <span class="method-name">create_int8</span>
-                <span class="method-args">(value)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-c-create_int8" title="Link to this method">
+                  <span class="method-name">create_int8</span>
+                  <span class="method-args">(value)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="create_int8-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 32</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">create_int8</span>(<span class="ruby-identifier">value</span>)
+          <div class="method-source-code" id="method-c-create_int8-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 32</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">create_int8</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">check_type!</span>(<span class="ruby-identifier">value</span>, <span class="ruby-constant">Integer</span>)
-  <span class="ruby-identifier">check_range!</span>(<span class="ruby-identifier">value</span>, <span class="ruby-constant">RANGE_INT8</span>, <span class="ruby-string">&#39;INT8&#39;</span>)
+  <span class="ruby-identifier">check_range!</span>(<span class="ruby-identifier">value</span>, <span class="ruby-constant">RANGE_INT8</span>, <span class="ruby-string">&#39;</span><span class="ruby-string">INT8</span><span class="ruby-string">&#39;</span>)
 
   <span class="ruby-identifier">_create_int8</span>(<span class="ruby-identifier">value</span>)
 <span class="ruby-keyword">end</span></pre>
@@ -1418,7 +1542,7 @@
 
           <p>Creates a new <a href="Value.html"><code>DuckDB::Value</code></a> with an INT8 (TINYINT) value.</p>
 
-<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;duckdb&#39;</span>
+<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;</span><span class="ruby-string">duckdb</span><span class="ruby-string">&#39;</span>
 <span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_int8</span>(<span class="ruby-value">127</span>)
 </pre>
 
@@ -1436,25 +1560,32 @@
 
       <div id="method-c-create_interval" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-c-create_interval" title="Link to this method">
-                <span class="method-name">create_interval</span>
-                <span class="method-args">(value)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-c-create_interval" title="Link to this method">
+                  <span class="method-name">create_interval</span>
+                  <span class="method-args">(value)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="create_interval-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 388</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">create_interval</span>(<span class="ruby-identifier">value</span>)
+          <div class="method-source-code" id="method-c-create_interval-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 388</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">create_interval</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">check_type!</span>(<span class="ruby-identifier">value</span>, <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Interval</span>)
 
   <span class="ruby-identifier">_create_interval</span>(<span class="ruby-identifier">value</span>.<span class="ruby-identifier">interval_months</span>, <span class="ruby-identifier">value</span>.<span class="ruby-identifier">interval_days</span>, <span class="ruby-identifier">value</span>.<span class="ruby-identifier">interval_micros</span>)
@@ -1468,7 +1599,7 @@
 
           <p>Creates a <a href="Value.html"><code>DuckDB::Value</code></a> of INTERVAL type. Unlike the other temporal creators, the input is strict: it must be a <a href="Interval.html"><code>DuckDB::Interval</code></a>.</p>
 
-<pre class="ruby"><span class="ruby-identifier">interval</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Interval</span>.<span class="ruby-identifier">new</span>(<span class="ruby-value">interval_months:</span> <span class="ruby-value">14</span>, <span class="ruby-value">interval_days:</span> <span class="ruby-value">3</span>, <span class="ruby-value">interval_micros:</span> <span class="ruby-value">12_000_000</span>)
+<pre class="ruby"><span class="ruby-identifier">interval</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Interval</span>.<span class="ruby-identifier">new</span>(<span class="ruby-value">interval_months</span><span class="ruby-value">:</span> <span class="ruby-value">14</span>, <span class="ruby-value">interval_days</span><span class="ruby-value">:</span> <span class="ruby-value">3</span>, <span class="ruby-value">interval_micros</span><span class="ruby-value">:</span> <span class="ruby-value">12_000_000</span>)
 <span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_interval</span>(<span class="ruby-identifier">interval</span>)
 </pre>
 
@@ -1486,25 +1617,32 @@
 
       <div id="method-c-create_list" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-c-create_list" title="Link to this method">
-                <span class="method-name">create_list</span>
-                <span class="method-args">(child_type, values)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-c-create_list" title="Link to this method">
+                  <span class="method-name">create_list</span>
+                  <span class="method-args">(child_type, values)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="create_list-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 503</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">create_list</span>(<span class="ruby-identifier">child_type</span>, <span class="ruby-identifier">values</span>)
+          <div class="method-source-code" id="method-c-create_list-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 503</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">create_list</span>(<span class="ruby-identifier">child_type</span>, <span class="ruby-identifier">values</span>)
   <span class="ruby-identifier">check_value_array!</span>(<span class="ruby-identifier">values</span>)
 
   <span class="ruby-identifier">_create_list</span>(<span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">LogicalType</span>.<span class="ruby-identifier">resolve</span>(<span class="ruby-identifier">child_type</span>), <span class="ruby-identifier">values</span>)
@@ -1519,7 +1657,7 @@
           <p>Creates a <a href="Value.html"><code>DuckDB::Value</code></a> of LIST type. The first argument is the element type: a Symbol (e.g. :integer) or a <a href="LogicalType.html"><code>DuckDB::LogicalType</code></a>. The second argument is an Array of <a href="Value.html"><code>DuckDB::Value</code></a> elements.</p>
 
 <pre class="ruby"><span class="ruby-identifier">values</span> = [<span class="ruby-value">1</span>, <span class="ruby-value">2</span>, <span class="ruby-value">3</span>].<span class="ruby-identifier">map</span> { <span class="ruby-operator">|</span><span class="ruby-identifier">i</span><span class="ruby-operator">|</span> <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_int32</span>(<span class="ruby-identifier">i</span>) }
-<span class="ruby-identifier">list</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_list</span>(<span class="ruby-value">:integer</span>, <span class="ruby-identifier">values</span>)
+<span class="ruby-identifier">list</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_list</span>(<span class="ruby-value">:</span><span class="ruby-value">integer</span>, <span class="ruby-identifier">values</span>)
 </pre>
 
 <p>@param child_type [Symbol, <a href="LogicalType.html"><code>DuckDB::LogicalType</code></a>] the element logical type. @param values [Array&lt;DuckDB::Value&gt;] the list elements. @return [DuckDB::Value] the created <a href="Value.html"><code>Value</code></a> object. @raise [DuckDB::Error] if child_type cannot be resolved to a</p>
@@ -1540,25 +1678,32 @@
 
       <div id="method-c-create_map" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-c-create_map" title="Link to this method">
-                <span class="method-name">create_map</span>
-                <span class="method-args">(map_type, entries)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-c-create_map" title="Link to this method">
+                  <span class="method-name">create_map</span>
+                  <span class="method-args">(map_type, entries)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="create_map-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 592</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">create_map</span>(<span class="ruby-identifier">map_type</span>, <span class="ruby-identifier">entries</span>)
+          <div class="method-source-code" id="method-c-create_map-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 592</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">create_map</span>(<span class="ruby-identifier">map_type</span>, <span class="ruby-identifier">entries</span>)
   <span class="ruby-identifier">map_type</span> = <span class="ruby-identifier">resolve_map_type</span>(<span class="ruby-identifier">map_type</span>)
   <span class="ruby-identifier">check_type!</span>(<span class="ruby-identifier">entries</span>, <span class="ruby-constant">Hash</span>)
   <span class="ruby-identifier">check_value_array!</span>(<span class="ruby-identifier">entries</span>.<span class="ruby-identifier">keys</span>)
@@ -1576,13 +1721,13 @@
           <p>Creates a <a href="Value.html"><code>DuckDB::Value</code></a> of MAP type. The first argument is the type spec: a one-pair Hash of key type to value type (each a Symbol or a <a href="LogicalType.html"><code>DuckDB::LogicalType</code></a>, as accepted by <a href="LogicalType.html#method-c-create_map"><code>DuckDB::LogicalType.create_map</code></a>) or a MAP <a href="LogicalType.html"><code>DuckDB::LogicalType</code></a>. The second argument is a Hash of <a href="Value.html"><code>DuckDB::Value</code></a> keys to <a href="Value.html"><code>DuckDB::Value</code></a> values.</p>
 
 <pre class="ruby"><span class="ruby-identifier">entries</span> = {
-  <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_varchar</span>(<span class="ruby-string">&#39;a&#39;</span>) <span class="ruby-operator">=&gt;</span> <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_int32</span>(<span class="ruby-value">1</span>),
-  <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_varchar</span>(<span class="ruby-string">&#39;b&#39;</span>) <span class="ruby-operator">=&gt;</span> <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_int32</span>(<span class="ruby-value">2</span>)
+  <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_varchar</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">a</span><span class="ruby-string">&#39;</span>) <span class="ruby-operator">=&gt;</span> <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_int32</span>(<span class="ruby-value">1</span>),
+  <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_varchar</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">b</span><span class="ruby-string">&#39;</span>) <span class="ruby-operator">=&gt;</span> <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_int32</span>(<span class="ruby-value">2</span>)
 }
-<span class="ruby-identifier">map</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_map</span>({ <span class="ruby-value">varchar:</span> <span class="ruby-value">:integer</span> }, <span class="ruby-identifier">entries</span>)
+<span class="ruby-identifier">map</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_map</span>({ <span class="ruby-value">varchar</span><span class="ruby-value">:</span> <span class="ruby-value">:</span><span class="ruby-value">integer</span> }, <span class="ruby-identifier">entries</span>)
 
 <span class="ruby-comment"># equivalent, with an explicit MAP logical type:</span>
-<span class="ruby-identifier">map_type</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">LogicalType</span>.<span class="ruby-identifier">create_map</span>(<span class="ruby-value">:varchar</span>, <span class="ruby-value">:integer</span>)
+<span class="ruby-identifier">map_type</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">LogicalType</span>.<span class="ruby-identifier">create_map</span>(<span class="ruby-value">:</span><span class="ruby-value">varchar</span>, <span class="ruby-value">:</span><span class="ruby-value">integer</span>)
 <span class="ruby-identifier">map</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_map</span>(<span class="ruby-identifier">map_type</span>, <span class="ruby-identifier">entries</span>)
 </pre>
 
@@ -1607,27 +1752,34 @@ DuckDB::Value.</pre>
 
       <div id="method-c-create_null" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-c-create_null" title="Link to this method">
-                  <span class="method-callseq">
-                    DuckDB::Value.create_null &rarr; DuckDB::Value
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-c-create_null" title="Link to this method">
+                    <span class="method-callseq">
+                      DuckDB::Value.create_null &rarr; DuckDB::Value
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="create_null-source">
-            <pre class="c" data-language="c">static VALUE value_s_create_null(VALUE klass) {
+          <div class="method-source-code" id="method-c-create_null-source">
+            <pre class="c">static VALUE value_s_create_null(VALUE klass) {
     duckdb_value value = duckdb_create_null_value();
     return rbduckdb_value_new(value);
 }</pre>
@@ -1640,7 +1792,7 @@ DuckDB::Value.</pre>
 
           <p>Creates a new <a href="Value.html"><code>DuckDB::Value</code></a> representing SQL NULL.</p>
 
-<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;duckdb&#39;</span>
+<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;</span><span class="ruby-string">duckdb</span><span class="ruby-string">&#39;</span>
 <span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_null</span>
 </pre>
 
@@ -1656,35 +1808,42 @@ DuckDB::Value.</pre>
 
       <div id="method-c-create_struct" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-c-create_struct" title="Link to this method">
-                <span class="method-name">create_struct</span>
-                <span class="method-args">(struct_type, values)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-c-create_struct" title="Link to this method">
+                  <span class="method-name">create_struct</span>
+                  <span class="method-args">(struct_type, values)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="create_struct-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 552</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">create_struct</span>(<span class="ruby-identifier">struct_type</span>, <span class="ruby-identifier">values</span>)
+          <div class="method-source-code" id="method-c-create_struct-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 552</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">create_struct</span>(<span class="ruby-identifier">struct_type</span>, <span class="ruby-identifier">values</span>)
   <span class="ruby-identifier">struct_type</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">LogicalType</span>.<span class="ruby-identifier">create_struct</span>(<span class="ruby-operator">**</span><span class="ruby-identifier">struct_type</span>) <span class="ruby-keyword">if</span> <span class="ruby-identifier">struct_type</span>.<span class="ruby-identifier">is_a?</span>(<span class="ruby-constant">Hash</span>)
   <span class="ruby-identifier">check_type!</span>(<span class="ruby-identifier">struct_type</span>, <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">LogicalType</span>)
-  <span class="ruby-identifier">raise</span> <span class="ruby-constant">ArgumentError</span>, <span class="ruby-node">&quot;expected STRUCT LogicalType, got #{struct_type.type}&quot;</span> <span class="ruby-keyword">unless</span> <span class="ruby-identifier">struct_type</span>.<span class="ruby-identifier">type</span> <span class="ruby-operator">==</span> <span class="ruby-value">:struct</span>
+  <span class="ruby-identifier">raise</span> <span class="ruby-constant">ArgumentError</span>, <span class="ruby-string">&quot;</span><span class="ruby-string">expected STRUCT LogicalType, got </span><span class="ruby-string">#{</span><span class="ruby-identifier">struct_type</span>.<span class="ruby-identifier">type</span><span class="ruby-string">}</span><span class="ruby-string">&quot;</span> <span class="ruby-keyword">unless</span> <span class="ruby-identifier">struct_type</span>.<span class="ruby-identifier">type</span> <span class="ruby-operator">==</span> <span class="ruby-value">:</span><span class="ruby-value">struct</span>
 
   <span class="ruby-identifier">check_value_array!</span>(<span class="ruby-identifier">values</span>)
   <span class="ruby-comment"># The C API&#39;s duckdb_create_struct_value reads exactly child_count</span>
   <span class="ruby-comment"># values from the buffer with no count argument, so a size mismatch</span>
   <span class="ruby-comment"># here would cause an out-of-bounds read in C.</span>
   <span class="ruby-identifier">n</span> = <span class="ruby-identifier">struct_type</span>.<span class="ruby-identifier">child_count</span>
-  <span class="ruby-identifier">raise</span> <span class="ruby-constant">ArgumentError</span>, <span class="ruby-node">&quot;expected #{n} values for STRUCT, got #{values.size}&quot;</span> <span class="ruby-keyword">unless</span> <span class="ruby-identifier">values</span>.<span class="ruby-identifier">size</span> <span class="ruby-operator">==</span> <span class="ruby-identifier">n</span>
+  <span class="ruby-identifier">raise</span> <span class="ruby-constant">ArgumentError</span>, <span class="ruby-string">&quot;</span><span class="ruby-string">expected </span><span class="ruby-string">#{</span><span class="ruby-identifier">n</span><span class="ruby-string">}</span><span class="ruby-string"> values for STRUCT, got </span><span class="ruby-string">#{</span><span class="ruby-identifier">values</span>.<span class="ruby-identifier">size</span><span class="ruby-string">}</span><span class="ruby-string">&quot;</span> <span class="ruby-keyword">unless</span> <span class="ruby-identifier">values</span>.<span class="ruby-identifier">size</span> <span class="ruby-operator">==</span> <span class="ruby-identifier">n</span>
 
   <span class="ruby-identifier">_create_struct</span>(<span class="ruby-identifier">struct_type</span>, <span class="ruby-identifier">values</span>)
 <span class="ruby-keyword">end</span></pre>
@@ -1697,11 +1856,11 @@ DuckDB::Value.</pre>
 
           <p>Creates a <a href="Value.html"><code>DuckDB::Value</code></a> of STRUCT type. The first argument is the field spec: a Hash of field name to field type (a Symbol or a <a href="LogicalType.html"><code>DuckDB::LogicalType</code></a>, as accepted by <a href="LogicalType.html#method-c-create_struct"><code>DuckDB::LogicalType.create_struct</code></a>) or a STRUCT <a href="LogicalType.html"><code>DuckDB::LogicalType</code></a>. The second argument is an Array of <a href="Value.html"><code>DuckDB::Value</code></a> field values, positional, matching the struct’s field order.</p>
 
-<pre class="ruby"><span class="ruby-identifier">values</span> = [<span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_int32</span>(<span class="ruby-value">1</span>), <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_varchar</span>(<span class="ruby-string">&#39;x&#39;</span>)]
-<span class="ruby-identifier">struct</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_struct</span>({ <span class="ruby-value">a:</span> <span class="ruby-value">:integer</span>, <span class="ruby-value">b:</span> <span class="ruby-value">:varchar</span> }, <span class="ruby-identifier">values</span>)
+<pre class="ruby"><span class="ruby-identifier">values</span> = [<span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_int32</span>(<span class="ruby-value">1</span>), <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_varchar</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">x</span><span class="ruby-string">&#39;</span>)]
+<span class="ruby-identifier">struct</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_struct</span>({ <span class="ruby-value">a</span><span class="ruby-value">:</span> <span class="ruby-value">:</span><span class="ruby-value">integer</span>, <span class="ruby-value">b</span><span class="ruby-value">:</span> <span class="ruby-value">:</span><span class="ruby-value">varchar</span> }, <span class="ruby-identifier">values</span>)
 
 <span class="ruby-comment"># equivalent, with an explicit STRUCT logical type:</span>
-<span class="ruby-identifier">struct_type</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">LogicalType</span>.<span class="ruby-identifier">create_struct</span>(<span class="ruby-value">a:</span> <span class="ruby-value">:integer</span>, <span class="ruby-value">b:</span> <span class="ruby-value">:varchar</span>)
+<span class="ruby-identifier">struct_type</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">LogicalType</span>.<span class="ruby-identifier">create_struct</span>(<span class="ruby-value">a</span><span class="ruby-value">:</span> <span class="ruby-value">:</span><span class="ruby-value">integer</span>, <span class="ruby-value">b</span><span class="ruby-value">:</span> <span class="ruby-value">:</span><span class="ruby-value">varchar</span>)
 <span class="ruby-identifier">struct</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_struct</span>(<span class="ruby-identifier">struct_type</span>, <span class="ruby-identifier">values</span>)
 </pre>
 
@@ -1726,25 +1885,32 @@ values.size does not match the struct&#39;s field count.</pre>
 
       <div id="method-c-create_time" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-c-create_time" title="Link to this method">
-                <span class="method-name">create_time</span>
-                <span class="method-args">(value)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-c-create_time" title="Link to this method">
+                  <span class="method-name">create_time</span>
+                  <span class="method-args">(value)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="create_time-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 266</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">create_time</span>(<span class="ruby-identifier">value</span>)
+          <div class="method-source-code" id="method-c-create_time-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 266</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">create_time</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">time</span> = <span class="ruby-identifier">_parse_time</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">_create_time</span>(<span class="ruby-identifier">time</span>.<span class="ruby-identifier">hour</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">min</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">sec</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">usec</span>)
 <span class="ruby-keyword">end</span></pre>
@@ -1758,7 +1924,7 @@ values.size does not match the struct&#39;s field count.</pre>
           <p>Creates a <a href="Value.html"><code>DuckDB::Value</code></a> of TIME type (microsecond precision). The argument is parsed leniently: a Time or a String accepted by Time.parse, matching <a href="Appender.html#method-i-append_time"><code>Appender#append_time</code></a>.</p>
 
 <pre class="ruby"><span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_time</span>(<span class="ruby-constant">Time</span>.<span class="ruby-identifier">now</span>)
-<span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_time</span>(<span class="ruby-string">&#39;12:34:56.789&#39;</span>)
+<span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_time</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">12:34:56.789</span><span class="ruby-string">&#39;</span>)
 </pre>
 
 <p>@param value [Time, String] the time value. @return [DuckDB::Value] the created <a href="Value.html"><code>Value</code></a> object. @raise [ArgumentError] if <code>value</code> cannot be parsed to a Time.</p>
@@ -1775,25 +1941,32 @@ values.size does not match the struct&#39;s field count.</pre>
 
       <div id="method-c-create_time_ns" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-c-create_time_ns" title="Link to this method">
-                <span class="method-name">create_time_ns</span>
-                <span class="method-args">(value)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-c-create_time_ns" title="Link to this method">
+                  <span class="method-name">create_time_ns</span>
+                  <span class="method-args">(value)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="create_time_ns-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 281</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">create_time_ns</span>(<span class="ruby-identifier">value</span>)
+          <div class="method-source-code" id="method-c-create_time_ns-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 281</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">create_time_ns</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">time</span> = <span class="ruby-identifier">_parse_time</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">_create_time_ns</span>(<span class="ruby-identifier">time</span>.<span class="ruby-identifier">hour</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">min</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">sec</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">nsec</span>)
 <span class="ruby-keyword">end</span></pre>
@@ -1807,7 +1980,7 @@ values.size does not match the struct&#39;s field count.</pre>
           <p>Creates a <a href="Value.html"><code>DuckDB::Value</code></a> of TIME_NS type (nanosecond precision). The argument is parsed leniently: a Time or a String accepted by Time.parse. Nanoseconds are preserved.</p>
 
 <pre class="ruby"><span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_time_ns</span>(<span class="ruby-constant">Time</span>.<span class="ruby-identifier">now</span>)
-<span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_time_ns</span>(<span class="ruby-string">&#39;12:34:56.123456789&#39;</span>)
+<span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_time_ns</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">12:34:56.123456789</span><span class="ruby-string">&#39;</span>)
 </pre>
 
 <p>@param value [Time, String] the time value. @return [DuckDB::Value] the created <a href="Value.html"><code>Value</code></a> object. @raise [ArgumentError] if <code>value</code> cannot be parsed to a Time.</p>
@@ -1824,25 +1997,32 @@ values.size does not match the struct&#39;s field count.</pre>
 
       <div id="method-c-create_time_tz" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-c-create_time_tz" title="Link to this method">
-                <span class="method-name">create_time_tz</span>
-                <span class="method-args">(value)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-c-create_time_tz" title="Link to this method">
+                  <span class="method-name">create_time_tz</span>
+                  <span class="method-args">(value)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="create_time_tz-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 296</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">create_time_tz</span>(<span class="ruby-identifier">value</span>)
+          <div class="method-source-code" id="method-c-create_time_tz-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 296</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">create_time_tz</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">time</span> = <span class="ruby-identifier">_parse_time</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">micros</span> = (((((<span class="ruby-identifier">time</span>.<span class="ruby-identifier">hour</span> <span class="ruby-operator">*</span> <span class="ruby-value">60</span>) <span class="ruby-operator">+</span> <span class="ruby-identifier">time</span>.<span class="ruby-identifier">min</span>) <span class="ruby-operator">*</span> <span class="ruby-value">60</span>) <span class="ruby-operator">+</span> <span class="ruby-identifier">time</span>.<span class="ruby-identifier">sec</span>) <span class="ruby-operator">*</span> <span class="ruby-value">1_000_000</span>) <span class="ruby-operator">+</span> <span class="ruby-identifier">time</span>.<span class="ruby-identifier">usec</span>
   <span class="ruby-identifier">_create_time_tz</span>(<span class="ruby-identifier">micros</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">utc_offset</span>)
@@ -1857,7 +2037,7 @@ values.size does not match the struct&#39;s field count.</pre>
           <p>Creates a <a href="Value.html"><code>DuckDB::Value</code></a> of TIMETZ type (time with UTC offset). The argument is parsed leniently: a Time (the offset is taken from the Time) or a String accepted by Time.parse.</p>
 
 <pre class="ruby"><span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_time_tz</span>(<span class="ruby-constant">Time</span>.<span class="ruby-identifier">now</span>)
-<span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_time_tz</span>(<span class="ruby-string">&#39;12:34:56.789012+05:30&#39;</span>)
+<span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_time_tz</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">12:34:56.789012+05:30</span><span class="ruby-string">&#39;</span>)
 </pre>
 
 <p>@param value [Time, String] the time value. @return [DuckDB::Value] the created <a href="Value.html"><code>Value</code></a> object. @raise [ArgumentError] if <code>value</code> cannot be parsed to a Time.</p>
@@ -1874,25 +2054,32 @@ values.size does not match the struct&#39;s field count.</pre>
 
       <div id="method-c-create_timestamp" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-c-create_timestamp" title="Link to this method">
-                <span class="method-name">create_timestamp</span>
-                <span class="method-args">(value)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-c-create_timestamp" title="Link to this method">
+                  <span class="method-name">create_timestamp</span>
+                  <span class="method-args">(value)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="create_timestamp-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 312</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">create_timestamp</span>(<span class="ruby-identifier">value</span>)
+          <div class="method-source-code" id="method-c-create_timestamp-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 312</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">create_timestamp</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">time</span> = <span class="ruby-identifier">to_time</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">_create_timestamp</span>(<span class="ruby-identifier">time</span>.<span class="ruby-identifier">year</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">month</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">day</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">hour</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">min</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">sec</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">usec</span>)
 <span class="ruby-keyword">end</span></pre>
@@ -1906,7 +2093,7 @@ values.size does not match the struct&#39;s field count.</pre>
           <p>Creates a <a href="Value.html"><code>DuckDB::Value</code></a> of TIMESTAMP type (microsecond precision). The argument is parsed leniently: a Time, a Date, or a String accepted by Time.parse, matching <a href="Appender.html#method-i-append_timestamp"><code>Appender#append_timestamp</code></a>.</p>
 
 <pre class="ruby"><span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_timestamp</span>(<span class="ruby-constant">Time</span>.<span class="ruby-identifier">now</span>)
-<span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_timestamp</span>(<span class="ruby-string">&#39;2026-07-12 12:34:56.789&#39;</span>)
+<span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_timestamp</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">2026-07-12 12:34:56.789</span><span class="ruby-string">&#39;</span>)
 </pre>
 
 <p>@param value [Time, Date, String] the timestamp value. @return [DuckDB::Value] the created <a href="Value.html"><code>Value</code></a> object. @raise [ArgumentError] if <code>value</code> cannot be parsed to a Time.</p>
@@ -1923,25 +2110,32 @@ values.size does not match the struct&#39;s field count.</pre>
 
       <div id="method-c-create_timestamp_ms" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-c-create_timestamp_ms" title="Link to this method">
-                <span class="method-name">create_timestamp_ms</span>
-                <span class="method-args">(value)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-c-create_timestamp_ms" title="Link to this method">
+                  <span class="method-name">create_timestamp_ms</span>
+                  <span class="method-args">(value)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="create_timestamp_ms-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 342</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">create_timestamp_ms</span>(<span class="ruby-identifier">value</span>)
+          <div class="method-source-code" id="method-c-create_timestamp_ms-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 342</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">create_timestamp_ms</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">time</span> = <span class="ruby-identifier">to_time</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">_create_timestamp_ms</span>(<span class="ruby-identifier">time</span>.<span class="ruby-identifier">year</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">month</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">day</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">hour</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">min</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">sec</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">usec</span>)
 <span class="ruby-keyword">end</span></pre>
@@ -1955,7 +2149,7 @@ values.size does not match the struct&#39;s field count.</pre>
           <p>Creates a <a href="Value.html"><code>DuckDB::Value</code></a> of TIMESTAMP_MS type (millisecond precision). The argument is parsed leniently: a Time, a Date, or a String accepted by Time.parse. Sub-millisecond input is truncated.</p>
 
 <pre class="ruby"><span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_timestamp_ms</span>(<span class="ruby-constant">Time</span>.<span class="ruby-identifier">now</span>)
-<span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_timestamp_ms</span>(<span class="ruby-string">&#39;2026-07-12 12:34:56.789&#39;</span>)
+<span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_timestamp_ms</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">2026-07-12 12:34:56.789</span><span class="ruby-string">&#39;</span>)
 </pre>
 
 <p>@param value [Time, Date, String] the timestamp value. @return [DuckDB::Value] the created <a href="Value.html"><code>Value</code></a> object. @raise [ArgumentError] if <code>value</code> cannot be parsed to a Time.</p>
@@ -1972,25 +2166,32 @@ values.size does not match the struct&#39;s field count.</pre>
 
       <div id="method-c-create_timestamp_ns" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-c-create_timestamp_ns" title="Link to this method">
-                <span class="method-name">create_timestamp_ns</span>
-                <span class="method-args">(value)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-c-create_timestamp_ns" title="Link to this method">
+                  <span class="method-name">create_timestamp_ns</span>
+                  <span class="method-args">(value)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="create_timestamp_ns-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 357</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">create_timestamp_ns</span>(<span class="ruby-identifier">value</span>)
+          <div class="method-source-code" id="method-c-create_timestamp_ns-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 357</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">create_timestamp_ns</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">time</span> = <span class="ruby-identifier">to_time</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">_create_timestamp_ns</span>(<span class="ruby-identifier">time</span>.<span class="ruby-identifier">year</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">month</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">day</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">hour</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">min</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">sec</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">nsec</span>)
 <span class="ruby-keyword">end</span></pre>
@@ -2004,7 +2205,7 @@ values.size does not match the struct&#39;s field count.</pre>
           <p>Creates a <a href="Value.html"><code>DuckDB::Value</code></a> of TIMESTAMP_NS type (nanosecond precision). The argument is parsed leniently: a Time, a Date, or a String accepted by Time.parse. Nanoseconds are preserved.</p>
 
 <pre class="ruby"><span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_timestamp_ns</span>(<span class="ruby-constant">Time</span>.<span class="ruby-identifier">now</span>)
-<span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_timestamp_ns</span>(<span class="ruby-string">&#39;2026-07-12 12:34:56.123456789&#39;</span>)
+<span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_timestamp_ns</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">2026-07-12 12:34:56.123456789</span><span class="ruby-string">&#39;</span>)
 </pre>
 
 <p>@param value [Time, Date, String] the timestamp value. @return [DuckDB::Value] the created <a href="Value.html"><code>Value</code></a> object. @raise [ArgumentError] if <code>value</code> cannot be parsed to a Time.</p>
@@ -2021,25 +2222,32 @@ values.size does not match the struct&#39;s field count.</pre>
 
       <div id="method-c-create_timestamp_s" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-c-create_timestamp_s" title="Link to this method">
-                <span class="method-name">create_timestamp_s</span>
-                <span class="method-args">(value)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-c-create_timestamp_s" title="Link to this method">
+                  <span class="method-name">create_timestamp_s</span>
+                  <span class="method-args">(value)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="create_timestamp_s-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 327</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">create_timestamp_s</span>(<span class="ruby-identifier">value</span>)
+          <div class="method-source-code" id="method-c-create_timestamp_s-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 327</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">create_timestamp_s</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">time</span> = <span class="ruby-identifier">to_time</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">_create_timestamp_s</span>(<span class="ruby-identifier">time</span>.<span class="ruby-identifier">year</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">month</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">day</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">hour</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">min</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">sec</span>)
 <span class="ruby-keyword">end</span></pre>
@@ -2053,7 +2261,7 @@ values.size does not match the struct&#39;s field count.</pre>
           <p>Creates a <a href="Value.html"><code>DuckDB::Value</code></a> of TIMESTAMP_S type (second precision). The argument is parsed leniently: a Time, a Date, or a String accepted by Time.parse. Sub-second input is truncated to seconds.</p>
 
 <pre class="ruby"><span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_timestamp_s</span>(<span class="ruby-constant">Time</span>.<span class="ruby-identifier">now</span>)
-<span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_timestamp_s</span>(<span class="ruby-string">&#39;2026-07-12 12:34:56&#39;</span>)
+<span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_timestamp_s</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">2026-07-12 12:34:56</span><span class="ruby-string">&#39;</span>)
 </pre>
 
 <p>@param value [Time, Date, String] the timestamp value. @return [DuckDB::Value] the created <a href="Value.html"><code>Value</code></a> object. @raise [ArgumentError] if <code>value</code> cannot be parsed to a Time.</p>
@@ -2070,25 +2278,32 @@ values.size does not match the struct&#39;s field count.</pre>
 
       <div id="method-c-create_timestamp_tz" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-c-create_timestamp_tz" title="Link to this method">
-                <span class="method-name">create_timestamp_tz</span>
-                <span class="method-args">(value)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-c-create_timestamp_tz" title="Link to this method">
+                  <span class="method-name">create_timestamp_tz</span>
+                  <span class="method-args">(value)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="create_timestamp_tz-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 373</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">create_timestamp_tz</span>(<span class="ruby-identifier">value</span>)
+          <div class="method-source-code" id="method-c-create_timestamp_tz-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 373</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">create_timestamp_tz</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">time</span> = <span class="ruby-identifier">to_time</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">_create_timestamp_tz</span>((<span class="ruby-identifier">time</span>.<span class="ruby-identifier">to_i</span> <span class="ruby-operator">*</span> <span class="ruby-value">1_000_000</span>) <span class="ruby-operator">+</span> <span class="ruby-identifier">time</span>.<span class="ruby-identifier">usec</span>)
 <span class="ruby-keyword">end</span></pre>
@@ -2102,7 +2317,7 @@ values.size does not match the struct&#39;s field count.</pre>
           <p>Creates a <a href="Value.html"><code>DuckDB::Value</code></a> of TIMESTAMP WITH TIME ZONE type. The argument is parsed leniently: a Time, a Date, or a String accepted by Time.parse. The instant is stored (as microseconds since the Unix epoch), so the input’s UTC offset is honored.</p>
 
 <pre class="ruby"><span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_timestamp_tz</span>(<span class="ruby-constant">Time</span>.<span class="ruby-identifier">now</span>)
-<span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_timestamp_tz</span>(<span class="ruby-string">&#39;2026-07-12 12:34:56.789+05:30&#39;</span>)
+<span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_timestamp_tz</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">2026-07-12 12:34:56.789+05:30</span><span class="ruby-string">&#39;</span>)
 </pre>
 
 <p>@param value [Time, Date, String] the timestamp value. @return [DuckDB::Value] the created <a href="Value.html"><code>Value</code></a> object. @raise [ArgumentError] if <code>value</code> cannot be parsed to a Time.</p>
@@ -2119,27 +2334,34 @@ values.size does not match the struct&#39;s field count.</pre>
 
       <div id="method-c-create_uhugeint" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-c-create_uhugeint" title="Link to this method">
-                <span class="method-name">create_uhugeint</span>
-                <span class="method-args">(value)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-c-create_uhugeint" title="Link to this method">
+                  <span class="method-name">create_uhugeint</span>
+                  <span class="method-args">(value)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="create_uhugeint-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 216</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">create_uhugeint</span>(<span class="ruby-identifier">value</span>)
+          <div class="method-source-code" id="method-c-create_uhugeint-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 216</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">create_uhugeint</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">check_type!</span>(<span class="ruby-identifier">value</span>, <span class="ruby-constant">Integer</span>)
-  <span class="ruby-identifier">check_range!</span>(<span class="ruby-identifier">value</span>, <span class="ruby-constant">RANGE_UHUGEINT</span>, <span class="ruby-string">&#39;UHUGEINT&#39;</span>)
+  <span class="ruby-identifier">check_range!</span>(<span class="ruby-identifier">value</span>, <span class="ruby-constant">RANGE_UHUGEINT</span>, <span class="ruby-string">&#39;</span><span class="ruby-string">UHUGEINT</span><span class="ruby-string">&#39;</span>)
 
   <span class="ruby-identifier">lower</span>, <span class="ruby-identifier">upper</span> = <span class="ruby-identifier">integer_to_hugeint</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">_create_uhugeint</span>(<span class="ruby-identifier">lower</span>, <span class="ruby-identifier">upper</span>)
@@ -2170,27 +2392,34 @@ values.size does not match the struct&#39;s field count.</pre>
 
       <div id="method-c-create_uint16" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-c-create_uint16" title="Link to this method">
-                <span class="method-name">create_uint16</span>
-                <span class="method-args">(value)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-c-create_uint16" title="Link to this method">
+                  <span class="method-name">create_uint16</span>
+                  <span class="method-args">(value)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="create_uint16-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 107</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">create_uint16</span>(<span class="ruby-identifier">value</span>)
+          <div class="method-source-code" id="method-c-create_uint16-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 107</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">create_uint16</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">check_type!</span>(<span class="ruby-identifier">value</span>, <span class="ruby-constant">Integer</span>)
-  <span class="ruby-identifier">check_range!</span>(<span class="ruby-identifier">value</span>, <span class="ruby-constant">RANGE_UINT16</span>, <span class="ruby-string">&#39;UINT16&#39;</span>)
+  <span class="ruby-identifier">check_range!</span>(<span class="ruby-identifier">value</span>, <span class="ruby-constant">RANGE_UINT16</span>, <span class="ruby-string">&#39;</span><span class="ruby-string">UINT16</span><span class="ruby-string">&#39;</span>)
 
   <span class="ruby-identifier">_create_uint16</span>(<span class="ruby-identifier">value</span>)
 <span class="ruby-keyword">end</span></pre>
@@ -2203,7 +2432,7 @@ values.size does not match the struct&#39;s field count.</pre>
 
           <p>Creates a new <a href="Value.html"><code>DuckDB::Value</code></a> with a UINT16 (USMALLINT) value.</p>
 
-<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;duckdb&#39;</span>
+<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;</span><span class="ruby-string">duckdb</span><span class="ruby-string">&#39;</span>
 <span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_uint16</span>(<span class="ruby-value">65_535</span>)
 </pre>
 
@@ -2221,27 +2450,34 @@ values.size does not match the struct&#39;s field count.</pre>
 
       <div id="method-c-create_uint32" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-c-create_uint32" title="Link to this method">
-                <span class="method-name">create_uint32</span>
-                <span class="method-args">(value)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-c-create_uint32" title="Link to this method">
+                  <span class="method-name">create_uint32</span>
+                  <span class="method-args">(value)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="create_uint32-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 122</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">create_uint32</span>(<span class="ruby-identifier">value</span>)
+          <div class="method-source-code" id="method-c-create_uint32-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 122</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">create_uint32</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">check_type!</span>(<span class="ruby-identifier">value</span>, <span class="ruby-constant">Integer</span>)
-  <span class="ruby-identifier">check_range!</span>(<span class="ruby-identifier">value</span>, <span class="ruby-constant">RANGE_UINT32</span>, <span class="ruby-string">&#39;UINT32&#39;</span>)
+  <span class="ruby-identifier">check_range!</span>(<span class="ruby-identifier">value</span>, <span class="ruby-constant">RANGE_UINT32</span>, <span class="ruby-string">&#39;</span><span class="ruby-string">UINT32</span><span class="ruby-string">&#39;</span>)
 
   <span class="ruby-identifier">_create_uint32</span>(<span class="ruby-identifier">value</span>)
 <span class="ruby-keyword">end</span></pre>
@@ -2254,7 +2490,7 @@ values.size does not match the struct&#39;s field count.</pre>
 
           <p>Creates a new <a href="Value.html"><code>DuckDB::Value</code></a> with a UINT32 (UINTEGER) value.</p>
 
-<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;duckdb&#39;</span>
+<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;</span><span class="ruby-string">duckdb</span><span class="ruby-string">&#39;</span>
 <span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_uint32</span>(<span class="ruby-value">4_294_967_295</span>)
 </pre>
 
@@ -2272,27 +2508,34 @@ values.size does not match the struct&#39;s field count.</pre>
 
       <div id="method-c-create_uint64" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-c-create_uint64" title="Link to this method">
-                <span class="method-name">create_uint64</span>
-                <span class="method-args">(value)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-c-create_uint64" title="Link to this method">
+                  <span class="method-name">create_uint64</span>
+                  <span class="method-args">(value)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="create_uint64-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 137</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">create_uint64</span>(<span class="ruby-identifier">value</span>)
+          <div class="method-source-code" id="method-c-create_uint64-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 137</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">create_uint64</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">check_type!</span>(<span class="ruby-identifier">value</span>, <span class="ruby-constant">Integer</span>)
-  <span class="ruby-identifier">check_range!</span>(<span class="ruby-identifier">value</span>, <span class="ruby-constant">RANGE_UINT64</span>, <span class="ruby-string">&#39;UINT64&#39;</span>)
+  <span class="ruby-identifier">check_range!</span>(<span class="ruby-identifier">value</span>, <span class="ruby-constant">RANGE_UINT64</span>, <span class="ruby-string">&#39;</span><span class="ruby-string">UINT64</span><span class="ruby-string">&#39;</span>)
 
   <span class="ruby-identifier">_create_uint64</span>(<span class="ruby-identifier">value</span>)
 <span class="ruby-keyword">end</span></pre>
@@ -2305,7 +2548,7 @@ values.size does not match the struct&#39;s field count.</pre>
 
           <p>Creates a new <a href="Value.html"><code>DuckDB::Value</code></a> with a UINT64 (UBIGINT) value.</p>
 
-<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;duckdb&#39;</span>
+<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;</span><span class="ruby-string">duckdb</span><span class="ruby-string">&#39;</span>
 <span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_uint64</span>(<span class="ruby-value">18_446_744_073_709_551_615</span>)
 </pre>
 
@@ -2323,27 +2566,34 @@ values.size does not match the struct&#39;s field count.</pre>
 
       <div id="method-c-create_uint8" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-c-create_uint8" title="Link to this method">
-                <span class="method-name">create_uint8</span>
-                <span class="method-args">(value)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-c-create_uint8" title="Link to this method">
+                  <span class="method-name">create_uint8</span>
+                  <span class="method-args">(value)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="create_uint8-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 92</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">create_uint8</span>(<span class="ruby-identifier">value</span>)
+          <div class="method-source-code" id="method-c-create_uint8-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 92</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">create_uint8</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">check_type!</span>(<span class="ruby-identifier">value</span>, <span class="ruby-constant">Integer</span>)
-  <span class="ruby-identifier">check_range!</span>(<span class="ruby-identifier">value</span>, <span class="ruby-constant">RANGE_UINT8</span>, <span class="ruby-string">&#39;UINT8&#39;</span>)
+  <span class="ruby-identifier">check_range!</span>(<span class="ruby-identifier">value</span>, <span class="ruby-constant">RANGE_UINT8</span>, <span class="ruby-string">&#39;</span><span class="ruby-string">UINT8</span><span class="ruby-string">&#39;</span>)
 
   <span class="ruby-identifier">_create_uint8</span>(<span class="ruby-identifier">value</span>)
 <span class="ruby-keyword">end</span></pre>
@@ -2356,7 +2606,7 @@ values.size does not match the struct&#39;s field count.</pre>
 
           <p>Creates a new <a href="Value.html"><code>DuckDB::Value</code></a> with a UINT8 (UTINYINT) value.</p>
 
-<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;duckdb&#39;</span>
+<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;</span><span class="ruby-string">duckdb</span><span class="ruby-string">&#39;</span>
 <span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_uint8</span>(<span class="ruby-value">255</span>)
 </pre>
 
@@ -2374,34 +2624,41 @@ values.size does not match the struct&#39;s field count.</pre>
 
       <div id="method-c-create_union" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-c-create_union" title="Link to this method">
-                <span class="method-name">create_union</span>
-                <span class="method-args">(union_type, tag, member_value)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-c-create_union" title="Link to this method">
+                  <span class="method-name">create_union</span>
+                  <span class="method-args">(union_type, tag, member_value)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="create_union-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 443</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">create_union</span>(<span class="ruby-identifier">union_type</span>, <span class="ruby-identifier">tag</span>, <span class="ruby-identifier">member_value</span>)
+          <div class="method-source-code" id="method-c-create_union-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 443</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">create_union</span>(<span class="ruby-identifier">union_type</span>, <span class="ruby-identifier">tag</span>, <span class="ruby-identifier">member_value</span>)
   <span class="ruby-identifier">union_type</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">LogicalType</span>.<span class="ruby-identifier">create_union</span>(<span class="ruby-operator">**</span><span class="ruby-identifier">union_type</span>) <span class="ruby-keyword">if</span> <span class="ruby-identifier">union_type</span>.<span class="ruby-identifier">is_a?</span>(<span class="ruby-constant">Hash</span>)
   <span class="ruby-identifier">check_type!</span>(<span class="ruby-identifier">union_type</span>, <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">LogicalType</span>)
-  <span class="ruby-identifier">raise</span> <span class="ruby-constant">ArgumentError</span>, <span class="ruby-node">&quot;expected UNION LogicalType, got #{union_type.type}&quot;</span> <span class="ruby-keyword">unless</span> <span class="ruby-identifier">union_type</span>.<span class="ruby-identifier">type</span> <span class="ruby-operator">==</span> <span class="ruby-value">:union</span>
+  <span class="ruby-identifier">raise</span> <span class="ruby-constant">ArgumentError</span>, <span class="ruby-string">&quot;</span><span class="ruby-string">expected UNION LogicalType, got </span><span class="ruby-string">#{</span><span class="ruby-identifier">union_type</span>.<span class="ruby-identifier">type</span><span class="ruby-string">}</span><span class="ruby-string">&quot;</span> <span class="ruby-keyword">unless</span> <span class="ruby-identifier">union_type</span>.<span class="ruby-identifier">type</span> <span class="ruby-operator">==</span> <span class="ruby-value">:</span><span class="ruby-value">union</span>
 
   <span class="ruby-identifier">check_type!</span>(<span class="ruby-identifier">member_value</span>, <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>)
   <span class="ruby-comment"># Compare bytes: a member name is UTF-8, or ASCII-8BIT if it isn&#39;t valid UTF-8, and tag can be either.</span>
   <span class="ruby-identifier">tag_bytes</span> = <span class="ruby-identifier">tag</span>.<span class="ruby-identifier">to_s</span>.<span class="ruby-identifier">b</span>
   <span class="ruby-identifier">tag_index</span> = <span class="ruby-identifier">union_type</span>.<span class="ruby-identifier">each_member_name</span>.<span class="ruby-identifier">find_index</span> { <span class="ruby-operator">|</span><span class="ruby-identifier">name</span><span class="ruby-operator">|</span> <span class="ruby-identifier">name</span>.<span class="ruby-identifier">b</span> <span class="ruby-operator">==</span> <span class="ruby-identifier">tag_bytes</span> }
-  <span class="ruby-identifier">raise</span> <span class="ruby-constant">ArgumentError</span>, <span class="ruby-node">&quot;`#{tag}` is not a member of the union&quot;</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">tag_index</span>.<span class="ruby-identifier">nil?</span>
+  <span class="ruby-identifier">raise</span> <span class="ruby-constant">ArgumentError</span>, <span class="ruby-string">&quot;</span><span class="ruby-string">`</span><span class="ruby-string">#{</span><span class="ruby-identifier">tag</span><span class="ruby-string">}</span><span class="ruby-string">` is not a member of the union</span><span class="ruby-string">&quot;</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">tag_index</span>.<span class="ruby-identifier">nil?</span>
 
   <span class="ruby-identifier">_create_union</span>(<span class="ruby-identifier">union_type</span>, <span class="ruby-identifier">tag_index</span>, <span class="ruby-identifier">member_value</span>)
 <span class="ruby-keyword">end</span></pre>
@@ -2414,12 +2671,12 @@ values.size does not match the struct&#39;s field count.</pre>
 
           <p>Creates a <a href="Value.html"><code>DuckDB::Value</code></a> of UNION type. The first argument is the union type: a Hash of member name to member type (as accepted by <a href="LogicalType.html#method-c-create_union"><code>DuckDB::LogicalType.create_union</code></a>) or a UNION <a href="LogicalType.html"><code>DuckDB::LogicalType</code></a>. The second argument is the member tag (String or Symbol), and the third is the member value as a <a href="Value.html"><code>DuckDB::Value</code></a> of the tagged type.</p>
 
-<pre class="ruby"><span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_union</span>({ <span class="ruby-value">num:</span> <span class="ruby-value">:integer</span>, <span class="ruby-value">str:</span> <span class="ruby-value">:varchar</span> }, <span class="ruby-value">:num</span>, <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_int32</span>(<span class="ruby-value">42</span>))
+<pre class="ruby"><span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_union</span>({ <span class="ruby-value">num</span><span class="ruby-value">:</span> <span class="ruby-value">:</span><span class="ruby-value">integer</span>, <span class="ruby-value">str</span><span class="ruby-value">:</span> <span class="ruby-value">:</span><span class="ruby-value">varchar</span> }, <span class="ruby-value">:</span><span class="ruby-value">num</span>, <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_int32</span>(<span class="ruby-value">42</span>))
 <span class="ruby-identifier">value</span>.<span class="ruby-identifier">to_ruby</span> <span class="ruby-comment">#=&gt; 42</span>
 
 <span class="ruby-comment"># equivalent, with an explicit UNION logical type:</span>
-<span class="ruby-identifier">union_type</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">LogicalType</span>.<span class="ruby-identifier">create_union</span>(<span class="ruby-value">num:</span> <span class="ruby-value">:integer</span>, <span class="ruby-value">str:</span> <span class="ruby-value">:varchar</span>)
-<span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_union</span>(<span class="ruby-identifier">union_type</span>, <span class="ruby-value">:num</span>, <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_int32</span>(<span class="ruby-value">42</span>))
+<span class="ruby-identifier">union_type</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">LogicalType</span>.<span class="ruby-identifier">create_union</span>(<span class="ruby-value">num</span><span class="ruby-value">:</span> <span class="ruby-value">:</span><span class="ruby-value">integer</span>, <span class="ruby-value">str</span><span class="ruby-value">:</span> <span class="ruby-value">:</span><span class="ruby-value">varchar</span>)
+<span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_union</span>(<span class="ruby-identifier">union_type</span>, <span class="ruby-value">:</span><span class="ruby-value">num</span>, <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_int32</span>(<span class="ruby-value">42</span>))
 </pre>
 
 <p>@param union_type [Hash, <a href="LogicalType.html"><code>DuckDB::LogicalType</code></a>] the member spec or UNION logical type. @param tag [String, Symbol] the member tag. @param member_value [DuckDB::Value] the member value. @return [DuckDB::Value] the created <a href="Value.html"><code>Value</code></a> object. @raise [ArgumentError] if union_type is not a Hash or a UNION</p>
@@ -2443,25 +2700,32 @@ member_value is not a DuckDB::Value.</pre>
 
       <div id="method-c-create_varchar" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-c-create_varchar" title="Link to this method">
-                <span class="method-name">create_varchar</span>
-                <span class="method-args">(value)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-c-create_varchar" title="Link to this method">
+                  <span class="method-name">create_varchar</span>
+                  <span class="method-args">(value)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="create_varchar-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 175</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">create_varchar</span>(<span class="ruby-identifier">value</span>)
+          <div class="method-source-code" id="method-c-create_varchar-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/value.rb, line 175</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">create_varchar</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">check_type!</span>(<span class="ruby-identifier">value</span>, <span class="ruby-constant">String</span>)
   <span class="ruby-identifier">check_utf8_compatible!</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">_create_varchar</span>(<span class="ruby-identifier">value</span>)
@@ -2475,7 +2739,7 @@ member_value is not a DuckDB::Value.</pre>
 
           <p>Creates a <a href="Value.html"><code>DuckDB::Value</code></a> of VARCHAR type.</p>
 
-<pre class="ruby"><span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_varchar</span>(<span class="ruby-string">&#39;hello&#39;</span>)
+<pre class="ruby"><span class="ruby-identifier">value</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_varchar</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">hello</span><span class="ruby-string">&#39;</span>)
 </pre>
 
 <p>@param value [String] the string value. @return [DuckDB::Value] the created <a href="Value.html"><code>Value</code></a> object. @raise [ArgumentError] if <code>value</code> is not a String.</p>
@@ -2498,35 +2762,44 @@ member_value is not a DuckDB::Value.</pre>
 
 
 
-     <section id="public-instance-5Buntitled-5D-method-details" class="method-section anchor-link">
+     <section id="public-instance-untitled-method-details" class="method-section anchor-link">
        <header>
-         <h3 id="public-instance-methods"><a href="#public-instance-methods">Public Instance Methods</a></h3>
+
+         <h2 id="public-instance-untitled-methods"><a href="#public-instance-untitled-methods">Public Instance Methods</a></h2>
+
        </header>
 
 
       <div id="method-i-list_child" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-i-list_child" title="Link to this method">
-                  <span class="method-callseq">
-                    list_child(index) &rarr; DuckDB::Value
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-i-list_child" title="Link to this method">
+                    <span class="method-callseq">
+                      list_child(index) &rarr; DuckDB::Value
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="list_child-source">
-            <pre class="c" data-language="c">static VALUE value_list_child(VALUE self, VALUE vidx) {
+          <div class="method-source-code" id="method-i-list_child-source">
+            <pre class="c">static VALUE value_list_child(VALUE self, VALUE vidx) {
     duckdb_value child = duckdb_get_list_child(rbduckdb_get_struct_value(self)-&gt;value, (idx_t)NUM2ULL(vidx));
 
     if (child == NULL) {
@@ -2543,8 +2816,8 @@ member_value is not a DuckDB::Value.</pre>
 
           <p>Returns the element at the specified index (0-based) of a LIST value as a <a href="Value.html"><code>DuckDB::Value</code></a>. Raises IndexError if the index is out of range or the value is not a LIST.</p>
 
-<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;duckdb&#39;</span>
-<span class="ruby-identifier">child_type</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">LogicalType</span>.<span class="ruby-identifier">resolve</span>(<span class="ruby-value">:integer</span>)
+<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;</span><span class="ruby-string">duckdb</span><span class="ruby-string">&#39;</span>
+<span class="ruby-identifier">child_type</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">LogicalType</span>.<span class="ruby-identifier">resolve</span>(<span class="ruby-value">:</span><span class="ruby-value">integer</span>)
 <span class="ruby-identifier">values</span> = [<span class="ruby-value">1</span>, <span class="ruby-value">2</span>, <span class="ruby-value">3</span>].<span class="ruby-identifier">map</span> { <span class="ruby-operator">|</span><span class="ruby-identifier">i</span><span class="ruby-operator">|</span> <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_int32</span>(<span class="ruby-identifier">i</span>) }
 <span class="ruby-identifier">list</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_list</span>(<span class="ruby-identifier">child_type</span>, <span class="ruby-identifier">values</span>)
 <span class="ruby-identifier">list</span>.<span class="ruby-identifier">list_child</span>(<span class="ruby-value">0</span>) <span class="ruby-comment"># =&gt; DuckDB::Value</span>
@@ -2562,27 +2835,34 @@ member_value is not a DuckDB::Value.</pre>
 
       <div id="method-i-list_size" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-i-list_size" title="Link to this method">
-                  <span class="method-callseq">
-                    list_size &rarr; Integer
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-i-list_size" title="Link to this method">
+                    <span class="method-callseq">
+                      list_size &rarr; Integer
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="list_size-source">
-            <pre class="c" data-language="c">static VALUE value_list_size(VALUE self) {
+          <div class="method-source-code" id="method-i-list_size-source">
+            <pre class="c">static VALUE value_list_size(VALUE self) {
     return ULL2NUM(duckdb_get_list_size(rbduckdb_get_struct_value(self)-&gt;value));
 }</pre>
           </div>
@@ -2594,8 +2874,8 @@ member_value is not a DuckDB::Value.</pre>
 
           <p>Returns the number of elements of a LIST value.</p>
 
-<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;duckdb&#39;</span>
-<span class="ruby-identifier">child_type</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">LogicalType</span>.<span class="ruby-identifier">resolve</span>(<span class="ruby-value">:integer</span>)
+<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;</span><span class="ruby-string">duckdb</span><span class="ruby-string">&#39;</span>
+<span class="ruby-identifier">child_type</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">LogicalType</span>.<span class="ruby-identifier">resolve</span>(<span class="ruby-value">:</span><span class="ruby-value">integer</span>)
 <span class="ruby-identifier">values</span> = [<span class="ruby-value">1</span>, <span class="ruby-value">2</span>, <span class="ruby-value">3</span>].<span class="ruby-identifier">map</span> { <span class="ruby-operator">|</span><span class="ruby-identifier">i</span><span class="ruby-operator">|</span> <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_int32</span>(<span class="ruby-identifier">i</span>) }
 <span class="ruby-identifier">list</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_list</span>(<span class="ruby-identifier">child_type</span>, <span class="ruby-identifier">values</span>)
 <span class="ruby-identifier">list</span>.<span class="ruby-identifier">list_size</span> <span class="ruby-comment"># =&gt; 3</span>
@@ -2613,27 +2893,34 @@ member_value is not a DuckDB::Value.</pre>
 
       <div id="method-i-map_key" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-i-map_key" title="Link to this method">
-                  <span class="method-callseq">
-                    map_key(index) &rarr; DuckDB::Value
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-i-map_key" title="Link to this method">
+                    <span class="method-callseq">
+                      map_key(index) &rarr; DuckDB::Value
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="map_key-source">
-            <pre class="c" data-language="c">static VALUE value_map_key(VALUE self, VALUE vidx) {
+          <div class="method-source-code" id="method-i-map_key-source">
+            <pre class="c">static VALUE value_map_key(VALUE self, VALUE vidx) {
     duckdb_value child = duckdb_get_map_key(rbduckdb_get_struct_value(self)-&gt;value, (idx_t)NUM2ULL(vidx));
 
     if (child == NULL) {
@@ -2650,9 +2937,9 @@ member_value is not a DuckDB::Value.</pre>
 
           <p>Returns the key at the specified index (0-based) of a MAP value as a <a href="Value.html"><code>DuckDB::Value</code></a>. Raises IndexError if the index is out of range or the value is not a MAP.</p>
 
-<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;duckdb&#39;</span>
-<span class="ruby-identifier">map_type</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">LogicalType</span>.<span class="ruby-identifier">create_map</span>(<span class="ruby-value">:varchar</span>, <span class="ruby-value">:integer</span>)
-<span class="ruby-identifier">keys</span> = [<span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_varchar</span>(<span class="ruby-string">&#39;a&#39;</span>)]
+<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;</span><span class="ruby-string">duckdb</span><span class="ruby-string">&#39;</span>
+<span class="ruby-identifier">map_type</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">LogicalType</span>.<span class="ruby-identifier">create_map</span>(<span class="ruby-value">:</span><span class="ruby-value">varchar</span>, <span class="ruby-value">:</span><span class="ruby-value">integer</span>)
+<span class="ruby-identifier">keys</span> = [<span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_varchar</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">a</span><span class="ruby-string">&#39;</span>)]
 <span class="ruby-identifier">values</span> = [<span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_int32</span>(<span class="ruby-value">1</span>)]
 <span class="ruby-identifier">map</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_map</span>(<span class="ruby-identifier">map_type</span>, <span class="ruby-identifier">keys</span>, <span class="ruby-identifier">values</span>)
 <span class="ruby-identifier">map</span>.<span class="ruby-identifier">map_key</span>(<span class="ruby-value">0</span>) <span class="ruby-comment"># =&gt; DuckDB::Value</span>
@@ -2670,27 +2957,34 @@ member_value is not a DuckDB::Value.</pre>
 
       <div id="method-i-map_size" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-i-map_size" title="Link to this method">
-                  <span class="method-callseq">
-                    map_size &rarr; Integer
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-i-map_size" title="Link to this method">
+                    <span class="method-callseq">
+                      map_size &rarr; Integer
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="map_size-source">
-            <pre class="c" data-language="c">static VALUE value_map_size(VALUE self) {
+          <div class="method-source-code" id="method-i-map_size-source">
+            <pre class="c">static VALUE value_map_size(VALUE self) {
     return ULL2NUM(duckdb_get_map_size(rbduckdb_get_struct_value(self)-&gt;value));
 }</pre>
           </div>
@@ -2702,9 +2996,9 @@ member_value is not a DuckDB::Value.</pre>
 
           <p>Returns the number of entries of a MAP value.</p>
 
-<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;duckdb&#39;</span>
-<span class="ruby-identifier">map_type</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">LogicalType</span>.<span class="ruby-identifier">create_map</span>(<span class="ruby-value">:varchar</span>, <span class="ruby-value">:integer</span>)
-<span class="ruby-identifier">keys</span> = [<span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_varchar</span>(<span class="ruby-string">&#39;a&#39;</span>)]
+<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;</span><span class="ruby-string">duckdb</span><span class="ruby-string">&#39;</span>
+<span class="ruby-identifier">map_type</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">LogicalType</span>.<span class="ruby-identifier">create_map</span>(<span class="ruby-value">:</span><span class="ruby-value">varchar</span>, <span class="ruby-value">:</span><span class="ruby-value">integer</span>)
+<span class="ruby-identifier">keys</span> = [<span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_varchar</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">a</span><span class="ruby-string">&#39;</span>)]
 <span class="ruby-identifier">values</span> = [<span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_int32</span>(<span class="ruby-value">1</span>)]
 <span class="ruby-identifier">map</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_map</span>(<span class="ruby-identifier">map_type</span>, <span class="ruby-identifier">keys</span>, <span class="ruby-identifier">values</span>)
 <span class="ruby-identifier">map</span>.<span class="ruby-identifier">map_size</span> <span class="ruby-comment"># =&gt; 1</span>
@@ -2722,27 +3016,34 @@ member_value is not a DuckDB::Value.</pre>
 
       <div id="method-i-map_value" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-i-map_value" title="Link to this method">
-                  <span class="method-callseq">
-                    map_value(index) &rarr; DuckDB::Value
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-i-map_value" title="Link to this method">
+                    <span class="method-callseq">
+                      map_value(index) &rarr; DuckDB::Value
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="map_value-source">
-            <pre class="c" data-language="c">static VALUE value_map_value(VALUE self, VALUE vidx) {
+          <div class="method-source-code" id="method-i-map_value-source">
+            <pre class="c">static VALUE value_map_value(VALUE self, VALUE vidx) {
     duckdb_value child = duckdb_get_map_value(rbduckdb_get_struct_value(self)-&gt;value, (idx_t)NUM2ULL(vidx));
 
     if (child == NULL) {
@@ -2759,9 +3060,9 @@ member_value is not a DuckDB::Value.</pre>
 
           <p>Returns the value at the specified index (0-based) of a MAP value as a <a href="Value.html"><code>DuckDB::Value</code></a>. Raises IndexError if the index is out of range or the value is not a MAP.</p>
 
-<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;duckdb&#39;</span>
-<span class="ruby-identifier">map_type</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">LogicalType</span>.<span class="ruby-identifier">create_map</span>(<span class="ruby-value">:varchar</span>, <span class="ruby-value">:integer</span>)
-<span class="ruby-identifier">keys</span> = [<span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_varchar</span>(<span class="ruby-string">&#39;a&#39;</span>)]
+<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;</span><span class="ruby-string">duckdb</span><span class="ruby-string">&#39;</span>
+<span class="ruby-identifier">map_type</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">LogicalType</span>.<span class="ruby-identifier">create_map</span>(<span class="ruby-value">:</span><span class="ruby-value">varchar</span>, <span class="ruby-value">:</span><span class="ruby-value">integer</span>)
+<span class="ruby-identifier">keys</span> = [<span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_varchar</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">a</span><span class="ruby-string">&#39;</span>)]
 <span class="ruby-identifier">values</span> = [<span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_int32</span>(<span class="ruby-value">1</span>)]
 <span class="ruby-identifier">map</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_map</span>(<span class="ruby-identifier">map_type</span>, <span class="ruby-identifier">keys</span>, <span class="ruby-identifier">values</span>)
 <span class="ruby-identifier">map</span>.<span class="ruby-identifier">map_value</span>(<span class="ruby-value">0</span>) <span class="ruby-comment"># =&gt; DuckDB::Value</span>
@@ -2779,27 +3080,34 @@ member_value is not a DuckDB::Value.</pre>
 
       <div id="method-i-struct_child" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-i-struct_child" title="Link to this method">
-                  <span class="method-callseq">
-                    struct_child(index) &rarr; DuckDB::Value
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-i-struct_child" title="Link to this method">
+                    <span class="method-callseq">
+                      struct_child(index) &rarr; DuckDB::Value
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="struct_child-source">
-            <pre class="c" data-language="c">static VALUE value_struct_child(VALUE self, VALUE vidx) {
+          <div class="method-source-code" id="method-i-struct_child-source">
+            <pre class="c">static VALUE value_struct_child(VALUE self, VALUE vidx) {
     duckdb_value child = duckdb_get_struct_child(rbduckdb_get_struct_value(self)-&gt;value, (idx_t)NUM2ULL(vidx));
 
     if (child == NULL) {
@@ -2816,9 +3124,9 @@ member_value is not a DuckDB::Value.</pre>
 
           <p>Returns the field at the specified index (0-based) of a STRUCT value as a <a href="Value.html"><code>DuckDB::Value</code></a>. Raises IndexError if the index is out of range or the value is not a STRUCT.</p>
 
-<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;duckdb&#39;</span>
-<span class="ruby-identifier">struct_type</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">LogicalType</span>.<span class="ruby-identifier">create_struct</span>(<span class="ruby-value">a:</span> <span class="ruby-value">:integer</span>, <span class="ruby-value">b:</span> <span class="ruby-value">:varchar</span>)
-<span class="ruby-identifier">values</span> = [<span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_int32</span>(<span class="ruby-value">1</span>), <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_varchar</span>(<span class="ruby-string">&#39;x&#39;</span>)]
+<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;</span><span class="ruby-string">duckdb</span><span class="ruby-string">&#39;</span>
+<span class="ruby-identifier">struct_type</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">LogicalType</span>.<span class="ruby-identifier">create_struct</span>(<span class="ruby-value">a</span><span class="ruby-value">:</span> <span class="ruby-value">:</span><span class="ruby-value">integer</span>, <span class="ruby-value">b</span><span class="ruby-value">:</span> <span class="ruby-value">:</span><span class="ruby-value">varchar</span>)
+<span class="ruby-identifier">values</span> = [<span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_int32</span>(<span class="ruby-value">1</span>), <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_varchar</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">x</span><span class="ruby-string">&#39;</span>)]
 <span class="ruby-identifier">struct</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_struct</span>(<span class="ruby-identifier">struct_type</span>, <span class="ruby-identifier">values</span>)
 <span class="ruby-identifier">struct</span>.<span class="ruby-identifier">struct_child</span>(<span class="ruby-value">0</span>) <span class="ruby-comment"># =&gt; DuckDB::Value</span>
 </pre>
@@ -2835,27 +3143,34 @@ member_value is not a DuckDB::Value.</pre>
 
       <div id="method-i-to_ruby" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-i-to_ruby" title="Link to this method">
-                  <span class="method-callseq">
-                    to_ruby &rarr; Object
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-i-to_ruby" title="Link to this method">
+                    <span class="method-callseq">
+                      to_ruby &rarr; Object
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="to_ruby-source">
-            <pre class="c" data-language="c">static VALUE value_to_ruby(VALUE self) {
+          <div class="method-source-code" id="method-i-to_ruby-source">
+            <pre class="c">static VALUE value_to_ruby(VALUE self) {
     return rbduckdb_duckdb_value_to_ruby(rbduckdb_get_struct_value(self)-&gt;value);
 }</pre>
           </div>
@@ -2867,8 +3182,8 @@ member_value is not a DuckDB::Value.</pre>
 
           <p>Converts the <a href="Value.html"><code>DuckDB::Value</code></a> to a Ruby object. Scalar types are converted to their natural Ruby classes. LIST and ARRAY values are converted to Array recursively. STRUCT and MAP values are converted to Hash recursively (STRUCT keys are Symbols; MAP keys keep their natural Ruby type). ENUM values are converted to the member String. UNION values are converted to the member’s Ruby value. BIT values are converted to a String of ‘0’/‘1’ characters. BIGNUM values are converted to Integer. BLOB values are converted to a BINARY-encoded String. DECIMAL values are converted to BigDecimal. NULL is converted to nil. Returns nil for unsupported types.</p>
 
-<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;duckdb&#39;</span>
-<span class="ruby-identifier">child_type</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">LogicalType</span>.<span class="ruby-identifier">resolve</span>(<span class="ruby-value">:integer</span>)
+<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;</span><span class="ruby-string">duckdb</span><span class="ruby-string">&#39;</span>
+<span class="ruby-identifier">child_type</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">LogicalType</span>.<span class="ruby-identifier">resolve</span>(<span class="ruby-value">:</span><span class="ruby-value">integer</span>)
 <span class="ruby-identifier">values</span> = [<span class="ruby-value">1</span>, <span class="ruby-value">2</span>, <span class="ruby-value">3</span>].<span class="ruby-identifier">map</span> { <span class="ruby-operator">|</span><span class="ruby-identifier">i</span><span class="ruby-operator">|</span> <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_int32</span>(<span class="ruby-identifier">i</span>) }
 <span class="ruby-identifier">list</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_list</span>(<span class="ruby-identifier">child_type</span>, <span class="ruby-identifier">values</span>)
 <span class="ruby-identifier">list</span>.<span class="ruby-identifier">to_ruby</span> <span class="ruby-comment"># =&gt; [1, 2, 3]</span>
@@ -2893,7 +3208,7 @@ member_value is not a DuckDB::Value.</pre>
 
 </main>
 
-<aside class="table-of-contents" role="complementary" aria-label="Table of Contents">
+<aside id="table-of-contents" class="table-of-contents" role="complementary" aria-label="Table of Contents">
   <div class="toc-sticky">
     <h3 class="toc-heading">On This Page</h3>
     <nav class="toc-nav" id="toc-nav" aria-label="Page sections">
@@ -2908,7 +3223,7 @@ member_value is not a DuckDB::Value.</pre>
 
   <div class="footer-bottom">
     <p>
-      Generated by <a href="https://ruby.github.io/rdoc/">RDoc 7.0.4</a>
+      Generated by <a href="https://ruby.github.io/rdoc/">RDoc 8.2.0</a>
       using the Aliki theme by <a href="http://st0012.dev">Stan Lo</a>
     </p>
   </div>

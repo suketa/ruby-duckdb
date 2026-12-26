@@ -50,41 +50,51 @@
 </script>
 
 <script
-  src="../js/theme-toggle.js?v=7.0.4"
+  src="../js/theme-toggle.js?v=8.2.0"
 ></script>
 
 <script
-  src="../js/search_navigation.js?v=7.0.4"
+  src="../js/search_navigation.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="../js/search_data.js?v=7.0.4"
+  src="../js/search_data.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="../js/search_ranker.js?v=7.0.4"
+  src="../js/navigation.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="../js/search_controller.js?v=7.0.4"
+  src="../js/search_ranker.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="../js/c_highlighter.js?v=7.0.4"
+  src="../js/search_controller.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="../js/aliki.js?v=7.0.4"
+  src="../js/c_highlighter.js?v=8.2.0"
+  defer
+></script>
+
+<script
+  src="../js/bash_highlighter.js?v=8.2.0"
+  defer
+></script>
+
+<script
+  src="../js/aliki.js?v=8.2.0"
   defer
 ></script>
 
 <link
-  href="../css/rdoc.css?v=7.0.4"
+  href="../css/rdoc.css?v=8.2.0"
   rel="stylesheet"
 >
 
@@ -306,24 +316,36 @@
     RDoc Documentation
   </a>
 
-  <!-- Desktop search bar -->
-  <div class="navbar-search navbar-search-desktop" role="search">
-    <form action="#" method="get" accept-charset="utf-8">
-      <input id="search-field" role="combobox" aria-label="Search"
-             aria-autocomplete="list" aria-controls="search-results-desktop"
-             type="text" name="search" placeholder="Search (/) for a class, method..."
-             spellcheck="false" autocomplete="off"
-             title="Type to search, Up and Down to navigate, Enter to load">
-      <ul id="search-results-desktop" aria-label="Search Results"
-          aria-busy="false" aria-expanded="false"
-          aria-atomic="false" class="initially-hidden search-results"></ul>
-    </form>
-  </div>
+  <div class="navbar-search" data-search-container>
+    <button id="search-toggle" class="navbar-search-mobile" aria-label="Open search"
+            aria-controls="search-surface" aria-expanded="false" type="button">
+      <span aria-hidden="true">🔍</span>
+    </button>
 
-  <!-- Mobile search icon button -->
-  <button id="search-toggle" class="navbar-search-mobile" aria-label="Open search" type="button">
-    <span aria-hidden="true">🔍</span>
-  </button>
+    <div class="search-backdrop" data-search-close></div>
+    <div id="search-surface" class="search-surface">
+      <form class="search-form" role="search" action="#" method="get" accept-charset="utf-8">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input id="search-field" role="combobox" aria-label="Search"
+               aria-autocomplete="list" aria-controls="search-results"
+               type="text" name="search" placeholder="Search (/) for a class, method..."
+               spellcheck="false" autocomplete="off"
+               title="Type to search, Up and Down to navigate, Enter to load">
+        <button type="button" class="search-close" aria-label="Close search" data-search-close>
+          <span aria-hidden="true">esc</span>
+        </button>
+      </form>
+
+      <div class="search-body">
+        <ul id="search-results" aria-label="Search Results"
+            aria-busy="false" aria-expanded="false"
+            aria-atomic="false" class="initially-hidden search-results"></ul>
+        <div class="search-empty">
+          <p>No recent searches</p>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Theme toggle button -->
   <button id="theme-toggle" class="theme-toggle" aria-label="Switch to dark mode" type="button">
@@ -331,39 +353,12 @@
   </button>
 </header>
 
-<!-- Search Modal (Mobile) -->
-<div id="search-modal" class="search-modal" hidden aria-modal="true" role="dialog" aria-label="Search">
-  <div class="search-modal-backdrop"></div>
-  <div class="search-modal-content">
-    <div class="search-modal-header">
-      <form class="search-modal-form" action="#" method="get" accept-charset="utf-8">
-        <span class="search-modal-icon" aria-hidden="true">🔍</span>
-        <input id="search-field-mobile" role="combobox" aria-label="Search"
-               aria-autocomplete="list" aria-controls="search-results-mobile"
-               type="text" name="search" placeholder="Search documentation"
-               spellcheck="false" autocomplete="off">
-        <button type="button" class="search-modal-close" aria-label="Close search" id="search-modal-close">
-          <span aria-hidden="true">esc</span>
-        </button>
-      </form>
-    </div>
-    <div class="search-modal-body">
-      <ul id="search-results-mobile" aria-label="Search Results"
-          aria-busy="false" aria-expanded="false"
-          aria-atomic="false" class="search-results search-modal-results initially-hidden"></ul>
-      <div class="search-modal-empty">
-        <p>No recent searches</p>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div id="navigation-toggle" role="button" tabindex="0" aria-label="Toggle sidebar" aria-expanded="true" aria-controls="navigation">
+<div id="sidebar-navigation-toggle" role="button" tabindex="0" aria-label="Toggle sidebar" aria-expanded="false" aria-controls="sidebar-navigation">
   <span aria-hidden="true">&#9776;</span>
 </div>
 
 
-<nav id="navigation" role="navigation" hidden>
+<nav id="sidebar-navigation" role="navigation" hidden>
   
 
 
@@ -433,15 +428,6 @@
             <li>
               <a href="../LICENSE.html">
                 LICENSE
-              </a>
-            </li>
-
-
-
-
-            <li>
-              <a href="../README_md.html">
-                README
               </a>
             </li>
 
@@ -567,13 +553,13 @@
       </span>
     </summary>
 
-    <ul class="link-list nav-list"><li><code><a href="../CSVTableAdapter.html">CSVTableAdapter</a></code></li><li><details><summary><code><a href="../DuckDB.html">DuckDB</a></code></summary><ul class="link-list nav-list"><li><code><a href="../DuckDB/AggregateFunction.html">AggregateFunction</a></code></li><li><code><a href="../DuckDB/AggregateFunctionSet.html">AggregateFunctionSet</a></code></li><li><code><a href="../DuckDB/Appender.html">Appender</a></code></li><li><code><a href="../DuckDB/ArrowArrayStream.html">ArrowArrayStream</a></code></li><li><code><a href="../DuckDB/ArrowConvertedSchema.html">ArrowConvertedSchema</a></code></li><li><code><a href="../DuckDB/Blob.html">Blob</a></code></li><li><code><a href="../DuckDB/Casting.html">Casting</a></code></li><li><code><a href="../DuckDB/ClientContext.html">ClientContext</a></code></li><li><code><a href="../DuckDB/Column.html">Column</a></code></li><li><code><a href="../DuckDB/Config.html">Config</a></code></li><li><code><a href="../DuckDB/Connection.html">Connection</a></code></li><li><code><a href="../DuckDB/DataChunk.html">DataChunk</a></code></li><li><code><a href="../DuckDB/Database.html">Database</a></code></li><li><code><a href="../DuckDB/Error.html">Error</a></code></li><li><code><a href="../DuckDB/Expression.html">Expression</a></code></li><li><code><a href="../DuckDB/ExtractedStatements.html">ExtractedStatements</a></code></li><li><code><a href="../DuckDB/FunctionTypeValidation.html">FunctionTypeValidation</a></code></li><li><code><a href="../DuckDB/Infinity.html">Infinity</a></code></li><li><code><a href="../DuckDB/InstanceCache.html">InstanceCache</a></code></li><li><code><a href="../DuckDB/Interval.html">Interval</a></code></li><li><code><a href="../DuckDB/LogicalType.html">LogicalType</a></code></li><li><code><a href="../DuckDB/MemoryHelper.html">MemoryHelper</a></code></li><li><code><a href="../DuckDB/PendingResult.html">PendingResult</a></code></li><li><code><a href="../DuckDB/PreparedStatement.html">PreparedStatement</a></code></li><li><code><a href="../DuckDB/Result.html">Result</a></code></li><li><code><a href="../DuckDB/ScalarFunction.html">ScalarFunction</a></code></li><li><code><a href="../DuckDB/ScalarFunctionSet.html">ScalarFunctionSet</a></code></li><li><code><a href="../DuckDB/TableDescription.html">TableDescription</a></code></li><li><details><summary><code><a href="../DuckDB/TableFunction.html">TableFunction</a></code></summary><ul class="link-list nav-list"><li><code><a href="../DuckDB/TableFunction/FunctionInfo.html">FunctionInfo</a></code></li><li><code><a href="../DuckDB/TableFunction/InitInfo.html">InitInfo</a></code></li></ul></details></li><li><code><a href="../DuckDB/TableNameParser.html">TableNameParser</a></code></li><li><code><a href="../DuckDB/Value.html">Value</a></code></li><li><code><a href="../DuckDB/Vector.html">Vector</a></code></li></ul></details></li><li><code><a href="../Object.html">Object</a></code></li><li><code><a href="../PolarsDataFrameBatchTableAdapter.html">PolarsDataFrameBatchTableAdapter</a></code></li><li><code><a href="../PolarsDataFrameOptimizedTableAdapter.html">PolarsDataFrameOptimizedTableAdapter</a></code></li><li><code><a href="../PolarsDataFrameTableAdapter.html">PolarsDataFrameTableAdapter</a></code></li></ul>
+    <ul id="namespace-navigation" class="link-list nav-list"></ul>
   </details>
 </div>
 
 </nav>
 
-<main role="main" aria-labelledby="class-DuckDB::Result">
+<main role="main" aria-labelledby="class-duckdb-result">
   
   
     <ol role="navigation" aria-label="Breadcrumb navigation" class="breadcrumb">
@@ -593,8 +579,12 @@
     </ol>
   
 
-  <h1 id="class-DuckDB::Result" class="anchor-link class">
-    class DuckDB::Result
+
+  <span id="class-DuckDB::Result" class="legacy-anchor"></span>
+
+  <h1 id="class-duckdb-result" class="anchor-link class page-title">
+    <span class="page-title-kind">class</span>
+    <span class="page-title-name">DuckDB::Result</span>
   </h1>
 
   <section class="description">
@@ -603,18 +593,18 @@
 
 <p>The usage is as follows:</p>
 
-<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;duckdb&#39;</span>
+<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;</span><span class="ruby-string">duckdb</span><span class="ruby-string">&#39;</span>
 
 <span class="ruby-identifier">db</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Database</span>.<span class="ruby-identifier">open</span> <span class="ruby-comment"># database in memory</span>
 <span class="ruby-identifier">con</span> = <span class="ruby-identifier">db</span>.<span class="ruby-identifier">connect</span>
 
-<span class="ruby-identifier">con</span>.<span class="ruby-identifier">execute</span>(<span class="ruby-string">&#39;CREATE TABLE users (id INTEGER, name VARCHAR(30))&#39;</span>)
+<span class="ruby-identifier">con</span>.<span class="ruby-identifier">execute</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">CREATE TABLE users (id INTEGER, name VARCHAR(30))</span><span class="ruby-string">&#39;</span>)
 
-<span class="ruby-identifier">con</span>.<span class="ruby-identifier">execute</span>(<span class="ruby-string">&quot;INSERT into users VALUES(1, &#39;Alice&#39;)&quot;</span>)
-<span class="ruby-identifier">con</span>.<span class="ruby-identifier">execute</span>(<span class="ruby-string">&quot;INSERT into users VALUES(2, &#39;Bob&#39;)&quot;</span>)
-<span class="ruby-identifier">con</span>.<span class="ruby-identifier">execute</span>(<span class="ruby-string">&quot;INSERT into users VALUES(3, &#39;Cathy&#39;)&quot;</span>)
+<span class="ruby-identifier">con</span>.<span class="ruby-identifier">execute</span>(<span class="ruby-string">&quot;</span><span class="ruby-string">INSERT into users VALUES(1, &#39;Alice&#39;)</span><span class="ruby-string">&quot;</span>)
+<span class="ruby-identifier">con</span>.<span class="ruby-identifier">execute</span>(<span class="ruby-string">&quot;</span><span class="ruby-string">INSERT into users VALUES(2, &#39;Bob&#39;)</span><span class="ruby-string">&quot;</span>)
+<span class="ruby-identifier">con</span>.<span class="ruby-identifier">execute</span>(<span class="ruby-string">&quot;</span><span class="ruby-string">INSERT into users VALUES(3, &#39;Cathy&#39;)</span><span class="ruby-string">&quot;</span>)
 
-<span class="ruby-identifier">result</span> = <span class="ruby-identifier">con</span>.<span class="ruby-identifier">execute</span>(<span class="ruby-string">&#39;SELECT * from users&#39;</span>)
+<span class="ruby-identifier">result</span> = <span class="ruby-identifier">con</span>.<span class="ruby-identifier">execute</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">SELECT * from users</span><span class="ruby-string">&#39;</span>)
 <span class="ruby-identifier">result</span>.<span class="ruby-identifier">each</span> <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">row</span><span class="ruby-operator">|</span>
   <span class="ruby-identifier">p</span> <span class="ruby-identifier">row</span>
 <span class="ruby-keyword">end</span>
@@ -623,7 +613,10 @@
   </section>
 
 
-  <section id="5Buntitled-5D" class="documentation-section anchor-link">
+
+  <span id="5Buntitled-5D" class="legacy-anchor"></span>
+
+  <section class="documentation-section anchor-link">
 
 
 
@@ -631,11 +624,13 @@
 
     <section class="constants-list">
       <header>
-        <h3 id="constants"><a href="#constants">Constants</a></h3>
+
+        <h2 id="untitled-constants"><a href="#untitled-constants">Constants</a></h2>
+
       </header>
       <dl>
 
-        <dt id="RETURN_TYPES">RETURN_TYPES</dt>
+        <dt id="RETURN_TYPES" class="anchor-link">RETURN_TYPES</dt>
 
         <dd>
 
@@ -653,34 +648,43 @@
 
 
 
-     <section id="public-class-5Buntitled-5D-method-details" class="method-section anchor-link">
+     <section id="public-class-untitled-method-details" class="method-section anchor-link">
        <header>
-         <h3 id="public-class-methods"><a href="#public-class-methods">Public Class Methods</a></h3>
+
+         <h2 id="public-class-untitled-methods"><a href="#public-class-untitled-methods">Public Class Methods</a></h2>
+
        </header>
 
 
       <div id="method-c-new" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-c-new" title="Link to this method">
-                <span class="method-name">new</span>
-                <span class="method-args">()</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-c-new" title="Link to this method">
+                  <span class="method-name">new</span>
+                  <span class="method-args">()</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="new-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/result.rb, line 33</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">new</span>
-  <span class="ruby-identifier">raise</span> <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Error</span>, <span class="ruby-string">&#39;DuckDB::Result cannot be instantiated directly.&#39;</span>
+          <div class="method-source-code" id="method-c-new-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/result.rb, line 33</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">new</span>
+  <span class="ruby-identifier">raise</span> <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Error</span>, <span class="ruby-string">&#39;</span><span class="ruby-string">DuckDB::Result cannot be instantiated directly.</span><span class="ruby-string">&#39;</span>
 <span class="ruby-keyword">end</span></pre>
           </div>
 
@@ -709,35 +713,44 @@
 
 
 
-     <section id="public-instance-5Buntitled-5D-method-details" class="method-section anchor-link">
+     <section id="public-instance-untitled-method-details" class="method-section anchor-link">
        <header>
-         <h3 id="public-instance-methods"><a href="#public-instance-methods">Public Instance Methods</a></h3>
+
+         <h2 id="public-instance-untitled-methods"><a href="#public-instance-untitled-methods">Public Instance Methods</a></h2>
+
        </header>
 
 
       <div id="method-i-arrow_c_stream" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-i-arrow_c_stream" title="Link to this method">
-                  <span class="method-callseq">
-                    arrow_c_stream &rarr; DuckDB::ArrowArrayStream
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-i-arrow_c_stream" title="Link to this method">
+                    <span class="method-callseq">
+                      arrow_c_stream &rarr; DuckDB::ArrowArrayStream
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="arrow_c_stream-source">
-            <pre class="c" data-language="c">static VALUE result_arrow_c_stream(VALUE oDuckDBResult) {
+          <div class="method-source-code" id="method-i-arrow_c_stream-source">
+            <pre class="c">static VALUE result_arrow_c_stream(VALUE oDuckDBResult) {
     rubyDuckDBResult *ctx;
     VALUE stream;
 
@@ -763,7 +776,7 @@
 
 <p>(Arrow C Data Interface). The returned stream object satisfies the Ruby Arrow C stream protocol, so it can be consumed directly by ruby-polars, red-arrow and other Arrow consumers:</p>
 
-<pre class="ruby"><span class="ruby-identifier">result</span> = <span class="ruby-identifier">con</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&#39;SELECT * FROM users&#39;</span>)
+<pre class="ruby"><span class="ruby-identifier">result</span> = <span class="ruby-identifier">con</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">SELECT * FROM users</span><span class="ruby-string">&#39;</span>)
 <span class="ruby-identifier">df</span> = <span class="ruby-constant">Polars</span><span class="ruby-operator">::</span><span class="ruby-constant">DataFrame</span>.<span class="ruby-identifier">new</span>(<span class="ruby-identifier">result</span>)
 </pre>
 
@@ -781,27 +794,34 @@
 
       <div id="method-i-column_count" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-i-column_count" title="Link to this method">
-                  <span class="method-callseq">
-                    column_count &rarr; Integer
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-i-column_count" title="Link to this method">
+                    <span class="method-callseq">
+                      column_count &rarr; Integer
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="column_count-source">
-            <pre class="c" data-language="c">static VALUE result_column_count(VALUE oDuckDBResult) {
+          <div class="method-source-code" id="method-i-column_count-source">
+            <pre class="c">static VALUE result_column_count(VALUE oDuckDBResult) {
     rubyDuckDBResult *ctx;
     TypedData_Get_Struct(oDuckDBResult, rubyDuckDBResult, &amp;result_data_type, ctx);
     return LL2NUM(duckdb_column_count(&amp;(ctx-&gt;result)));
@@ -817,11 +837,11 @@
 
 <pre class="ruby"><span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Database</span>.<span class="ruby-identifier">open</span> <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">db</span><span class="ruby-operator">|</span>
   <span class="ruby-identifier">db</span>.<span class="ruby-identifier">connect</span> <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">con</span><span class="ruby-operator">|</span>
-    <span class="ruby-identifier">r</span> = <span class="ruby-identifier">con</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&#39;CREATE TABLE t2 (id INT, name VARCHAR(128))&#39;</span>)
-    <span class="ruby-identifier">r</span> = <span class="ruby-identifier">con</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&quot;INSERT INTO t2 VALUES (1, &#39;Alice&#39;), (2, &#39;Bob&#39;), (3, &#39;Catherine&#39;)&quot;</span>)
-    <span class="ruby-identifier">r</span> = <span class="ruby-identifier">con</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&#39;SELECT id FROM t2&#39;</span>)
+    <span class="ruby-identifier">r</span> = <span class="ruby-identifier">con</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">CREATE TABLE t2 (id INT, name VARCHAR(128))</span><span class="ruby-string">&#39;</span>)
+    <span class="ruby-identifier">r</span> = <span class="ruby-identifier">con</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&quot;</span><span class="ruby-string">INSERT INTO t2 VALUES (1, &#39;Alice&#39;), (2, &#39;Bob&#39;), (3, &#39;Catherine&#39;)</span><span class="ruby-string">&quot;</span>)
+    <span class="ruby-identifier">r</span> = <span class="ruby-identifier">con</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">SELECT id FROM t2</span><span class="ruby-string">&#39;</span>)
     <span class="ruby-identifier">r</span>.<span class="ruby-identifier">column_count</span> <span class="ruby-comment"># =&gt; 1</span>
-    <span class="ruby-identifier">r</span> = <span class="ruby-identifier">con</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&#39;SELECT id, name FROM t2&#39;</span>)
+    <span class="ruby-identifier">r</span> = <span class="ruby-identifier">con</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">SELECT id, name FROM t2</span><span class="ruby-string">&#39;</span>)
     <span class="ruby-identifier">r</span>.<span class="ruby-identifier">column_count</span> <span class="ruby-comment"># =&gt; 2</span>
   <span class="ruby-keyword">end</span>
 <span class="ruby-keyword">end</span>
@@ -843,12 +863,18 @@
 
       <div id="method-i-column_size" class="method-detail anchor-link method-alias">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-column_size" title="Link to this method">
-                <span class="method-name">column_size</span>
-              </a>
-            </div>
+              <div class="method-heading">
+                <a href="#method-i-column_size" title="Link to this method">
+                  <span class="method-name">column_size</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
 
         </div>
 
@@ -868,27 +894,34 @@
 
       <div id="method-i-columns" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-i-columns" title="Link to this method">
-                  <span class="method-callseq">
-                    columns &rarr; DuckDB::Column[]
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-i-columns" title="Link to this method">
+                    <span class="method-callseq">
+                      columns &rarr; DuckDB::Column[]
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="columns-source">
-            <pre class="c" data-language="c">static VALUE result_columns(VALUE oDuckDBResult) {
+          <div class="method-source-code" id="method-i-columns-source">
+            <pre class="c">static VALUE result_columns(VALUE oDuckDBResult) {
     rubyDuckDBResult *ctx;
     TypedData_Get_Struct(oDuckDBResult, rubyDuckDBResult, &amp;result_data_type, ctx);
 
@@ -923,25 +956,32 @@
 
       <div id="method-i-each" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-each" title="Link to this method">
-                <span class="method-name">each</span>
-                <span class="method-args">(&amp;)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-each" title="Link to this method">
+                  <span class="method-name">each</span>
+                  <span class="method-args">(&amp;)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="each-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/result.rb, line 38</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">each</span>(<span class="ruby-operator">&amp;</span>)
+          <div class="method-source-code" id="method-i-each-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/result.rb, line 38</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">each</span>(<span class="ruby-operator">&amp;</span>)
   <span class="ruby-keyword">return</span> <span class="ruby-identifier">_chunk_stream</span> <span class="ruby-keyword">unless</span> <span class="ruby-identifier">block_given?</span>
 
   <span class="ruby-identifier">_chunk_stream</span>(<span class="ruby-operator">&amp;</span>)
@@ -967,32 +1007,39 @@
 
       <div id="method-i-enum_dictionary_values" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-enum_dictionary_values" title="Link to this method">
-                <span class="method-name">enum_dictionary_values</span>
-                <span class="method-args">(col_index)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-enum_dictionary_values" title="Link to this method">
+                  <span class="method-name">enum_dictionary_values</span>
+                  <span class="method-args">(col_index)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="enum_dictionary_values-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/result.rb, line 83</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">enum_dictionary_values</span>(<span class="ruby-identifier">col_index</span>)
+          <div class="method-source-code" id="method-i-enum_dictionary_values-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/result.rb, line 83</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">enum_dictionary_values</span>(<span class="ruby-identifier">col_index</span>)
   <span class="ruby-identifier">column</span> = <span class="ruby-identifier">columns</span>[<span class="ruby-identifier">col_index</span>]
 
-  <span class="ruby-identifier">raise</span> <span class="ruby-constant">ArgumentError</span>, <span class="ruby-node">&quot;Invalid index: #{col_index}&quot;</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">column</span>.<span class="ruby-identifier">nil?</span> <span class="ruby-operator">||</span> <span class="ruby-identifier">col_index</span>.<span class="ruby-identifier">negative?</span>
+  <span class="ruby-identifier">raise</span> <span class="ruby-constant">ArgumentError</span>, <span class="ruby-string">&quot;</span><span class="ruby-string">Invalid index: </span><span class="ruby-string">#{</span><span class="ruby-identifier">col_index</span><span class="ruby-string">}</span><span class="ruby-string">&quot;</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">column</span>.<span class="ruby-identifier">nil?</span> <span class="ruby-operator">||</span> <span class="ruby-identifier">col_index</span>.<span class="ruby-identifier">negative?</span>
 
   <span class="ruby-identifier">lt</span> = <span class="ruby-identifier">column</span>.<span class="ruby-identifier">logical_type</span>
 
-  <span class="ruby-identifier">raise</span> <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Error</span>, <span class="ruby-node">&quot;Column[#{col_index}] type is not enum&quot;</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">lt</span>.<span class="ruby-identifier">type</span> <span class="ruby-operator">!=</span> <span class="ruby-value">:enum</span>
+  <span class="ruby-identifier">raise</span> <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Error</span>, <span class="ruby-string">&quot;</span><span class="ruby-string">Column[</span><span class="ruby-string">#{</span><span class="ruby-identifier">col_index</span><span class="ruby-string">}</span><span class="ruby-string">] type is not enum</span><span class="ruby-string">&quot;</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">lt</span>.<span class="ruby-identifier">type</span> <span class="ruby-operator">!=</span> <span class="ruby-value">:</span><span class="ruby-value">enum</span>
 
   <span class="ruby-identifier">values</span> = []
   <span class="ruby-identifier">lt</span>.<span class="ruby-identifier">dictionary_size</span>.<span class="ruby-identifier">times</span> <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">i</span><span class="ruby-operator">|</span>
@@ -1009,12 +1056,12 @@
 
           <p>returns all available ENUM type values of the specified column index.</p>
 
-<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;duckdb&#39;</span>
-<span class="ruby-identifier">db</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Database</span>.<span class="ruby-identifier">open</span>(<span class="ruby-string">&#39;duckdb_database&#39;</span>)
+<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;</span><span class="ruby-string">duckdb</span><span class="ruby-string">&#39;</span>
+<span class="ruby-identifier">db</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Database</span>.<span class="ruby-identifier">open</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">duckdb_database</span><span class="ruby-string">&#39;</span>)
 <span class="ruby-identifier">con</span> = <span class="ruby-identifier">db</span>.<span class="ruby-identifier">connect</span>
-<span class="ruby-identifier">con</span>.<span class="ruby-identifier">execute</span>(<span class="ruby-string">&quot;CREATE TYPE mood AS ENUM (&#39;sad&#39;, &#39;ok&#39;, &#39;happy&#39;, &#39;𝘾𝝾օɭ 😎&#39;)&quot;</span>)
-<span class="ruby-identifier">con</span>.<span class="ruby-identifier">execute</span>(<span class="ruby-string">&quot;CREATE TABLE enums (id INTEGER, mood mood)&quot;</span>)
-<span class="ruby-identifier">result</span> = <span class="ruby-identifier">con</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&#39;SELECT * FROM enums&#39;</span>)
+<span class="ruby-identifier">con</span>.<span class="ruby-identifier">execute</span>(<span class="ruby-string">&quot;</span><span class="ruby-string">CREATE TYPE mood AS ENUM (&#39;sad&#39;, &#39;ok&#39;, &#39;happy&#39;, &#39;𝘾𝝾օɭ 😎&#39;)</span><span class="ruby-string">&quot;</span>)
+<span class="ruby-identifier">con</span>.<span class="ruby-identifier">execute</span>(<span class="ruby-string">&quot;</span><span class="ruby-string">CREATE TABLE enums (id INTEGER, mood mood)</span><span class="ruby-string">&quot;</span>)
+<span class="ruby-identifier">result</span> = <span class="ruby-identifier">con</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">SELECT * FROM enums</span><span class="ruby-string">&#39;</span>)
 <span class="ruby-identifier">result</span>.<span class="ruby-identifier">enum_dictionary_values</span>(<span class="ruby-value">1</span>) <span class="ruby-comment"># =&gt; [&#39;sad&#39;, &#39;ok&#39;, &#39;happy&#39;, &#39;𝘾𝝾օɭ 😎&#39;]</span>
 </pre>
 
@@ -1030,27 +1077,34 @@
 
       <div id="method-i-return_type" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-return_type" title="Link to this method">
-                <span class="method-name">return_type</span>
-                <span class="method-args">()</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-return_type" title="Link to this method">
+                  <span class="method-name">return_type</span>
+                  <span class="method-args">()</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="return_type-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/result.rb, line 52</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">return_type</span>
+          <div class="method-source-code" id="method-i-return_type-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/result.rb, line 52</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">return_type</span>
   <span class="ruby-identifier">i</span> = <span class="ruby-identifier">_return_type</span>
-  <span class="ruby-identifier">raise</span> <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Error</span>, <span class="ruby-node">&quot;Unknown return type: #{i}&quot;</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">i</span> <span class="ruby-operator">&gt;=</span> <span class="ruby-constant">RETURN_TYPES</span>.<span class="ruby-identifier">size</span>
+  <span class="ruby-identifier">raise</span> <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Error</span>, <span class="ruby-string">&quot;</span><span class="ruby-string">Unknown return type: </span><span class="ruby-string">#{</span><span class="ruby-identifier">i</span><span class="ruby-string">}</span><span class="ruby-string">&quot;</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">i</span> &gt;= <span class="ruby-constant">RETURN_TYPES</span>.<span class="ruby-identifier">size</span>
 
   <span class="ruby-constant">RETURN_TYPES</span>[<span class="ruby-identifier">i</span>]
 <span class="ruby-keyword">end</span></pre>
@@ -1083,27 +1137,34 @@
 
       <div id="method-i-rows_changed" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-i-rows_changed" title="Link to this method">
-                  <span class="method-callseq">
-                    rows_changed &rarr; integer
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-i-rows_changed" title="Link to this method">
+                    <span class="method-callseq">
+                      rows_changed &rarr; integer
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="rows_changed-source">
-            <pre class="c" data-language="c">static VALUE result_rows_changed(VALUE oDuckDBResult) {
+          <div class="method-source-code" id="method-i-rows_changed-source">
+            <pre class="c">static VALUE result_rows_changed(VALUE oDuckDBResult) {
     rubyDuckDBResult *ctx;
     TypedData_Get_Struct(oDuckDBResult, rubyDuckDBResult, &amp;result_data_type, ctx);
     return LL2NUM(duckdb_rows_changed(&amp;(ctx-&gt;result)));
@@ -1119,15 +1180,15 @@
 
 <pre class="ruby"><span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Database</span>.<span class="ruby-identifier">open</span> <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">db</span><span class="ruby-operator">|</span>
   <span class="ruby-identifier">db</span>.<span class="ruby-identifier">connect</span> <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">con</span><span class="ruby-operator">|</span>
-    <span class="ruby-identifier">r</span> = <span class="ruby-identifier">con</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&#39;CREATE TABLE t2 (id INT)&#39;</span>)
+    <span class="ruby-identifier">r</span> = <span class="ruby-identifier">con</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">CREATE TABLE t2 (id INT)</span><span class="ruby-string">&#39;</span>)
     <span class="ruby-identifier">r</span>.<span class="ruby-identifier">rows_changed</span> <span class="ruby-comment"># =&gt; 0</span>
-    <span class="ruby-identifier">r</span> = <span class="ruby-identifier">con</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&#39;INSERT INTO t2 VALUES (1), (2), (3)&#39;</span>)
+    <span class="ruby-identifier">r</span> = <span class="ruby-identifier">con</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">INSERT INTO t2 VALUES (1), (2), (3)</span><span class="ruby-string">&#39;</span>)
     <span class="ruby-identifier">r</span>.<span class="ruby-identifier">rows_changed</span> <span class="ruby-comment"># =&gt; 3</span>
-    <span class="ruby-identifier">r</span> = <span class="ruby-identifier">con</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&#39;UPDATE t2 SET id = id + 1 WHERE id &gt; 1&#39;</span>)
+    <span class="ruby-identifier">r</span> = <span class="ruby-identifier">con</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">UPDATE t2 SET id = id + 1 WHERE id &gt; 1</span><span class="ruby-string">&#39;</span>)
     <span class="ruby-identifier">r</span>.<span class="ruby-identifier">rows_changed</span> <span class="ruby-comment"># =&gt; 2</span>
-    <span class="ruby-identifier">r</span> = <span class="ruby-identifier">con</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&#39;DELETE FROM t2 WHERE id = 0&#39;</span>)
+    <span class="ruby-identifier">r</span> = <span class="ruby-identifier">con</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">DELETE FROM t2 WHERE id = 0</span><span class="ruby-string">&#39;</span>)
     <span class="ruby-identifier">r</span>.<span class="ruby-identifier">rows_changed</span> <span class="ruby-comment"># =&gt; 0</span>
-    <span class="ruby-identifier">r</span> = <span class="ruby-identifier">con</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&#39;DELETE FROM t2 WHERE id = 4&#39;</span>)
+    <span class="ruby-identifier">r</span> = <span class="ruby-identifier">con</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">DELETE FROM t2 WHERE id = 4</span><span class="ruby-string">&#39;</span>)
     <span class="ruby-identifier">r</span>.<span class="ruby-identifier">rows_changed</span> <span class="ruby-comment"># =&gt; 1</span>
   <span class="ruby-keyword">end</span>
 <span class="ruby-keyword">end</span>
@@ -1145,25 +1206,32 @@
 
       <div id="method-i-statement_type" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-statement_type" title="Link to this method">
-                <span class="method-name">statement_type</span>
-                <span class="method-args">()</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-statement_type" title="Link to this method">
+                  <span class="method-name">statement_type</span>
+                  <span class="method-args">()</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="statement_type-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/result.rb, line 70</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">statement_type</span>
+          <div class="method-source-code" id="method-i-statement_type-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/result.rb, line 70</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">statement_type</span>
   <span class="ruby-identifier">i</span> = <span class="ruby-identifier">_statement_type</span>
   <span class="ruby-constant">Converter</span><span class="ruby-operator">::</span><span class="ruby-constant">IntToSym</span>.<span class="ruby-identifier">statement_type_to_sym</span>(<span class="ruby-identifier">i</span>)
 <span class="ruby-keyword">end</span></pre>
@@ -1206,7 +1274,7 @@
 
 </main>
 
-<aside class="table-of-contents" role="complementary" aria-label="Table of Contents">
+<aside id="table-of-contents" class="table-of-contents" role="complementary" aria-label="Table of Contents">
   <div class="toc-sticky">
     <h3 class="toc-heading">On This Page</h3>
     <nav class="toc-nav" id="toc-nav" aria-label="Page sections">
@@ -1221,7 +1289,7 @@
 
   <div class="footer-bottom">
     <p>
-      Generated by <a href="https://ruby.github.io/rdoc/">RDoc 7.0.4</a>
+      Generated by <a href="https://ruby.github.io/rdoc/">RDoc 8.2.0</a>
       using the Aliki theme by <a href="http://st0012.dev">Stan Lo</a>
     </p>
   </div>

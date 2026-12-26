@@ -45,41 +45,51 @@
 </script>
 
 <script
-  src="./js/theme-toggle.js?v=7.0.4"
+  src="./js/theme-toggle.js?v=8.2.0"
 ></script>
 
 <script
-  src="./js/search_navigation.js?v=7.0.4"
+  src="./js/search_navigation.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="./js/search_data.js?v=7.0.4"
+  src="./js/search_data.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="./js/search_ranker.js?v=7.0.4"
+  src="./js/navigation.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="./js/search_controller.js?v=7.0.4"
+  src="./js/search_ranker.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="./js/c_highlighter.js?v=7.0.4"
+  src="./js/search_controller.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="./js/aliki.js?v=7.0.4"
+  src="./js/c_highlighter.js?v=8.2.0"
+  defer
+></script>
+
+<script
+  src="./js/bash_highlighter.js?v=8.2.0"
+  defer
+></script>
+
+<script
+  src="./js/aliki.js?v=8.2.0"
   defer
 ></script>
 
 <link
-  href="./css/rdoc.css?v=7.0.4"
+  href="./css/rdoc.css?v=8.2.0"
   rel="stylesheet"
 >
 
@@ -301,24 +311,36 @@
     RDoc Documentation
   </a>
 
-  <!-- Desktop search bar -->
-  <div class="navbar-search navbar-search-desktop" role="search">
-    <form action="#" method="get" accept-charset="utf-8">
-      <input id="search-field" role="combobox" aria-label="Search"
-             aria-autocomplete="list" aria-controls="search-results-desktop"
-             type="text" name="search" placeholder="Search (/) for a class, method..."
-             spellcheck="false" autocomplete="off"
-             title="Type to search, Up and Down to navigate, Enter to load">
-      <ul id="search-results-desktop" aria-label="Search Results"
-          aria-busy="false" aria-expanded="false"
-          aria-atomic="false" class="initially-hidden search-results"></ul>
-    </form>
-  </div>
+  <div class="navbar-search" data-search-container>
+    <button id="search-toggle" class="navbar-search-mobile" aria-label="Open search"
+            aria-controls="search-surface" aria-expanded="false" type="button">
+      <span aria-hidden="true">🔍</span>
+    </button>
 
-  <!-- Mobile search icon button -->
-  <button id="search-toggle" class="navbar-search-mobile" aria-label="Open search" type="button">
-    <span aria-hidden="true">🔍</span>
-  </button>
+    <div class="search-backdrop" data-search-close></div>
+    <div id="search-surface" class="search-surface">
+      <form class="search-form" role="search" action="#" method="get" accept-charset="utf-8">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input id="search-field" role="combobox" aria-label="Search"
+               aria-autocomplete="list" aria-controls="search-results"
+               type="text" name="search" placeholder="Search (/) for a class, method..."
+               spellcheck="false" autocomplete="off"
+               title="Type to search, Up and Down to navigate, Enter to load">
+        <button type="button" class="search-close" aria-label="Close search" data-search-close>
+          <span aria-hidden="true">esc</span>
+        </button>
+      </form>
+
+      <div class="search-body">
+        <ul id="search-results" aria-label="Search Results"
+            aria-busy="false" aria-expanded="false"
+            aria-atomic="false" class="initially-hidden search-results"></ul>
+        <div class="search-empty">
+          <p>No recent searches</p>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Theme toggle button -->
   <button id="theme-toggle" class="theme-toggle" aria-label="Switch to dark mode" type="button">
@@ -326,39 +348,12 @@
   </button>
 </header>
 
-<!-- Search Modal (Mobile) -->
-<div id="search-modal" class="search-modal" hidden aria-modal="true" role="dialog" aria-label="Search">
-  <div class="search-modal-backdrop"></div>
-  <div class="search-modal-content">
-    <div class="search-modal-header">
-      <form class="search-modal-form" action="#" method="get" accept-charset="utf-8">
-        <span class="search-modal-icon" aria-hidden="true">🔍</span>
-        <input id="search-field-mobile" role="combobox" aria-label="Search"
-               aria-autocomplete="list" aria-controls="search-results-mobile"
-               type="text" name="search" placeholder="Search documentation"
-               spellcheck="false" autocomplete="off">
-        <button type="button" class="search-modal-close" aria-label="Close search" id="search-modal-close">
-          <span aria-hidden="true">esc</span>
-        </button>
-      </form>
-    </div>
-    <div class="search-modal-body">
-      <ul id="search-results-mobile" aria-label="Search Results"
-          aria-busy="false" aria-expanded="false"
-          aria-atomic="false" class="search-results search-modal-results initially-hidden"></ul>
-      <div class="search-modal-empty">
-        <p>No recent searches</p>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div id="navigation-toggle" role="button" tabindex="0" aria-label="Toggle sidebar" aria-expanded="true" aria-controls="navigation">
+<div id="sidebar-navigation-toggle" role="button" tabindex="0" aria-label="Toggle sidebar" aria-expanded="false" aria-controls="sidebar-navigation">
   <span aria-hidden="true">&#9776;</span>
 </div>
 
 
-<nav id="navigation" role="navigation" hidden>
+<nav id="sidebar-navigation" role="navigation" hidden>
   
 
 
@@ -433,15 +428,6 @@
               </a>
             </li>
 
-
-
-
-            <li>
-              <a href="./README_md.html">
-                README
-              </a>
-            </li>
-
       </ul>
     </details>
   </div>
@@ -459,7 +445,7 @@
       </span>
     </summary>
 
-    <ul class="link-list nav-list"><li><code><a href="./CSVTableAdapter.html">CSVTableAdapter</a></code></li><li><details><summary><code><a href="./DuckDB.html">DuckDB</a></code></summary><ul class="link-list nav-list"><li><code><a href="./DuckDB/AggregateFunction.html">AggregateFunction</a></code></li><li><code><a href="./DuckDB/AggregateFunctionSet.html">AggregateFunctionSet</a></code></li><li><code><a href="./DuckDB/Appender.html">Appender</a></code></li><li><code><a href="./DuckDB/ArrowArrayStream.html">ArrowArrayStream</a></code></li><li><code><a href="./DuckDB/ArrowConvertedSchema.html">ArrowConvertedSchema</a></code></li><li><code><a href="./DuckDB/Blob.html">Blob</a></code></li><li><code><a href="./DuckDB/Casting.html">Casting</a></code></li><li><code><a href="./DuckDB/ClientContext.html">ClientContext</a></code></li><li><code><a href="./DuckDB/Column.html">Column</a></code></li><li><code><a href="./DuckDB/Config.html">Config</a></code></li><li><code><a href="./DuckDB/Connection.html">Connection</a></code></li><li><code><a href="./DuckDB/DataChunk.html">DataChunk</a></code></li><li><code><a href="./DuckDB/Database.html">Database</a></code></li><li><code><a href="./DuckDB/Error.html">Error</a></code></li><li><code><a href="./DuckDB/Expression.html">Expression</a></code></li><li><code><a href="./DuckDB/ExtractedStatements.html">ExtractedStatements</a></code></li><li><code><a href="./DuckDB/FunctionTypeValidation.html">FunctionTypeValidation</a></code></li><li><code><a href="./DuckDB/Infinity.html">Infinity</a></code></li><li><code><a href="./DuckDB/InstanceCache.html">InstanceCache</a></code></li><li><code><a href="./DuckDB/Interval.html">Interval</a></code></li><li><code><a href="./DuckDB/LogicalType.html">LogicalType</a></code></li><li><code><a href="./DuckDB/MemoryHelper.html">MemoryHelper</a></code></li><li><code><a href="./DuckDB/PendingResult.html">PendingResult</a></code></li><li><code><a href="./DuckDB/PreparedStatement.html">PreparedStatement</a></code></li><li><code><a href="./DuckDB/Result.html">Result</a></code></li><li><code><a href="./DuckDB/ScalarFunction.html">ScalarFunction</a></code></li><li><code><a href="./DuckDB/ScalarFunctionSet.html">ScalarFunctionSet</a></code></li><li><code><a href="./DuckDB/TableDescription.html">TableDescription</a></code></li><li><details><summary><code><a href="./DuckDB/TableFunction.html">TableFunction</a></code></summary><ul class="link-list nav-list"><li><code><a href="./DuckDB/TableFunction/FunctionInfo.html">FunctionInfo</a></code></li><li><code><a href="./DuckDB/TableFunction/InitInfo.html">InitInfo</a></code></li></ul></details></li><li><code><a href="./DuckDB/TableNameParser.html">TableNameParser</a></code></li><li><code><a href="./DuckDB/Value.html">Value</a></code></li><li><code><a href="./DuckDB/Vector.html">Vector</a></code></li></ul></details></li><li><code><a href="./Object.html">Object</a></code></li><li><code><a href="./PolarsDataFrameBatchTableAdapter.html">PolarsDataFrameBatchTableAdapter</a></code></li><li><code><a href="./PolarsDataFrameOptimizedTableAdapter.html">PolarsDataFrameOptimizedTableAdapter</a></code></li><li><code><a href="./PolarsDataFrameTableAdapter.html">PolarsDataFrameTableAdapter</a></code></li></ul>
+    <ul id="namespace-navigation" class="link-list nav-list"></ul>
   </details>
 </div>
 
@@ -467,11 +453,13 @@
 
 <main role="main" aria-label="Page CHANGELOG.md">
 
-<h1 id="label-Changelog"><a href="#label-Changelog">Changelog</a></h1>
+<span id="label-Changelog" class="legacy-anchor"></span>
+<h1 id="changelog"><a href="#changelog">Changelog</a></h1>
 
 <p>All notable changes to this project will be documented in this file.</p>
 
-<h1 id="label-Unreleased"><a href="#label-Unreleased">Unreleased</a></h1>
+<span id="label-Unreleased" class="legacy-anchor"></span>
+<h1 id="unreleased"><a href="#unreleased">Unreleased</a></h1>
 <ul><li>
 <p>fix use-after-free when converting the value passed to <a href="DuckDB/DataChunk.html#method-i-set_value"><code>DuckDB::DataChunk#set_value</code></a> (e.g. its <code>to_s</code> or <code>to_int</code>) re-initializes the same chunk. <code>set_value</code> now converts the value before it writes to the chunk, and raises <a href="DuckDB/Error.html"><code>DuckDB::Error</code></a> instead of writing if the chunk was re-initialized meanwhile (issue #1561).</p>
 </li><li>
@@ -483,11 +471,11 @@
 </li><li>
 <p>fix <code>EncodingError</code> when a STRUCT value (in query results or <a href="DuckDB/Value.html#method-i-to_ruby"><code>DuckDB::Value#to_ruby</code></a>) has a field name that is not valid UTF-8. Its key is now an ASCII-8BIT <code>Symbol</code>, keeping the name’s bytes, as the other names do.</p>
 </li><li>
-<p>fix deadlock when <a href="DuckDB/PendingResult.html#method-i-execute_task"><code>DuckDB::PendingResult#execute_task</code></a> / execute_pending run a query that calls a Ruby UDF on <a href="DuckDB.html"><code>DuckDB</code></a> worker threads, and when the GC frees an abandoned <a href="DuckDB/PendingResult.html"><code>DuckDB::PendingResult</code></a> while such a query is running.</p>
+<p>fix deadlock when <a href="DuckDB/PendingResult.html#method-i-execute_task"><code>DuckDB::PendingResult#execute_task</code></a> / <code>#execute_pending</code> run a query that calls a Ruby UDF on <a href="DuckDB.html"><code>DuckDB</code></a> worker threads, and when the GC frees an abandoned <a href="DuckDB/PendingResult.html"><code>DuckDB::PendingResult</code></a> while such a query is running.</p>
 </li><li>
 <p>fix <code>TIMESTAMP_S</code>, <code>TIMESTAMP_MS</code> and <code>TIMESTAMP_NS</code> values being returned with the wrong wall-clock time (e.g. one hour off for dates in daylight saving time) when <a href="DuckDB.html#attribute-c-default_timezone"><code>DuckDB.default_timezone</code></a> is <code>:local</code> and the local UTC offset differs from the one on 1970-01-01. The values now match <code>TIMESTAMP</code> (issue #1574).</p>
 </li><li>
-<p>add <a href="DuckDB/Connection.html#method-i-profiling_info"><code>DuckDB::Connection#profiling_info</code></a> to return the profiling tree of the last query as a frozen <code>DuckDB::ProfilingInfo</code> snapshot (metrics, children), or <code>nil</code> when profiling is disabled (wraps <code>duckdb_get_profiling_info</code>) (issue #1267).</p>
+<p>add <a href="DuckDB/Connection.html#method-i-profiling_info"><code>DuckDB::Connection#profiling_info</code></a> to return the profiling tree of the last query as a frozen <a href="DuckDB.html#ProfilingInfo"><code>DuckDB::ProfilingInfo</code></a> snapshot (<code>#metrics</code>, <code>#children</code>), or <code>nil</code> when profiling is disabled (wraps <code>duckdb_get_profiling_info</code>) (issue #1267).</p>
 </li><li>
 <p>add <code>DuckDB::TableFunction::BindInfo#client_context</code> to return the client context of the bind phase as a <a href="DuckDB/ClientContext.html"><code>DuckDB::ClientContext</code></a> object (wraps <code>duckdb_table_function_get_client_context</code>) (issue #1557).</p>
 </li><li>
@@ -495,10 +483,13 @@
 </li><li>
 <p>fix use-after-free when the <a href="DuckDB/ClientContext.html"><code>DuckDB::ClientContext</code></a> returned by <code>DuckDB::ScalarFunction::BindInfo#client_context</code> or <code>DuckDB::TableFunction::BindInfo#client_context</code> is kept and used (<code>connection_id</code>, <a href="DuckDB/Expression.html#method-i-fold"><code>DuckDB::Expression#fold</code></a>) after the bind callback returns. Such use now raises <a href="DuckDB/Error.html"><code>DuckDB::Error</code></a>. <code>DuckDB::ClientContext.new</code> now raises <code>TypeError</code> (PR #1571).</p>
 </li><li>
-<p>fix out-of-bounds memory access: <a href="DuckDB/Vector.html#method-i-assign_string_element"><code>DuckDB::Vector#assign_string_element</code></a>, assign_string_element_len and set_validity now raise <code>IndexError</code> when the index is <a href="DuckDB.html#method-c-vector_size"><code>DuckDB.vector_size</code></a> or larger, <a href="DuckDB/DataChunk.html#method-i-size-3D"><code>DuckDB::DataChunk#size=</code></a> raises <code>ArgumentError</code> when the size exceeds <a href="DuckDB.html#method-c-vector_size"><code>DuckDB.vector_size</code></a>, and <a href="DuckDB/Appender.html#method-i-append_varchar_length"><code>DuckDB::Appender#append_varchar_length</code></a> raises <code>ArgumentError</code> when the length exceeds the string’s bytesize.</p>
+<p>fix out-of-bounds memory access: <a href="DuckDB/Vector.html#method-i-assign_string_element"><code>DuckDB::Vector#assign_string_element</code></a>, <code>#assign_string_element_len</code> and <code>#set_validity</code> now raise <code>IndexError</code> when the index is <a href="DuckDB.html#method-c-vector_size"><code>DuckDB.vector_size</code></a> or larger, <a href="DuckDB/DataChunk.html#method-i-size-3D"><code>DuckDB::DataChunk#size=</code></a> raises <code>ArgumentError</code> when the size exceeds <a href="DuckDB.html#method-c-vector_size"><code>DuckDB.vector_size</code></a>, and <a href="DuckDB/Appender.html#method-i-append_varchar_length"><code>DuckDB::Appender#append_varchar_length</code></a> raises <code>ArgumentError</code> when the length exceeds the string’s bytesize.</p>
+</li><li>
+<p>fix <a href="DuckDB/Interval.html#method-c-iso8601_parse"><code>DuckDB::Interval.iso8601_parse</code></a> losing the minus sign when the seconds are between -1 and 0 (e.g. <code>PT-0.5S</code>).</p>
 </li></ul>
 
-<h1 id="label-2.0.1.0+-+2026-11-27"><a href="#label-2.0.1.0+-+2026-11-27">2.0.1.0 - 2026-11-27</a></h1>
+<span id="label-2.0.1.0+-+2026-11-27" class="legacy-anchor"></span>
+<h1 id="2010---2026-11-27"><a href="#2010---2026-11-27">2.0.1.0 - 2026-11-27</a></h1>
 <ul><li>
 <p>bump up <a href="DuckDB.html"><code>DuckDB</code></a> 2.0.1 on CI.</p>
 </li><li>
@@ -522,7 +513,7 @@
 </li><li>
 <p>STRUCT field names containing non-ASCII characters are now returned as UTF-8 <code>Symbol</code>s in query results and <a href="DuckDB/Value.html#method-i-to_ruby"><code>DuckDB::Value#to_ruby</code></a> (issue #1545).</p>
 </li><li>
-<p>internal: move the <a href="DuckDB.html"><code>DuckDB</code></a> vector → Ruby conversion out of <a href="ext/duckdb/result_c.html">result.c</a> into <a href="ext/duckdb/vector_reader_c.html">vector_reader.c</a>, make <a href="DuckDB/Value.html#method-i-to_ruby"><code>DuckDB::Value#to_ruby</code></a> use it for every type, and rename <code>conveter.c</code> to <a href="ext/duckdb/converter_c.html">converter.c</a> (issue #1545).</p>
+<p>internal: move the <a href="DuckDB.html"><code>DuckDB</code></a> vector → Ruby conversion out of <code>result.c</code> into <code>vector_reader.c</code>, make <a href="DuckDB/Value.html#method-i-to_ruby"><code>DuckDB::Value#to_ruby</code></a> use it for every type, and rename <code>conveter.c</code> to <code>converter.c</code> (issue #1545).</p>
 </li><li>
 <p><a href="DuckDB/DataChunk.html#method-i-set_value"><code>DuckDB::DataChunk#set_value</code></a> (TableFunction output, <code>Appender#append_data_chunk</code>) now uses the same C writer as ScalarFunction/AggregateFunction return values, so it accepts the same types: HUGEINT, UHUGEINT, UUID, DECIMAL, TIME, TIME_NS, TIME_TZ, INTERVAL and TIMESTAMP_S/MS/NS are newly supported. It is also about 4x faster and raises <code>IndexError</code> for an out-of-range column or row index instead of writing out of bounds (issue #1543).</p>
 </li><li>
@@ -530,28 +521,31 @@
 </li><li>
 <p>fix TIMESTAMP_NS return values of ScalarFunction dropping the sub-microsecond part of the <code>Time</code> (issue #1543).</p>
 </li><li>
-<p>internal: rename <code>function_vector.c</code> to <a href="ext/duckdb/vector_writer_c.html">vector_writer.c</a> (issue #1543).</p>
+<p>internal: rename <code>function_vector.c</code> to <code>vector_writer.c</code> (issue #1543).</p>
 </li><li>
 <p>internal: move the “untyped Ruby object -&gt; <a href="DuckDB.html"><code>DuckDB</code></a> type” decision tables of <code>PreparedStatement#bind</code> and <code>Appender#append</code> into one private module, <code>DuckDB::RubyTypeInference</code> (<code>Appender#append</code> keeps a fast path for Integer/String), with their current differences marked. No behaviour change (issue #1544).</p>
 </li></ul>
 
-<h2 id="label-Breaking+Changes"><a href="#label-Breaking+Changes">Breaking Changes</a></h2>
+<span id="label-Breaking+Changes" class="legacy-anchor"></span>
+<h2 id="breaking-changes"><a href="#breaking-changes">Breaking Changes</a></h2>
 <ul><li>
 <p><a href="DuckDB/DataChunk.html#method-i-set_value"><code>DuckDB::DataChunk#set_value</code></a> for a TIMESTAMP column now stores the wall-clock components of the <code>Time</code> as-is (like <code>bind_timestamp</code>, <code>Appender#append_timestamp</code> and ScalarFunction), instead of converting it to the local time zone first. <code>Time.utc(2024, 1, 1, 0, 0, 0)</code> is stored as <code>2024-01-01 00:00:00</code> regardless of <code>TZ</code> (issue #1543).</p>
 </li><li>
 <p>ScalarFunction/AggregateFunction return values for a TIMESTAMP_TZ column now honor the <code>Time</code>‘s <code>utc_offset</code> (store the instant, like <code>DataChunk#set_value</code> and <code>bind_timestamp_tz</code>). Previously the wall-clock components were stored as if they were UTC (issue #1543).</p>
 </li></ul>
 
-<h1 id="label-2.0.0.1+-+2026-10-25"><a href="#label-2.0.0.1+-+2026-10-25">2.0.0.1 - 2026-10-25</a></h1>
+<span id="label-2.0.0.1+-+2026-10-25" class="legacy-anchor"></span>
+<h1 id="2001---2026-10-25"><a href="#2001---2026-10-25">2.0.0.1 - 2026-10-25</a></h1>
 <ul><li>
-<p><a href="DuckDB/PreparedStatement.html#method-i-bind_decimal"><code>DuckDB::PreparedStatement#bind_decimal</code></a> (and bind with a <code>BigDecimal</code>) raises <code>ArgumentError</code> when the DECIMAL width is out of range (1..38), instead of aborting the process or binding a wrong value.</p>
+<p><a href="DuckDB/PreparedStatement.html#method-i-bind_decimal"><code>DuckDB::PreparedStatement#bind_decimal</code></a> (and <code>#bind</code> with a <code>BigDecimal</code>) raises <code>ArgumentError</code> when the DECIMAL width is out of range (1..38), instead of aborting the process or binding a wrong value.</p>
 </li><li>
 <p>raise <code>RangeError</code> instead of aborting the process when a result contains a TIMESTAMP value before <code>-9223372022400000000</code> microseconds (near INT64_MIN).</p>
 </li><li>
 <p>raise <code>RangeError</code> instead of aborting the process when an out-of-range date or timestamp is passed to <code>bind_date</code>, <code>bind_timestamp</code>, <code>bind_timestamp_tz</code>, <code>Appender#append_date</code>, <code>Appender#append_timestamp</code>, <a href="DuckDB/Value.html#method-c-create_date"><code>DuckDB::Value.create_date</code></a>, <a href="DuckDB/Value.html#method-c-create_timestamp"><code>DuckDB::Value.create_timestamp*</code></a>, or returned from a UDF.</p>
 </li></ul>
 
-<h1 id="label-2.0.0.0+-+2026-10-24"><a href="#label-2.0.0.0+-+2026-10-24">2.0.0.0 - 2026-10-24</a></h1>
+<span id="label-2.0.0.0+-+2026-10-24" class="legacy-anchor"></span>
+<h1 id="2000---2026-10-24"><a href="#2000---2026-10-24">2.0.0.0 - 2026-10-24</a></h1>
 <ul><li>
 <p>bump Ruby to 4.0.9 on CI (Ubuntu and macOS).</p>
 </li><li>
@@ -562,7 +556,8 @@
 <p>add block form to <a href="DuckDB/Connection.html#method-i-async_query"><code>DuckDB::Connection#async_query</code></a> that destroys the <a href="DuckDB/PendingResult.html"><code>DuckDB::PendingResult</code></a> after the block (issue #1498).</p>
 </li></ul>
 
-<h2 id="label-Breaking+Changes"><a href="#label-Breaking+Changes">Breaking Changes</a></h2>
+<span id="label-Breaking+Changes-1" class="legacy-anchor"></span>
+<h2 id="breaking-changes-1"><a href="#breaking-changes-1">Breaking Changes</a></h2>
 <ul><li>
 <p>remove <code>DuckDB::BindInfo</code>, <code>DuckDB::InitInfo</code> and <code>DuckDB::FunctionInfo</code> (deprecated aliases). Use <code>DuckDB::TableFunction::BindInfo</code>, <a href="DuckDB/TableFunction/InitInfo.html"><code>DuckDB::TableFunction::InitInfo</code></a> and <a href="DuckDB/TableFunction/FunctionInfo.html"><code>DuckDB::TableFunction::FunctionInfo</code></a>.</p>
 </li><li>
@@ -572,22 +567,25 @@
 </li><li>
 <p><a href="DuckDB/Appender.html#method-c-new"><code>DuckDB::Appender.new</code></a>, <a href="DuckDB/Connection.html#method-i-appender"><code>DuckDB::Connection#appender</code></a> and <a href="DuckDB/TableDescription.html#method-c-new"><code>DuckDB::TableDescription.new</code></a> no longer split dot-notation table names such as <code>&#39;schema.table&#39;</code>. A name containing a dot is used literally as the table name. Use the <code>schema:</code> and <code>catalog:</code> keyword arguments to qualify a table. Quoted names (<code>&#39;&quot;a.b&quot;&#39;</code> / <code>&quot;&#39;a.b&#39;&quot;</code>) still have their quotes stripped.</p>
 </li><li>
-<p>remove the private methods <code>DuckDB::Result#_enum_dictionary_size</code>, _enum_dictionary_value and _column_type. Use <code>columns[i].logical_type.dictionary_size</code>, <code>columns[i].logical_type.dictionary_value_at(j)</code> and <code>columns[i].type</code>.</p>
+<p>remove the private methods <code>DuckDB::Result#_enum_dictionary_size</code>, <code>#_enum_dictionary_value</code> and <code>#_column_type</code>. Use <code>columns[i].logical_type.dictionary_size</code>, <code>columns[i].logical_type.dictionary_value_at(j)</code> and <code>columns[i].type</code>.</p>
 </li><li>
 <p><a href="DuckDB/PendingResult.html#method-c-new"><code>DuckDB::PendingResult.new</code></a> takes exactly one argument (the prepared statement); the meaningless second argument was removed.</p>
 </li></ul>
 
-<h1 id="label-1.5.6.1+-+2026-10-17"><a href="#label-1.5.6.1+-+2026-10-17">1.5.6.1 - 2026-10-17</a></h1>
+<span id="label-1.5.6.1+-+2026-10-17" class="legacy-anchor"></span>
+<h1 id="1561---2026-10-17"><a href="#1561---2026-10-17">1.5.6.1 - 2026-10-17</a></h1>
 <ul><li>
 <p>fix <a href="DuckDB/ExtractedStatements.html#method-c-new"><code>DuckDB::ExtractedStatements.new</code></a>, <code>Connection#query</code> and <code>Connection#extract</code> raising <code>Failed to extract statements(Database connection closed?).</code> for SQL that contains no statements, such as only a comment, whitespace or <code>;</code> (issue #1490). <code>ExtractedStatements#size</code> is now <code>0</code>, <code>Connection#query</code> returns <code>nil</code> and <code>Connection#extract</code> returns <code>[]</code>. Calling <code>ExtractedStatements.new</code> on a closed connection now raises <code>Database connection closed</code>.</p>
 </li></ul>
 
-<h1 id="label-1.5.6.0+-+2026-10-11"><a href="#label-1.5.6.0+-+2026-10-11">1.5.6.0 - 2026-10-11</a></h1>
+<span id="label-1.5.6.0+-+2026-10-11" class="legacy-anchor"></span>
+<h1 id="1560---2026-10-11"><a href="#1560---2026-10-11">1.5.6.0 - 2026-10-11</a></h1>
 <ul><li>
 <p>bump up <a href="DuckDB.html"><code>DuckDB</code></a> 1.5.6 on CI.</p>
 </li></ul>
 
-<h1 id="label-1.5.5.1+-+2026-08-29"><a href="#label-1.5.5.1+-+2026-08-29">1.5.5.1 - 2026-08-29</a></h1>
+<span id="label-1.5.5.1+-+2026-08-29" class="legacy-anchor"></span>
+<h1 id="1551---2026-08-29"><a href="#1551---2026-08-29">1.5.5.1 - 2026-08-29</a></h1>
 <ul><li>
 <p>fix <a href="DuckDB/Database.html#method-i-close"><code>DuckDB::Database#close</code></a> deadlocking when <a href="DuckDB.html"><code>DuckDB</code></a> tears down a pipeline that still owes a UDF callback, as a failed aggregate window query does on <a href="DuckDB.html"><code>DuckDB</code></a> 1.4.x. <code>duckdb_close</code> joins DuckDB’s worker threads, and a worker running a callback waits for the executor thread, which waits for the GVL the closing thread was holding. The GVL is now released for the duration of <code>duckdb_close</code>.</p>
 </li><li>
@@ -597,11 +595,11 @@
 </li><li>
 <p>fix <a href="DuckDB/Appender.html#method-c-create_query"><code>DuckDB::Appender.create_query</code></a> reading past the end of its column name array when the array is shorter than the types array, and freeing a column name before <a href="DuckDB.html"><code>DuckDB</code></a> copies it when the array holds <code>to_str</code> objects. A column name array whose size differs from the types array now raises <code>ArgumentError</code> (PR #1453).</p>
 </li><li>
-<p>fix a bound or appended <code>VARCHAR</code> being silently truncated at an embedded NUL byte, so that a String validated on the Ruby side is now stored in full (PR #1451). Affects <code>Connection#query(sql, *args)</code>, <code>PreparedStatement#bind</code>/bind_varchar and <code>Appender#append_varchar</code>.</p>
+<p>fix a bound or appended <code>VARCHAR</code> being silently truncated at an embedded NUL byte, so that a String validated on the Ruby side is now stored in full (PR #1451). Affects <code>Connection#query(sql, *args)</code>, <code>PreparedStatement#bind</code>/<code>#bind_varchar</code> and <code>Appender#append_varchar</code>.</p>
 </li><li>
 <p>fix an exception raised while converting a row for an aggregate UDF’s update callback — including the <code>Timeout::Error</code> from wrapping a query in <code>Timeout.timeout</code> — unwinding into <a href="DuckDB.html"><code>DuckDB</code></a> instead of aborting the query, which could wedge the process for good (PR #1450).</p>
 </li><li>
-<p>fix a permanent hang when a UDF callback raised an exception whose message contained a NUL byte (or whose message raised): the error reporter raised while reporting, killing the callback executor thread and stranding every later UDF callback in the process (PR #1448).</p>
+<p>fix a permanent hang when a UDF callback raised an exception whose message contained a NUL byte (or whose <code>#message</code> raised): the error reporter raised while reporting, killing the callback executor thread and stranding every later UDF callback in the process (PR #1448).</p>
 </li><li>
 <p>add <code>DuckDB::TableFunction::BindInfo#bind_data=</code> to store an arbitrary Ruby object as a custom table function’s bind data.</p>
 </li><li>
@@ -609,12 +607,13 @@
 </li><li>
 <p>add <a href="DuckDB/TableFunction/InitInfo.html#method-i-bind_data"><code>DuckDB::TableFunction::InitInfo#bind_data</code></a> to retrieve, during the init phase, the object stored by <code>BindInfo#bind_data=</code>.</p>
 </li><li>
-<p>support the statement types added in <a href="DuckDB.html"><code>DuckDB</code></a> 1.5.5: statement_type now returns <code>:copy_database</code>, <code>:update_extensions</code> and <code>:merge_into</code> instead of raising <code>DuckDB::Error: Unknown statement type</code>.</p>
+<p>support the statement types added in <a href="DuckDB.html"><code>DuckDB</code></a> 1.5.5: <code>#statement_type</code> now returns <code>:copy_database</code>, <code>:update_extensions</code> and <code>:merge_into</code> instead of raising <code>DuckDB::Error: Unknown statement type</code>.</p>
 </li><li>
 <p>fix a use-after-free when a function was registered through <a href="DuckDB/InstanceCache.html"><code>DuckDB::InstanceCache</code></a>: two <code>get_or_create</code> calls on the same path returned separate <a href="DuckDB/Database.html"><code>DuckDB::Database</code></a> objects over one shared instance, so collecting either one freed functions the other’s connections could still resolve. <code>get_or_create</code> now returns the same <a href="DuckDB/Database.html"><code>DuckDB::Database</code></a> for the same path.</p>
 </li></ul>
 
-<h1 id="label-1.5.5.0+-+2026-07-27"><a href="#label-1.5.5.0+-+2026-07-27">1.5.5.0 - 2026-07-27</a></h1>
+<span id="label-1.5.5.0+-+2026-07-27" class="legacy-anchor"></span>
+<h1 id="1550---2026-07-27"><a href="#1550---2026-07-27">1.5.5.0 - 2026-07-27</a></h1>
 <ul><li>
 <p>bump up <a href="DuckDB.html"><code>DuckDB</code></a> 1.5.5 on CI.</p>
 </li><li>
@@ -624,7 +623,7 @@
 </li><li>
 <p>add <code>DuckDB::Connection#table_names(sql, qualified: false)</code> returning the table names referenced by a SQL query without executing it (binds <code>duckdb_get_table_names</code>). With <code>qualified: true</code>, names are returned as written in the query (including schema/catalog prefixes and aliases). Result order is unspecified.</p>
 </li><li>
-<p>add <a href="DuckDB/Value.html#method-c-create_list"><code>DuckDB::Value.create_list(child_type, values)</code></a> and <a href="DuckDB/Value.html#method-c-create_array"><code>DuckDB::Value.create_array(child_type, values)</code></a> to create LIST/ARRAY values from an element type (a Symbol like <code>:integer</code> or a <a href="DuckDB/LogicalType.html"><code>DuckDB::LogicalType</code></a>) and an Array of <a href="DuckDB/Value.html"><code>DuckDB::Value</code></a> elements. The created values can be bound to prepared statements with bind_value.</p>
+<p>add <a href="DuckDB/Value.html#method-c-create_list"><code>DuckDB::Value.create_list(child_type, values)</code></a> and <a href="DuckDB/Value.html#method-c-create_array"><code>DuckDB::Value.create_array(child_type, values)</code></a> to create LIST/ARRAY values from an element type (a Symbol like <code>:integer</code> or a <a href="DuckDB/LogicalType.html"><code>DuckDB::LogicalType</code></a>) and an Array of <a href="DuckDB/Value.html"><code>DuckDB::Value</code></a> elements. The created values can be bound to prepared statements with <code>#bind_value</code>.</p>
 </li><li>
 <p>add <a href="DuckDB/Value.html#method-i-list_size"><code>DuckDB::Value#list_size</code></a> and <a href="DuckDB/Value.html#method-i-list_child"><code>DuckDB::Value#list_child(index)</code></a> to read LIST value elements as <a href="DuckDB/Value.html"><code>DuckDB::Value</code></a>.</p>
 </li><li>
@@ -636,13 +635,13 @@
 </li><li>
 <p>add <a href="DuckDB/Value.html#method-c-create_map"><code>DuckDB::Value.create_map(map_type, entries)</code></a> to create MAP values from a type spec (a one-pair Hash like <code>{ varchar: :integer }</code> or a MAP <a href="DuckDB/LogicalType.html"><code>DuckDB::LogicalType</code></a>) and a Hash of <a href="DuckDB/Value.html"><code>DuckDB::Value</code></a> keys to <a href="DuckDB/Value.html"><code>DuckDB::Value</code></a> values.</p>
 </li><li>
-<p>add <a href="DuckDB/Value.html#method-i-map_size"><code>DuckDB::Value#map_size</code></a>, map_key(index) and map_value(index) to read MAP entries as <a href="DuckDB/Value.html"><code>DuckDB::Value</code></a>. <a href="DuckDB/Value.html#method-i-to_ruby"><code>DuckDB::Value#to_ruby</code></a> converts MAP values to a Hash recursively (keys keep their natural Ruby type).</p>
+<p>add <a href="DuckDB/Value.html#method-i-map_size"><code>DuckDB::Value#map_size</code></a>, <code>#map_key(index)</code> and <code>#map_value(index)</code> to read MAP entries as <a href="DuckDB/Value.html"><code>DuckDB::Value</code></a>. <a href="DuckDB/Value.html#method-i-to_ruby"><code>DuckDB::Value#to_ruby</code></a> converts MAP values to a Hash recursively (keys keep their natural Ruby type).</p>
 </li><li>
-<p>add <a href="DuckDB/PreparedStatement.html#method-i-column_count"><code>DuckDB::PreparedStatement#column_count</code></a>, column_name(col_index), column_type(col_index) and column_logical_type(col_index) to get the result-set column metadata of a prepared statement without executing it (column index is 0-based). Useful for PG-style statement caching where column types must be known before execution.</p>
+<p>add <a href="DuckDB/PreparedStatement.html#method-i-column_count"><code>DuckDB::PreparedStatement#column_count</code></a>, <code>#column_name(col_index)</code>, <code>#column_type(col_index)</code> and <code>#column_logical_type(col_index)</code> to get the result-set column metadata of a prepared statement without executing it (column index is 0-based). Useful for PG-style statement caching where column types must be known before execution.</p>
 </li><li>
 <p>add <a href="DuckDB/Error.html#method-i-error_type"><code>DuckDB::Error#error_type</code></a> returning the <a href="DuckDB.html"><code>DuckDB</code></a> error category as a Symbol (e.g. <code>:constraint</code>, <code>:catalog</code>, <code>:parser</code>), or <code>nil</code> for errors not originating from a query result. Helps the ActiveRecord adapter map failures to <code>RecordNotUnique</code> / <code>NotNullViolation</code> etc. without parsing error messages.</p>
 </li><li>
-<p>add <a href="DuckDB/PreparedStatement.html#method-i-param_logical_type"><code>DuckDB::PreparedStatement#param_logical_type(param_index)</code></a> returning the <a href="DuckDB/LogicalType.html"><code>DuckDB::LogicalType</code></a> of a bind parameter (1-based index), giving richer type information than param_type (e.g. decimal width/scale, nested types).</p>
+<p>add <a href="DuckDB/PreparedStatement.html#method-i-param_logical_type"><code>DuckDB::PreparedStatement#param_logical_type(param_index)</code></a> returning the <a href="DuckDB/LogicalType.html"><code>DuckDB::LogicalType</code></a> of a bind parameter (1-based index), giving richer type information than <code>#param_type</code> (e.g. decimal width/scale, nested types).</p>
 </li><li>
 <p>add <a href="DuckDB/Value.html#method-c-create_date"><code>DuckDB::Value.create_date(value)</code></a> to create DATE values from a Date, a Time, or a parseable String (same lenient input as <code>Appender#append_date</code>).</p>
 </li><li>
@@ -683,17 +682,18 @@
 <p><a href="DuckDB/Value.html#method-i-to_ruby"><code>DuckDB::Value#to_ruby</code></a> converts DECIMAL values to a BigDecimal.</p>
 </li></ul>
 
-<h1 id="label-1.5.4.0+-+2026-06-20"><a href="#label-1.5.4.0+-+2026-06-20">1.5.4.0 - 2026-06-20</a></h1>
+<span id="label-1.5.4.0+-+2026-06-20" class="legacy-anchor"></span>
+<h1 id="1540---2026-06-20"><a href="#1540---2026-06-20">1.5.4.0 - 2026-06-20</a></h1>
 <ul><li>
 <p>bump up <a href="DuckDB.html"><code>DuckDB</code></a> 1.5.4 and 1.4.5 on CI.</p>
 </li><li>
 <p>add experimental <a href="DuckDB/Result.html#method-i-arrow_c_stream"><code>DuckDB::Result#arrow_c_stream</code></a> returning <a href="DuckDB/ArrowArrayStream.html"><code>DuckDB::ArrowArrayStream</code></a> to export a query result as an Arrow C stream (Arrow C Data Interface). The stream can be consumed directly by ruby-polars (<code>Polars::DataFrame.new(result)</code>) and red-arrow (<code>Arrow::RecordBatchReader.import(stream.to_i)</code>).</p>
 </li><li>
-<p>add experimental <a href="DuckDB/Connection.html#method-i-append_arrow"><code>DuckDB::Connection#append_arrow(table, producer)</code></a> to import an Arrow producer (any object responding to arrow_c_stream, such as a Polars <code>DataFrame</code> or a <a href="DuckDB/Result.html"><code>DuckDB::Result</code></a>) into an existing table, returning the number of rows appended.</p>
+<p>add experimental <a href="DuckDB/Connection.html#method-i-append_arrow"><code>DuckDB::Connection#append_arrow(table, producer)</code></a> to import an Arrow producer (any object responding to <code>#arrow_c_stream</code>, such as a Polars <code>DataFrame</code> or a <a href="DuckDB/Result.html"><code>DuckDB::Result</code></a>) into an existing table, returning the number of rows appended.</p>
 </li><li>
 <p>drop Ruby 3.2.</p>
 </li><li>
-<p>add <a href="DuckDB/TableFunction/InitInfo.html#method-i-max_threads-3D"><code>DuckDB::TableFunction::InitInfo#max_threads=</code></a> (and set_max_threads) to hint <a href="DuckDB.html"><code>DuckDB</code></a> how many worker threads can execute a custom table function concurrently.</p>
+<p>add <a href="DuckDB/TableFunction/InitInfo.html#method-i-max_threads-3D"><code>DuckDB::TableFunction::InitInfo#max_threads=</code></a> (and <code>#set_max_threads</code>) to hint <a href="DuckDB.html"><code>DuckDB</code></a> how many worker threads can execute a custom table function concurrently.</p>
 </li><li>
 <p>add <a href="DuckDB/TableFunction/InitInfo.html#method-i-column_count"><code>DuckDB::TableFunction::InitInfo#column_count</code></a> to get the number of projected result columns of a custom table function scan.</p>
 </li><li>
@@ -704,7 +704,8 @@
 <p>add <a href="DuckDB/PreparedStatement.html#method-i-bind_uuid"><code>DuckDB::PreparedStatement#bind_uuid(index, value)</code></a> to bind a UUID parameter. <code>value</code> must be a String in canonical UUID format.</p>
 </li></ul>
 
-<h1 id="label-1.5.3.0+-+2026-05-24"><a href="#label-1.5.3.0+-+2026-05-24">1.5.3.0 - 2026-05-24</a></h1>
+<span id="label-1.5.3.0+-+2026-05-24" class="legacy-anchor"></span>
+<h1 id="1530---2026-05-24"><a href="#1530---2026-05-24">1.5.3.0 - 2026-05-24</a></h1>
 <ul><li>
 <p>bump up <a href="DuckDB.html"><code>DuckDB</code></a> 1.5.3 on CI.</p>
 </li><li>
@@ -718,7 +719,8 @@
 </li><li>
 <p><a href="DuckDB/AggregateFunction.html#method-i-name-3D"><code>DuckDB::AggregateFunction#name=</code></a> and <a href="DuckDB/ScalarFunction.html#method-i-name-3D"><code>DuckDB::ScalarFunction#name=</code></a> now accept Symbol arguments (coerced to String).</p>
 
-<h2 id="label-Breaking+Changes"><a href="#label-Breaking+Changes">Breaking Changes</a></h2>
+<span id="label-Breaking+Changes-2" class="legacy-anchor"></span>
+<h2 id="breaking-changes-2"><a href="#breaking-changes-2">Breaking Changes</a></h2>
 </li><li>
 <p><a href="DuckDB/ScalarFunction.html#method-c-create"><code>DuckDB::ScalarFunction.create</code></a>: <code>name:</code> is now a required keyword argument (previously optional with <code>nil</code> default). Parameter order changed to <code>name:, return_type:, ...</code>.</p>
 </li><li>
@@ -754,14 +756,16 @@
 </li><li>
 <p>deprecate <code>DuckDB::Result#_enum_dictionary_value</code> private method.</p>
 
-<h2 id="label-Deprecations"><a href="#label-Deprecations">Deprecations</a></h2>
+<span id="label-Deprecations" class="legacy-anchor"></span>
+<h2 id="deprecations"><a href="#deprecations">Deprecations</a></h2>
 </li><li>
 <p>deprecate <a href="DuckDB/Appender.html#method-c-new"><code>DuckDB::Appender.new(con, schema, table)</code></a> 3-positional-argument form. Use <code>DuckDB::Appender.new(con, table, schema: schema)</code> instead.</p>
 </li><li>
 <p>deprecate passing dot-notation string (e.g. <code>&#39;schema.table&#39;</code>) directly to <a href="DuckDB/Appender.html#method-c-new"><code>DuckDB::Appender.new</code></a>. Use <code>DuckDB::Appender.new(con, table, schema: schema)</code> instead.</p>
 </li></ul>
 
-<h1 id="label-1.5.2.1+-+2026-04-24"><a href="#label-1.5.2.1+-+2026-04-24">1.5.2.1 - 2026-04-24</a></h1>
+<span id="label-1.5.2.1+-+2026-04-24" class="legacy-anchor"></span>
+<h1 id="1521---2026-04-24"><a href="#1521---2026-04-24">1.5.2.1 - 2026-04-24</a></h1>
 <ul><li>
 <p>add <a href="DuckDB/AggregateFunction.html#method-c-create"><code>DuckDB::AggregateFunction.create</code></a>.</p>
 </li><li>
@@ -776,7 +780,8 @@
 <p>fix gemspec to use <code>git ls-files</code>, preventing precompiled x86_64 <code>.so</code> from being bundled into the gem and breaking non-x86 platforms.</p>
 </li></ul>
 
-<h1 id="label-1.5.2.0+-+2026-04-16"><a href="#label-1.5.2.0+-+2026-04-16">1.5.2.0 - 2026-04-16</a></h1>
+<span id="label-1.5.2.0+-+2026-04-16" class="legacy-anchor"></span>
+<h1 id="1520---2026-04-16"><a href="#1520---2026-04-16">1.5.2.0 - 2026-04-16</a></h1>
 <ul><li>
 <p>add <a href="DuckDB/DataChunk.html#method-i-reset"><code>DuckDB::DataChunk#reset</code></a> to clear a chunk’s contents so it can be reused across multiple <code>Appender#append_data_chunk</code> calls without reallocation.</p>
 </li><li>
@@ -836,10 +841,11 @@
 </li><li>
 <p>add <a href="DuckDB/TableDescription.html"><code>DuckDB::TableDescription</code></a> to retrieve metadata about a table (with <a href="DuckDB.html"><code>DuckDB</code></a> &gt;= 1.5.0).</p>
 </li><li>
-<p>add <code>DuckDB::ColumnDescription</code> to describe a column’s name, logical type, and whether it has a default value (with <a href="DuckDB.html"><code>DuckDB</code></a> &gt;= 1.5.0).</p>
+<p>add <a href="DuckDB.html#ColumnDescription"><code>DuckDB::ColumnDescription</code></a> to describe a column’s name, logical type, and whether it has a default value (with <a href="DuckDB.html"><code>DuckDB</code></a> &gt;= 1.5.0).</p>
 </li></ul>
 
-<h2 id="label-Breaking+Changes"><a href="#label-Breaking+Changes">Breaking Changes</a></h2>
+<span id="label-Breaking+Changes-3" class="legacy-anchor"></span>
+<h2 id="breaking-changes-3"><a href="#breaking-changes-3">Breaking Changes</a></h2>
 <ul><li>
 <p>rename <code>DuckDB::ValueImpl</code> to <a href="DuckDB/Value.html"><code>DuckDB::Value</code></a></p>
 </li><li>
@@ -848,7 +854,8 @@
 <p><a href="DuckDB/Database.html#method-c-open"><code>DuckDB::Database.open</code></a> to delegate to <a href="DuckDB/Database.html#method-c-new"><code>DuckDB::Database.new</code></a>. The signature changes from <code>open(dbpath = nil, config = nil)</code> to <code>open(path = :memory, config: nil)</code>. <a href="DuckDB/Database.html#method-c-open"><code>DuckDB::Database.open</code></a> now accepts <code>:memory</code> symbol and <code>config:</code> keyword argument.</p>
 </li></ul>
 
-<h1 id="label-1.5.1.1+-+2026-04-04"><a href="#label-1.5.1.1+-+2026-04-04">1.5.1.1 - 2026-04-04</a></h1>
+<span id="label-1.5.1.1+-+2026-04-04" class="legacy-anchor"></span>
+<h1 id="1511---2026-04-04"><a href="#1511---2026-04-04">1.5.1.1 - 2026-04-04</a></h1>
 <ul><li>
 <p>fix <a href="DuckDB/ScalarFunction.html"><code>DuckDB::ScalarFunction</code></a> to allow <code>HUGEINT</code> and <code>UHUGEINT</code> as <code>return_type</code> and parameter type (the C extension’s vector write path was missing those cases).</p>
 </li><li>
@@ -867,7 +874,8 @@
 <p>add <a href="DuckDB/LogicalType.html#method-c-create_decimal"><code>DuckDB::LogicalType.create_decimal</code></a> to create a decimal logical type.</p>
 </li></ul>
 
-<h1 id="label-1.5.1.0+-+2026-03-29"><a href="#label-1.5.1.0+-+2026-03-29">1.5.1.0 - 2026-03-29</a></h1>
+<span id="label-1.5.1.0+-+2026-03-29" class="legacy-anchor"></span>
+<h1 id="1510---2026-03-29"><a href="#1510---2026-03-29">1.5.1.0 - 2026-03-29</a></h1>
 <ul><li>
 <p>add <a href="DuckDB/ScalarFunction.html#method-i-varargs_type-3D"><code>DuckDB::ScalarFunction#varargs_type=</code></a> to register a scalar function that accepts a variable number of arguments of a given type (wraps <code>duckdb_scalar_function_set_varargs</code>).</p>
 </li><li>
@@ -902,7 +910,8 @@
 <p>add <a href="DuckDB/Expression.html#method-i-fold"><code>DuckDB::Expression#fold(client_context)</code></a> to fold a constant expression to a native Ruby value at query planning time (wraps <code>duckdb_expression_fold</code>). Returns Integer, Float, String, true/false, or nil. Raises <a href="DuckDB/Error.html"><code>DuckDB::Error</code></a> if the expression is not foldable.</p>
 </li></ul>
 
-<h2 id="label-Breaking+changes"><a href="#label-Breaking+changes">Breaking changes</a></h2>
+<span id="label-Breaking+changes" class="legacy-anchor"></span>
+<h2 id="breaking-changes-4"><a href="#breaking-changes-4">Breaking changes</a></h2>
 <ul><li>
 <p>rename <code>DuckDB::BindInfo</code> to <code>DuckDB::TableFunction::BindInfo</code>. <code>DuckDB::BindInfo</code> still works but emits a deprecation warning.</p>
 </li><li>
@@ -911,7 +920,8 @@
 <p>rename <code>DuckDB::FunctionInfo</code> to <a href="DuckDB/TableFunction/FunctionInfo.html"><code>DuckDB::TableFunction::FunctionInfo</code></a>. <code>DuckDB::FunctionInfo</code> still works but emits a deprecation warning.</p>
 </li></ul>
 
-<h1 id="label-1.5.0.2+-+2026-03-22"><a href="#label-1.5.0.2+-+2026-03-22">1.5.0.2 - 2026-03-22</a></h1>
+<span id="label-1.5.0.2+-+2026-03-22" class="legacy-anchor"></span>
+<h1 id="1502---2026-03-22"><a href="#1502---2026-03-22">1.5.0.2 - 2026-03-22</a></h1>
 <ul><li>
 <p>add <a href="DuckDB.html#method-c-vector_size"><code>DuckDB.vector_size</code></a> to return the <a href="DuckDB.html"><code>DuckDB</code></a> vector size (number of rows processed per vectorized operation).</p>
 </li><li>
@@ -920,19 +930,22 @@
 <p>add <a href="DuckDB.html#attribute-c-default_timezone"><code>DuckDB.default_timezone</code></a> configuration (defaults to <code>:local</code>) to control how TIMESTAMP and TIME values without time zone are converted to Ruby <code>Time</code> (<code>:utc</code> or <code>:local</code>).</p>
 </li></ul>
 
-<h1 id="label-1.5.0.1+-+2026-03-17"><a href="#label-1.5.0.1+-+2026-03-17">1.5.0.1 - 2026-03-17</a></h1>
+<span id="label-1.5.0.1+-+2026-03-17" class="legacy-anchor"></span>
+<h1 id="1501---2026-03-17"><a href="#1501---2026-03-17">1.5.0.1 - 2026-03-17</a></h1>
 <ul><li>
 <p>enable <a href="DuckDB/ScalarFunction.html"><code>DuckDB::ScalarFunction</code></a> work with duckdb multi threads.</p>
 </li><li>
 <p>fix mysql_query fails</p>
 </li></ul>
 
-<h1 id="label-1.5.0.0+-+2026-03-15"><a href="#label-1.5.0.0+-+2026-03-15">1.5.0.0 - 2026-03-15</a></h1>
+<span id="label-1.5.0.0+-+2026-03-15" class="legacy-anchor"></span>
+<h1 id="1500---2026-03-15"><a href="#1500---2026-03-15">1.5.0.0 - 2026-03-15</a></h1>
 <ul><li>
 <p>bump duckdb to 1.5.0 on CI.</p>
 </li></ul>
 
-<h2 id="label-Breaking+changes"><a href="#label-Breaking+changes">Breaking changes</a></h2>
+<span id="label-Breaking+changes-1" class="legacy-anchor"></span>
+<h2 id="breaking-changes-5"><a href="#breaking-changes-5">Breaking changes</a></h2>
 <ul><li>
 <p>remove <code>DuckDB::PrepareadStatement#pending_prepared_stream</code> method. Use <a href="DuckDB/PreparedStatement.html#method-i-pending_prepared"><code>DuckDB::PreparedStatement#pending_prepared</code></a> instead.</p>
 </li><li>
@@ -941,7 +954,8 @@
 <p>drop duckdb v1.3.x.</p>
 </li></ul>
 
-<h1 id="label-1.4.4.0+-+2026-03-07"><a href="#label-1.4.4.0+-+2026-03-07">1.4.4.0 - 2026-03-07</a></h1>
+<span id="label-1.4.4.0+-+2026-03-07" class="legacy-anchor"></span>
+<h1 id="1440---2026-03-07"><a href="#1440---2026-03-07">1.4.4.0 - 2026-03-07</a></h1>
 <ul><li>
 <p><a href="DuckDB/DataChunk.html#method-i-set_value"><code>DuckDB::DataChunk#set_value</code></a> accepts date.</p>
 </li><li>
@@ -1082,12 +1096,14 @@
 <p>bump bundler 4.0 in duckdb.gemspec.</p>
 </li></ul>
 
-<h1 id="label-1.4.3.0+-+2026-01-10"><a href="#label-1.4.3.0+-+2026-01-10">1.4.3.0 - 2026-01-10</a></h1>
+<span id="label-1.4.3.0+-+2026-01-10" class="legacy-anchor"></span>
+<h1 id="1430---2026-01-10"><a href="#1430---2026-01-10">1.4.3.0 - 2026-01-10</a></h1>
 <ul><li>
 <p>bump duckdb to 1.4.3 on CI.</p>
 </li></ul>
 
-<h1 id="label-1.4.2.0+-+2025-12-27"><a href="#label-1.4.2.0+-+2025-12-27">1.4.2.0 - 2025-12-27</a></h1>
+<span id="label-1.4.2.0+-+2025-12-27" class="legacy-anchor"></span>
+<h1 id="1420---2025-12-27"><a href="#1420---2025-12-27">1.4.2.0 - 2025-12-27</a></h1>
 <ul><li>
 <p>support Ruby 4.0.0, add Ruby 4.0.0 on CI.</p>
 </li><li>
@@ -1098,11 +1114,13 @@
 <p>bump duckdb to 1.4.2 on CI.</p>
 </li></ul>
 
-<h1 id="label-1.4.1.1+-+2025-11-03"><a href="#label-1.4.1.1+-+2025-11-03">1.4.1.1 - 2025-11-03</a></h1>
+<span id="label-1.4.1.1+-+2025-11-03" class="legacy-anchor"></span>
+<h1 id="1411---2025-11-03"><a href="#1411---2025-11-03">1.4.1.1 - 2025-11-03</a></h1>
 <ul><li>
 <p><a href="DuckDB/Connection.html#method-i-appender_from_query"><code>DuckDB::Connection#appender_from_query</code></a> accepts block.</p>
 
-<h1 id="label-1.4.1.0+-+2025-11-01"><a href="#label-1.4.1.0+-+2025-11-01">1.4.1.0 - 2025-11-01</a></h1>
+<span id="label-1.4.1.0+-+2025-11-01" class="legacy-anchor"></span>
+<h1 id="1410---2025-11-01"><a href="#1410---2025-11-01">1.4.1.0 - 2025-11-01</a></h1>
 </li><li>
 <p>add <a href="DuckDB/Connection.html#method-i-appender_from_query"><code>DuckDB::Connection#appender_from_query</code></a>.</p>
 </li><li>
@@ -1125,7 +1143,8 @@
 <p>add <a href="DuckDB/LogicalType.html#method-c-new"><code>DuckDB::LogicalType.new(type_id)</code></a> to create a logical type from a type ID.</p>
 </li></ul>
 
-<h1 id="label-1.3.1.0+-+2025-06-28"><a href="#label-1.3.1.0+-+2025-06-28">1.3.1.0 - 2025-06-28</a></h1>
+<span id="label-1.3.1.0+-+2025-06-28" class="legacy-anchor"></span>
+<h1 id="1310---2025-06-28"><a href="#1310---2025-06-28">1.3.1.0 - 2025-06-28</a></h1>
 <ul><li>
 <p>Support TIMESTAMP_S, TIMESTAMP_MS infinity, -infinity value.</p>
 </li><li>
@@ -1134,12 +1153,14 @@
 <p>drop dcukdb v1.1.x.</p>
 </li></ul>
 
-<h1 id="label-1.3.0.0+-+2025-05-31"><a href="#label-1.3.0.0+-+2025-05-31">1.3.0.0 - 2025-05-31</a></h1>
+<span id="label-1.3.0.0+-+2025-05-31" class="legacy-anchor"></span>
+<h1 id="1300---2025-05-31"><a href="#1300---2025-05-31">1.3.0.0 - 2025-05-31</a></h1>
 <ul><li>
 <p>bump duckdb to 1.3.0 on CI.</p>
 </li></ul>
 
-<h2 id="label-Breaking+changes"><a href="#label-Breaking+changes">Breaking changes</a></h2>
+<span id="label-Breaking+changes-2" class="legacy-anchor"></span>
+<h2 id="breaking-changes-6"><a href="#breaking-changes-6">Breaking changes</a></h2>
 <ul><li>
 <p><code>DuckDB::Result#streaming?</code> is deprecated.</p>
 </li><li>
@@ -1151,12 +1172,13 @@
 </li><li>
 <p><a href="DuckDB/Connection.html#method-i-async_query"><code>DuckDB::Connection#async_query</code></a> behaves the same as <code>DuckDB::Connection#async_query_stream</code>.</p>
 </li><li>
-<p><code>DuckDB::Connection#async_query_stream</code> will be deprecated. Use <a href="sample/async_query_rb.html">async_query</a> instead.</p>
+<p><code>DuckDB::Connection#async_query_stream</code> will be deprecated. Use <code>async_query</code> instead.</p>
 </li><li>
 <p><code>DuckDB::Result#chunk_each</code>, <code>DuckDB::Result.use_chunk_each</code>, <code>DuckDB::Result.use_chunk_each?</code> are deprecated.</p>
 </li></ul>
 
-<h1 id="label-1.2.2.0+-+2025-05-11"><a href="#label-1.2.2.0+-+2025-05-11">1.2.2.0 - 2025-05-11</a></h1>
+<span id="label-1.2.2.0+-+2025-05-11" class="legacy-anchor"></span>
+<h1 id="1220---2025-05-11"><a href="#1220---2025-05-11">1.2.2.0 - 2025-05-11</a></h1>
 <ul><li>
 <p>drop Ruby 3.1.</p>
 </li><li>
@@ -1171,7 +1193,8 @@
 <p><a href="DuckDB/LogicalType.html"><code>DuckDB::LogicalType</code></a> class is under construction. <a href="DuckDB/LogicalType.html#method-i-internal_type"><code>DuckDB::LogicalType#internal_type</code></a>, <a href="DuckDB/LogicalType.html#method-i-dictionary_size"><code>DuckDB::LogicalType#dictionary_size</code></a>, <a href="DuckDB/LogicalType.html#method-i-dictionary_value_at"><code>DuckDB::LogicalType#dictionary_value_at</code></a>, <a href="DuckDB/LogicalType.html#method-i-each_dictionary_value"><code>DuckDB::LogicalType#each_dictionary_value</code></a>, <a href="DuckDB/LogicalType.html#method-i-alias"><code>DuckDB::LogicalType#alias</code></a>, and <a href="DuckDB/LogicalType.html#method-i-alias-3D"><code>DuckDB::LogicalType#alias=</code></a>are available.</p>
 </li></ul>
 
-<h1 id="label-1.2.1.0+-+2025-03-30"><a href="#label-1.2.1.0+-+2025-03-30">1.2.1.0 - 2025-03-30</a></h1>
+<span id="label-1.2.1.0+-+2025-03-30" class="legacy-anchor"></span>
+<h1 id="1210---2025-03-30"><a href="#1210---2025-03-30">1.2.1.0 - 2025-03-30</a></h1>
 <ul><li>
 <p>bump duckdb v1.2.1 on CI.</p>
 </li><li>
@@ -1186,7 +1209,8 @@
 <p>add <a href="DuckDB/PreparedStatement.html#method-i-bind_uhugeint"><code>DuckDB::PreparedStatement#bind_uhugeint</code></a>.</p>
 </li></ul>
 
-<h1 id="label-1.2.0.0+-+2025-02-24"><a href="#label-1.2.0.0+-+2025-02-24">1.2.0.0 - 2025-02-24</a></h1>
+<span id="label-1.2.0.0+-+2025-02-24" class="legacy-anchor"></span>
+<h1 id="1200---2025-02-24"><a href="#1200---2025-02-24">1.2.0.0 - 2025-02-24</a></h1>
 <ul><li>
 <p>bump duckdb to 1.2.0.</p>
 </li><li>
@@ -1203,7 +1227,8 @@
 <p>bump ruby in CI. use 3.4.2 on MacOS and Ubuntu, 3.4.1 on Windows.</p>
 </li></ul>
 
-<h2 id="label-Breaking+changes"><a href="#label-Breaking+changes">Breaking changes</a></h2>
+<span id="label-Breaking+changes-3" class="legacy-anchor"></span>
+<h2 id="breaking-changes-7"><a href="#breaking-changes-7">Breaking changes</a></h2>
 <ul><li>
 <p><code>DuckDB::Result#row_count</code>, <code>DuckDB::Result#row_size</code> are deprecated.</p>
 </li><li>
@@ -1216,7 +1241,8 @@
 <p><code>DuckDB::Result#streaming?</code> will be deprecated.</p>
 </li></ul>
 
-<h1 id="label-1.1.3.1+-+2024-11-27"><a href="#label-1.1.3.1+-+2024-11-27">1.1.3.1 - 2024-11-27</a></h1>
+<span id="label-1.1.3.1+-+2024-11-27" class="legacy-anchor"></span>
+<h1 id="1131---2024-11-27"><a href="#1131---2024-11-27">1.1.3.1 - 2024-11-27</a></h1>
 <ul><li>
 <p>fix to <a href="DuckDB/Connection.html#method-i-query"><code>DuckDB::Connection#query</code></a> with multiple SQL statements. Calling PreparedStatement#destroy after each statement executed.</p>
 </li><li>
@@ -1225,14 +1251,16 @@
 <p>add <a href="DuckDB/Appender.html#method-i-append_default"><code>DuckDB::Appender#append_default</code></a>.</p>
 </li></ul>
 
-<h1 id="label-1.1.3.0+-+2024-11-10"><a href="#label-1.1.3.0+-+2024-11-10">1.1.3.0 - 2024-11-10</a></h1>
+<span id="label-1.1.3.0+-+2024-11-10" class="legacy-anchor"></span>
+<h1 id="1130---2024-11-10"><a href="#1130---2024-11-10">1.1.3.0 - 2024-11-10</a></h1>
 <ul><li>
 <p>add <a href="DuckDB/PreparedStatement.html#method-i-bind_decimal"><code>DuckDB::PreparedStatement#bind_decimal</code></a>. (Thanks to @otegami)</p>
 </li><li>
 <p>bump duckdb to 1.1.3.</p>
 </li></ul>
 
-<h1 id="label-1.1.2.1+-+2024-11-04"><a href="#label-1.1.2.1+-+2024-11-04">1.1.2.1 - 2024-11-04</a></h1>
+<span id="label-1.1.2.1+-+2024-11-04" class="legacy-anchor"></span>
+<h1 id="1121---2024-11-04"><a href="#1121---2024-11-04">1.1.2.1 - 2024-11-04</a></h1>
 <ul><li>
 <p><a href="DuckDB/Connection.html#method-i-query"><code>DuckDB::Connection#query</code></a> accepts multiple SQL statement.</p>
 </li><li>
@@ -1248,13 +1276,14 @@
 </li><li>
 <p><a href="DuckDB/Connection.html#method-i-prepared_statement"><code>DuckDB::Connection#prepared_statement</code></a> accepts block and calls <code>PreparedStatement#destroy</code> after block executed.</p>
 
-<pre class="ruby"><span class="ruby-identifier">con</span>.<span class="ruby-identifier">prepared_statement</span>(<span class="ruby-string">&#39;SELECT * FROM table WHERE id = ?&#39;</span>) <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">stmt</span><span class="ruby-operator">|</span>
+<pre class="ruby"><span class="ruby-identifier">con</span>.<span class="ruby-identifier">prepared_statement</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">SELECT * FROM table WHERE id = ?</span><span class="ruby-string">&#39;</span>) <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">stmt</span><span class="ruby-operator">|</span>
   <span class="ruby-identifier">stmt</span>.<span class="ruby-identifier">bind</span>(<span class="ruby-value">1</span>)
   <span class="ruby-identifier">stmt</span>.<span class="ruby-identifier">execute</span>
 <span class="ruby-keyword">end</span>
 </pre>
 
-<h1 id="label-1.1.2.0+-+2024-10-20"><a href="#label-1.1.2.0+-+2024-10-20">1.1.2.0 - 2024-10-20</a></h1>
+<span id="label-1.1.2.0+-+2024-10-20" class="legacy-anchor"></span>
+<h1 id="1120---2024-10-20"><a href="#1120---2024-10-20">1.1.2.0 - 2024-10-20</a></h1>
 </li><li>
 <p>bump duckdb to 1.1.2.</p>
 </li><li>
@@ -1263,21 +1292,25 @@
 <p><a href="DuckDB/Connection.html#method-i-query"><code>DuckDB::Connection#query</code></a>, <a href="DuckDB/Connection.html#method-i-async_query"><code>DuckDB::Connection#async_query</code></a>, <code>DuckDB::Connection#async_query_stream</code> call <code>DuckDB::PreparedStatement#destroy</code> to free the prepared statement immediately (#775, #781).</p>
 </li></ul>
 
-<h1 id="label-1.1.1.0+-+2024-10-06"><a href="#label-1.1.1.0+-+2024-10-06">1.1.1.0 - 2024-10-06</a></h1>
+<span id="label-1.1.1.0+-+2024-10-06" class="legacy-anchor"></span>
+<h1 id="1110---2024-10-06"><a href="#1110---2024-10-06">1.1.1.0 - 2024-10-06</a></h1>
 <ul><li>
 <p>bump duckdb to 1.1.1.</p>
 
-<h2 id="label-Breaking+changes"><a href="#label-Breaking+changes">Breaking changes</a></h2>
+<span id="label-Breaking+changes-4" class="legacy-anchor"></span>
+<h2 id="breaking-changes-8"><a href="#breaking-changes-8">Breaking changes</a></h2>
 </li><li>
 <p>drop duckdb v0.10.x.</p>
 </li></ul>
 
-<h1 id="label-1.1.0.1+-+2024-09-21"><a href="#label-1.1.0.1+-+2024-09-21">1.1.0.1 - 2024-09-21</a></h1>
+<span id="label-1.1.0.1+-+2024-09-21" class="legacy-anchor"></span>
+<h1 id="1101---2024-09-21"><a href="#1101---2024-09-21">1.1.0.1 - 2024-09-21</a></h1>
 <ul><li>
-<p>add <code>DuckDB::Connection#prepare</code>. <code>DuckDB::Connection#prepare</code> is an alias of <a href="DuckDB/Connection.html#method-i-prepared_statement"><code>DuckDB::Connection#prepared_statement</code></a>.</p>
+<p>add <a href="DuckDB/Connection.html#method-i-prepare"><code>DuckDB::Connection#prepare</code></a>. <a href="DuckDB/Connection.html#method-i-prepare"><code>DuckDB::Connection#prepare</code></a> is an alias of <a href="DuckDB/Connection.html#method-i-prepared_statement"><code>DuckDB::Connection#prepared_statement</code></a>.</p>
 </li></ul>
 
-<h1 id="label-1.1.0.0+-+2024-09-15"><a href="#label-1.1.0.0+-+2024-09-15">1.1.0.0 - 2024-09-15</a></h1>
+<span id="label-1.1.0.0+-+2024-09-15" class="legacy-anchor"></span>
+<h1 id="1100---2024-09-15"><a href="#1100---2024-09-15">1.1.0.0 - 2024-09-15</a></h1>
 <ul><li>
 <p>drop ruby 3.0.x.</p>
 </li><li>
@@ -1310,7 +1343,8 @@
 <p><code>DuckDB::Result#use_chunk_each=</code></p>
 </li></ul>
 
-<h2 id="label-Breaking+changes"><a href="#label-Breaking+changes">Breaking changes</a></h2>
+<span id="label-Breaking+changes-5" class="legacy-anchor"></span>
+<h2 id="breaking-changes-9"><a href="#breaking-changes-9">Breaking changes</a></h2>
 <ul><li>
 <p>drop duckdb v0.9.x.</p>
 </li><li>
@@ -1363,7 +1397,8 @@
 <p><a href="DuckDB/Result.html#method-i-each"><code>DuckDB::Result#each</code></a> always works the same as <code>DuckDB::Result#chunk_each</code>.</p>
 </li></ul>
 
-<h1 id="label-1.0.0.2+-+2024-06-23"><a href="#label-1.0.0.2+-+2024-06-23">1.0.0.2 - 2024-06-23</a></h1>
+<span id="label-1.0.0.2+-+2024-06-23" class="legacy-anchor"></span>
+<h1 id="1002---2024-06-23"><a href="#1002---2024-06-23">1.0.0.2 - 2024-06-23</a></h1>
 <ul><li>
 <p><a href="DuckDB/Result.html"><code>DuckDB::Result</code></a> supports TIMESTAMPTZ column type (only when DuckDB::Result.use_chunk_each is true).</p>
 </li><li>
@@ -1386,7 +1421,8 @@
 <p><a href="DuckDB/Result.html"><code>DuckDB::Result</code></a> supports BIT column type (only when DuckDB::Result.use_chunk_each is true).</p>
 </li></ul>
 
-<h1 id="label-1.0.0.1+-+2024-06-16"><a href="#label-1.0.0.1+-+2024-06-16">1.0.0.1 - 2024-06-16</a></h1>
+<span id="label-1.0.0.1+-+2024-06-16" class="legacy-anchor"></span>
+<h1 id="1001---2024-06-16"><a href="#1001---2024-06-16">1.0.0.1 - 2024-06-16</a></h1>
 <ul><li>
 <p>support fetch the value from UHUGEINT type column.</p>
 </li><li>
@@ -1397,7 +1433,8 @@
 <p><a href="DuckDB/Result.html"><code>DuckDB::Result</code></a> supports LIST column type (only when DuckDB::Result.use_chunk_each is true). Thanks to stephenprater.</p>
 </li></ul>
 
-<h1 id="label-1.0.0.0+-+2024-06-08"><a href="#label-1.0.0.0+-+2024-06-08">1.0.0.0 - 2024-06-08</a></h1>
+<span id="label-1.0.0.0+-+2024-06-08" class="legacy-anchor"></span>
+<h1 id="1000---2024-06-08"><a href="#1000---2024-06-08">1.0.0.0 - 2024-06-08</a></h1>
 <ul><li>
 <p>bump duckdb to 1.0.0.</p>
 </li><li>
@@ -1452,36 +1489,42 @@
 <p><code>DuckDB::Result#use_chunk_each?</code></p>
 </li></ul>
 
-<h2 id="label-Breaking+changes"><a href="#label-Breaking+changes">Breaking changes</a></h2>
+<span id="label-Breaking+changes-6" class="legacy-anchor"></span>
+<h2 id="breaking-changes-10"><a href="#breaking-changes-10">Breaking changes</a></h2>
 <ul><li>
 <p>DuckDB::Result.use_chunk_each is true by default. If you want to use the old behavior, set <code>DuckDB::Result.use_chunk_each = false</code>. But the old behavior will be removed in the future release.</p>
 </li></ul>
 
-<h1 id="label-0.10.3.0+-+2024-05-25"><a href="#label-0.10.3.0+-+2024-05-25">0.10.3.0 - 2024-05-25</a></h1>
+<span id="label-0.10.3.0+-+2024-05-25" class="legacy-anchor"></span>
+<h1 id="01030---2024-05-25"><a href="#01030---2024-05-25">0.10.3.0 - 2024-05-25</a></h1>
 <ul><li>
 <p>bump to duckdb v0.10.3.</p>
 </li></ul>
 
-<h1 id="label-0.10.2.0+-+2024-04-20"><a href="#label-0.10.2.0+-+2024-04-20">0.10.2.0 - 2024-04-20</a></h1>
+<span id="label-0.10.2.0+-+2024-04-20" class="legacy-anchor"></span>
+<h1 id="01020---2024-04-20"><a href="#01020---2024-04-20">0.10.2.0 - 2024-04-20</a></h1>
 <ul><li>
 <p>remove version from docker-compose.yml.</p>
 </li><li>
 <p>bump to duckdb v0.10.2.</p>
 </li></ul>
 
-<h1 id="label-0.10.1.1+-+2024-03-31"><a href="#label-0.10.1.1+-+2024-03-31">0.10.1.1 - 2024-03-31</a></h1>
+<span id="label-0.10.1.1+-+2024-03-31" class="legacy-anchor"></span>
+<h1 id="01011---2024-03-31"><a href="#01011---2024-03-31">0.10.1.1 - 2024-03-31</a></h1>
 <ul><li>
 <p>fix error using binding with name (issue #612). Thanks to pere73.</p>
 </li></ul>
 
-<h1 id="label-0.10.1.0+-+2024-03-22"><a href="#label-0.10.1.0+-+2024-03-22">0.10.1.0 - 2024-03-22</a></h1>
+<span id="label-0.10.1.0+-+2024-03-22" class="legacy-anchor"></span>
+<h1 id="01010---2024-03-22"><a href="#01010---2024-03-22">0.10.1.0 - 2024-03-22</a></h1>
 <ul><li>
 <p>drop duckdb v0.8.x.</p>
 </li><li>
 <p>fix column type failures with duckdb v0.10.1.</p>
 </li></ul>
 
-<h1 id="label-0.10.0.0+-+2024-02-18"><a href="#label-0.10.0.0+-+2024-02-18">0.10.0.0 - 2024-02-18</a></h1>
+<span id="label-0.10.0.0+-+2024-02-18" class="legacy-anchor"></span>
+<h1 id="01000---2024-02-18"><a href="#01000---2024-02-18">0.10.0.0 - 2024-02-18</a></h1>
 <ul><li>
 <p>bump to duckdb v0.10.0.</p>
 </li><li>
@@ -1492,36 +1535,42 @@
 <p>fix Decimal type conversion.</p>
 </li></ul>
 
-<h2 id="label-Breaking+changes"><a href="#label-Breaking+changes">Breaking changes</a></h2>
+<span id="label-Breaking+changes-7" class="legacy-anchor"></span>
+<h2 id="breaking-changes-11"><a href="#breaking-changes-11">Breaking changes</a></h2>
 <ul><li>
-<p><a href="DuckDB/Connection.html#method-i-query_progress"><code>DuckDB::Connection#query_progress</code></a> returns <code>DuckDB::QueryProgress</code> object only when duckdb library version is 0.10.0 or later.</p>
+<p><a href="DuckDB/Connection.html#method-i-query_progress"><code>DuckDB::Connection#query_progress</code></a> returns <a href="DuckDB.html#QueryProgress"><code>DuckDB::QueryProgress</code></a> object only when duckdb library version is 0.10.0 or later.</p>
 </li><li>
 <p>The available methods are <code>DuckDB::QueryProgress#percentage</code>, <code>DuckDB::QueryProgress#rows_processed</code>, <code>DuckDB::QueryProgress#total_rows_to_process</code>.</p>
 </li></ul>
 
-<h1 id="label-0.9.2.3+-+2023-12-29"><a href="#label-0.9.2.3+-+2023-12-29">0.9.2.3 - 2023-12-29</a></h1>
+<span id="label-0.9.2.3+-+2023-12-29" class="legacy-anchor"></span>
+<h1 id="0923---2023-12-29"><a href="#0923---2023-12-29">0.9.2.3 - 2023-12-29</a></h1>
 <ul><li>
 <p>fix bigdecimal warning with Ruby 3.3.0.</p>
 </li></ul>
 
-<h1 id="label-0.9.2.2+-+2023-12-26"><a href="#label-0.9.2.2+-+2023-12-26">0.9.2.2 - 2023-12-26</a></h1>
+<span id="label-0.9.2.2+-+2023-12-26" class="legacy-anchor"></span>
+<h1 id="0922---2023-12-26"><a href="#0922---2023-12-26">0.9.2.2 - 2023-12-26</a></h1>
 <ul><li>
 <p>bump Ruby to 3.3.0 on CI.</p>
 </li></ul>
 
-<h2 id="label-Breaking+changes"><a href="#label-Breaking+changes">Breaking changes</a></h2>
+<span id="label-Breaking+changes-8" class="legacy-anchor"></span>
+<h2 id="breaking-changes-12"><a href="#breaking-changes-12">Breaking changes</a></h2>
 <ul><li>
 <p>drop Ruby 2.7.</p>
 </li></ul>
 
-<h1 id="label-0.9.2.1+-+2023-12-24"><a href="#label-0.9.2.1+-+2023-12-24">0.9.2.1 - 2023-12-24</a></h1>
+<span id="label-0.9.2.1+-+2023-12-24" class="legacy-anchor"></span>
+<h1 id="0921---2023-12-24"><a href="#0921---2023-12-24">0.9.2.1 - 2023-12-24</a></h1>
 <ul><li>
 <p>support Time column in <code>DuckDB#Result#chunk_each</code>.</p>
 </li><li>
 <p>add <a href="DuckDB/Interval.html#method-i-eql-3F"><code>DuckDB::Interval#eql?</code></a>.</p>
 </li></ul>
 
-<h1 id="label-0.9.2+-+2023-11-26"><a href="#label-0.9.2+-+2023-11-26">0.9.2 - 2023-11-26</a></h1>
+<span id="label-0.9.2+-+2023-11-26" class="legacy-anchor"></span>
+<h1 id="092---2023-11-26"><a href="#092---2023-11-26">0.9.2 - 2023-11-26</a></h1>
 <ul><li>
 <p>add <code>DuckDB::Connection#async_query_stream</code>.</p>
 </li><li>
@@ -1532,14 +1581,16 @@
 <p>add <code>DuckDB::Result#streaming?</code>.</p>
 </li></ul>
 
-<h1 id="label-0.9.1.2+-+2023-11-05"><a href="#label-0.9.1.2+-+2023-11-05">0.9.1.2 - 2023-11-05</a></h1>
+<span id="label-0.9.1.2+-+2023-11-05" class="legacy-anchor"></span>
+<h1 id="0912---2023-11-05"><a href="#0912---2023-11-05">0.9.1.2 - 2023-11-05</a></h1>
 <ul><li>
 <p>add <a href="DuckDB/Connection.html#method-i-interrupt"><code>DuckDB::Connection#interrupt</code></a>, <a href="DuckDB/Connection.html#method-i-query_progress"><code>DuckDB::Connection#query_progress</code></a>.</p>
 </li><li>
 <p>add <a href="DuckDB/Connection.html#method-i-async_query"><code>DuckDB::Connection#async_query</code></a>, alias method <code>async_execute</code>.</p>
 </li></ul>
 
-<h1 id="label-0.9.1.1+-+2023-10-29"><a href="#label-0.9.1.1+-+2023-10-29">0.9.1.1 - 2023-10-29</a></h1>
+<span id="label-0.9.1.1+-+2023-10-29" class="legacy-anchor"></span>
+<h1 id="0911---2023-10-29"><a href="#0911---2023-10-29">0.9.1.1 - 2023-10-29</a></h1>
 <ul><li>
 <p>change default branch to main from master.</p>
 </li><li>
@@ -1554,48 +1605,56 @@
 <p>add <a href="DuckDB/PreparedStatement.html#method-i-pending_prepared"><code>DuckDB::PreparedStatement#pending_prepared</code></a>.</p>
 </li></ul>
 
-<h2 id="label-Breaking+Changes"><a href="#label-Breaking+Changes">Breaking Changes</a></h2>
+<span id="label-Breaking+Changes-4" class="legacy-anchor"></span>
+<h2 id="breaking-changes-13"><a href="#breaking-changes-13">Breaking Changes</a></h2>
 <ul><li>
 <p>drop duckdb v0.7.x.</p>
 </li></ul>
 
-<h1 id="label-0.9.1+-+2023-10-14"><a href="#label-0.9.1+-+2023-10-14">0.9.1 - 2023-10-14</a></h1>
+<span id="label-0.9.1+-+2023-10-14" class="legacy-anchor"></span>
+<h1 id="091---2023-10-14"><a href="#091---2023-10-14">0.9.1 - 2023-10-14</a></h1>
 <ul><li>
 <p>add <a href="DuckDB/PreparedStatement.html#method-i-parameter_name"><code>DuckDB::PreparedStatement#parameter_name</code></a>.</p>
 </li><li>
 <p>bump duckdb to 0.9.1.</p>
 </li></ul>
 
-<h1 id="label-0.9.0.1+-+2023-10-08"><a href="#label-0.9.0.1+-+2023-10-08">0.9.0.1 - 2023-10-08</a></h1>
+<span id="label-0.9.0.1+-+2023-10-08" class="legacy-anchor"></span>
+<h1 id="0901---2023-10-08"><a href="#0901---2023-10-08">0.9.0.1 - 2023-10-08</a></h1>
 <ul><li>
 <p>add <a href="DuckDB/PreparedStatement.html#method-i-bind_parameter_index"><code>DuckDB::PreparedStatement#bind_parameter_index</code></a>.</p>
 </li><li>
 <p><a href="DuckDB/Connection.html#method-i-query"><code>DuckDB::Connection#query</code></a> accepts SQL with named bind parameters.</p>
 </li></ul>
 
-<h1 id="label-0.9.0+-+2023-09-30"><a href="#label-0.9.0+-+2023-09-30">0.9.0 - 2023-09-30</a></h1>
+<span id="label-0.9.0+-+2023-09-30" class="legacy-anchor"></span>
+<h1 id="090---2023-09-30"><a href="#090---2023-09-30">0.9.0 - 2023-09-30</a></h1>
 <ul><li>
 <p>bump duckdb to 0.9.0.</p>
 </li></ul>
 
-<h2 id="label-Breaking+Changes"><a href="#label-Breaking+Changes">Breaking Changes</a></h2>
+<span id="label-Breaking+Changes-5" class="legacy-anchor"></span>
+<h2 id="breaking-changes-14"><a href="#breaking-changes-14">Breaking Changes</a></h2>
 <ul><li>
 <p>deprecation warning when <a href="DuckDB/Result.html#method-i-each"><code>DuckDB::Result.each</code></a> calling with <code>DuckDB::Result.use_chunk_each</code> is false. The <code>each</code> behavior will be same as <code>DuckDB::Result.chunk_each</code> in the future. set <code>DuckDB::Result.use_chunk_each = true</code> to suppress the warning.</p>
 </li><li>
 <p><code>DuckDB::Result#chunk_each</code> returns <a href="DuckDB/Interval.html"><code>DuckDB::Interval</code></a> class when the column type is INTERVAL.</p>
 </li></ul>
 
-<h1 id="label-0.8.1.3"><a href="#label-0.8.1.3">0.8.1.3</a></h1>
+<span id="label-0.8.1.3" class="legacy-anchor"></span>
+<h1 id="0813"><a href="#0813">0.8.1.3</a></h1>
 <ul><li>
 <p>Fix BigDecimal conversion.</p>
 </li></ul>
 
-<h1 id="label-0.8.1.2"><a href="#label-0.8.1.2">0.8.1.2</a></h1>
+<span id="label-0.8.1.2" class="legacy-anchor"></span>
+<h1 id="0812"><a href="#0812">0.8.1.2</a></h1>
 <ul><li>
 <p>Fix BigDecimal conversion when the value is 0. Thanks to shreeve.</p>
 </li></ul>
 
-<h1 id="label-0.8.1.1"><a href="#label-0.8.1.1">0.8.1.1</a></h1>
+<span id="label-0.8.1.1" class="legacy-anchor"></span>
+<h1 id="0811"><a href="#0811">0.8.1.1</a></h1>
 <ul><li>
 <p>DuckDB::Result#chunk_each supports:</p>
 </li><li>
@@ -1616,7 +1675,8 @@
 <p><code>DuckDB::Result#_enum_internal_type</code></p>
 </li></ul>
 
-<h1 id="label-0.8.1"><a href="#label-0.8.1">0.8.1</a></h1>
+<span id="label-0.8.1" class="legacy-anchor"></span>
+<h1 id="081"><a href="#081">0.8.1</a></h1>
 <ul><li>
 <p>bump duckdb to 0.8.1.</p>
 </li><li>
@@ -1624,9 +1684,9 @@
 
 <pre class="ruby"><span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Result</span>.<span class="ruby-identifier">use_chunk_each</span> = <span class="ruby-keyword">true</span>
 
-<span class="ruby-identifier">result</span> = <span class="ruby-identifier">con</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&#39;SELECT ....&#39;</span>)
+<span class="ruby-identifier">result</span> = <span class="ruby-identifier">con</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">SELECT ....</span><span class="ruby-string">&#39;</span>)
 <span class="ruby-identifier">result</span>.<span class="ruby-identifier">each</span> <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">record</span><span class="ruby-operator">|</span> <span class="ruby-comment"># &lt;= each method behavior is same as DuckDB::Result#chunk_each</span>
-  <span class="ruby-operator">...</span>
+  ...
 <span class="ruby-keyword">end</span>
 </pre>
 
@@ -1637,12 +1697,14 @@
 <p>support uuid type in DuckDB::Result#chunk_each.</p>
 </li></ul>
 
-<h2 id="label-Breaking+Changes"><a href="#label-Breaking+Changes">Breaking Changes</a></h2>
+<span id="label-Breaking+Changes-6" class="legacy-anchor"></span>
+<h2 id="breaking-changes-15"><a href="#breaking-changes-15">Breaking Changes</a></h2>
 <ul><li>
 <p><a href="DuckDB/Config.html#method-i-set_config"><code>DuckDB::Config.set_config</code></a> does not raise exception when invalid key specified. Instead, <a href="DuckDB/Database.html#method-c-open"><code>DuckDB::Database.open</code></a> raises <a href="DuckDB/Error.html"><code>DuckDB::Error</code></a> with invalid key configuration.</p>
 </li></ul>
 
-<h1 id="label-0.8.0"><a href="#label-0.8.0">0.8.0</a></h1>
+<span id="label-0.8.0" class="legacy-anchor"></span>
+<h1 id="080"><a href="#080">0.8.0</a></h1>
 <ul><li>
 <p>bump duckdb to 0.8.0</p>
 </li><li>
@@ -1651,19 +1713,22 @@
 <p>add DuckDB::Result#_to_hugeint_internal</p>
 </li></ul>
 
-<h2 id="label-Breaking+Changes"><a href="#label-Breaking+Changes">Breaking Changes</a></h2>
+<span id="label-Breaking+Changes-7" class="legacy-anchor"></span>
+<h2 id="breaking-changes-16"><a href="#breaking-changes-16">Breaking Changes</a></h2>
 <ul><li>
 <p><a href="DuckDB/Result.html"><code>DuckDB::Result</code></a> returns BigDecimal object instead of String object if the column type is DECIMAL.</p>
 </li></ul>
 
-<h1 id="label-0.7.1"><a href="#label-0.7.1">0.7.1</a></h1>
+<span id="label-0.7.1" class="legacy-anchor"></span>
+<h1 id="071"><a href="#071">0.7.1</a></h1>
 <ul><li>
 <p>bump duckdb to 0.7.1</p>
 </li><li>
 <p>fix docker build error on M1 Mac</p>
 </li></ul>
 
-<h1 id="label-0.7.0"><a href="#label-0.7.0">0.7.0</a></h1>
+<span id="label-0.7.0" class="legacy-anchor"></span>
+<h1 id="070"><a href="#070">0.7.0</a></h1>
 <ul><li>
 <p>bump duckdb to 0.7.0</p>
 </li><li>
@@ -1671,7 +1736,7 @@
 </li><li>
 <p>remove unused variable in test</p>
 </li><li>
-<p>add DuckDB::LIBRARY_VERSION</p>
+<p>add <a href="DuckDB.html#LIBRARY_VERSION"><code>DuckDB::LIBRARY_VERSION</code></a></p>
 </li><li>
 <p>add DuckDB::Result#_to_string_internal</p>
 </li><li>
@@ -1683,12 +1748,14 @@
 </li><li>
 <p>add Ruby mswin on CI test</p>
 
-<h2 id="label-Breaking+Changes"><a href="#label-Breaking+Changes">Breaking Changes</a></h2>
+<span id="label-Breaking+Changes-8" class="legacy-anchor"></span>
+<h2 id="breaking-changes-17"><a href="#breaking-changes-17">Breaking Changes</a></h2>
 </li><li>
 <p>drop Ruby 2.6</p>
 </li></ul>
 
-<h1 id="label-0.6.1"><a href="#label-0.6.1">0.6.1</a></h1>
+<span id="label-0.6.1" class="legacy-anchor"></span>
+<h1 id="061"><a href="#061">0.6.1</a></h1>
 <ul><li>
 <p>bump Ruby to 3.2.0 on CI</p>
 </li><li>
@@ -1709,22 +1776,26 @@
 <p>bump duckdb to 0.6.0</p>
 </li></ul>
 
-<h2 id="label-Breaking+Changes"><a href="#label-Breaking+Changes">Breaking Changes</a></h2>
+<span id="label-Breaking+Changes-9" class="legacy-anchor"></span>
+<h2 id="breaking-changes-18"><a href="#breaking-changes-18">Breaking Changes</a></h2>
 <ul><li>
 <p>drop duckdb &lt;= 0.4.x. ruby-duckdb supports duckdb &gt;= 0.5.0</p>
 </li></ul>
 
-<h1 id="label-0.5.1.1"><a href="#label-0.5.1.1">0.5.1.1</a></h1>
+<span id="label-0.5.1.1" class="legacy-anchor"></span>
+<h1 id="0511"><a href="#0511">0.5.1.1</a></h1>
 <ul><li>
 <p>bug fix: reading the boolean column</p>
 </li></ul>
 
-<h1 id="label-0.5.1"><a href="#label-0.5.1">0.5.1</a></h1>
+<span id="label-0.5.1" class="legacy-anchor"></span>
+<h1 id="051"><a href="#051">0.5.1</a></h1>
 <ul><li>
 <p>bump duckdb to 0.5.1</p>
 </li></ul>
 
-<h1 id="label-0.5.0"><a href="#label-0.5.0">0.5.0</a></h1>
+<span id="label-0.5.0" class="legacy-anchor"></span>
+<h1 id="050"><a href="#050">0.5.0</a></h1>
 <ul><li>
 <p>update bundle version of Gemfile.lock</p>
 </li><li>
@@ -1743,17 +1814,20 @@
 <p>add <a href="DuckDB/Result.html#method-i-column_count"><code>DuckDB::Result#column_count</code></a>, <a href="DuckDB/Result.html#method-i-column_size"><code>DuckDB::Result#column_size</code></a>(alias of column_count).</p>
 </li></ul>
 
-<h2 id="label-Breaking+Changes"><a href="#label-Breaking+Changes">Breaking Changes</a></h2>
+<span id="label-Breaking+Changes-10" class="legacy-anchor"></span>
+<h2 id="breaking-changes-19"><a href="#breaking-changes-19">Breaking Changes</a></h2>
 <ul><li>
 <p>bind_varchar does not raised <a href="DuckDB/Error.html"><code>DuckDB::Error</code></a> when the binding column is date or datetime.</p>
 </li></ul>
 
-<h1 id="label-0.3.4.0"><a href="#label-0.3.4.0">0.3.4.0</a></h1>
+<span id="label-0.3.4.0" class="legacy-anchor"></span>
+<h1 id="0340"><a href="#0340">0.3.4.0</a></h1>
 <ul><li>
 <p>bump duckdb to 0.3.4</p>
 </li></ul>
 
-<h1 id="label-0.3.3.0"><a href="#label-0.3.3.0">0.3.3.0</a></h1>
+<span id="label-0.3.3.0" class="legacy-anchor"></span>
+<h1 id="0330"><a href="#0330">0.3.3.0</a></h1>
 <ul><li>
 <p><a href="DuckDB/Column.html#method-i-type"><code>DuckDB::Column#type</code></a> supports :decimal.</p>
 </li><li>
@@ -1762,7 +1836,8 @@
 <p>bump Ruby to 2.6.10, 2.7.6, 3.0.4, 3.1.2.</p>
 </li></ul>
 
-<h1 id="label-0.3.2.0"><a href="#label-0.3.2.0">0.3.2.0</a></h1>
+<span id="label-0.3.2.0" class="legacy-anchor"></span>
+<h1 id="0320"><a href="#0320">0.3.2.0</a></h1>
 <ul><li>
 <p>bind_time, bind_timestamp, bind_date, bind_timeinterval to <a href="DuckDB/PreparedStatement.html"><code>DuckDB::PreparedStatement</code></a></p>
 </li><li>
@@ -1773,12 +1848,14 @@
 <p>bump Ruby to 2.6.9, 2.7.5, 3.0.3 in CI.</p>
 </li></ul>
 
-<h2 id="label-BREAKING+CHANGE"><a href="#label-BREAKING+CHANGE">BREAKING CHANGE</a></h2>
+<span id="label-BREAKING+CHANGE" class="legacy-anchor"></span>
+<h2 id="breaking-change"><a href="#breaking-change">BREAKING CHANGE</a></h2>
 <ul><li>
 <p>drop duckdb &lt;= 0.2.8</p>
 </li></ul>
 
-<h1 id="label-0.3.1.0"><a href="#label-0.3.1.0">0.3.1.0</a></h1>
+<span id="label-0.3.1.0" class="legacy-anchor"></span>
+<h1 id="0310"><a href="#0310">0.3.1.0</a></h1>
 <ul><li>
 <p>bump duckdb to 0.3.1 in CI.</p>
 </li><li>
@@ -1787,7 +1864,8 @@
 <p>append_time, append_date, append_timestamp of <a href="DuckDB/Appender.html"><code>DuckDB::Appender</code></a> accept argument having to_str to convert time string.</p>
 </li></ul>
 
-<h1 id="label-0.2.9.0"><a href="#label-0.2.9.0">0.2.9.0</a></h1>
+<span id="label-0.2.9.0" class="legacy-anchor"></span>
+<h1 id="0290"><a href="#0290">0.2.9.0</a></h1>
 <ul><li>
 <p>add <a href="DuckDB/Appender.html#method-i-append"><code>DuckDB::Appender#append</code></a></p>
 </li><li>
@@ -1821,7 +1899,8 @@
 <p>add <a href="DuckDB/Appender.html#method-i-append_time"><code>DuckDB::Appender#append_time</code></a></p>
 </li></ul>
 
-<h1 id="label-0.2.8.0"><a href="#label-0.2.8.0">0.2.8.0</a></h1>
+<span id="label-0.2.8.0" class="legacy-anchor"></span>
+<h1 id="0280"><a href="#0280">0.2.8.0</a></h1>
 <ul><li>
 <p><a href="DuckDB/Database.html#method-c-open"><code>DuckDB::Database.open</code></a> accepts 2-nd argument as <a href="DuckDB/Config.html"><code>DuckDB::Config</code></a> object.</p>
 </li><li>
@@ -1832,7 +1911,8 @@
 <p>bump Ruby to 2.6.8, 2.7.4, 3.0.2 in CI</p>
 </li></ul>
 
-<h1 id="label-0.2.7.0"><a href="#label-0.2.7.0">0.2.7.0</a></h1>
+<span id="label-0.2.7.0" class="legacy-anchor"></span>
+<h1 id="0270"><a href="#0270">0.2.7.0</a></h1>
 <ul><li>
 <p>call duckdb_free after calling duckdb_value_blob, duckdb_value_varchar.</p>
 </li><li>
@@ -1843,7 +1923,8 @@
 <p>There is a issue (LoadError) when running rake test on Windows (in GitHub actions).</p>
 </li></ul>
 
-<h1 id="label-0.2.6.1"><a href="#label-0.2.6.1">0.2.6.1</a></h1>
+<span id="label-0.2.6.1" class="legacy-anchor"></span>
+<h1 id="0261"><a href="#0261">0.2.6.1</a></h1>
 <ul><li>
 <p>add <a href="DuckDB/PreparedStatement.html#method-i-bind_int8"><code>DuckDB::PreparedStatement#bind_int8</code></a></p>
 </li><li>
@@ -1860,7 +1941,8 @@
 <p>add <a href="DuckDB/Connection.html#method-i-appender"><code>DuckDB::Connection#appender</code></a>.</p>
 </li></ul>
 
-<h1 id="label-0.2.6.0"><a href="#label-0.2.6.0">0.2.6.0</a></h1>
+<span id="label-0.2.6.0" class="legacy-anchor"></span>
+<h1 id="0260"><a href="#0260">0.2.6.0</a></h1>
 <ul><li>
 <p>change version policy</p>
 </li><li>
@@ -1875,14 +1957,16 @@
 <p>add <a href="DuckDB/Connection.html#method-i-prepared_statement"><code>DuckDB::Connection#prepared_statement</code></a>.</p>
 </li></ul>
 
-<h2 id="label-0.0.12"><a href="#label-0.0.12">0.0.12</a></h2>
+<span id="label-0.0.12" class="legacy-anchor"></span>
+<h2 id="0012"><a href="#0012">0.0.12</a></h2>
 <ul><li>
 <p>bump <a href="DuckDB.html"><code>DuckDB</code></a> to v0.2.5</p>
 </li><li>
 <p>support BLOB type (with <a href="DuckDB.html"><code>DuckDB</code></a> version 0.2.5 or later)</p>
 </li></ul>
 
-<h2 id="label-0.0.11"><a href="#label-0.0.11">0.0.11</a></h2>
+<span id="label-0.0.11" class="legacy-anchor"></span>
+<h2 id="0011"><a href="#0011">0.0.11</a></h2>
 <ul><li>
 <p>fix failure in test_close in test/duckdb_test/database_test.rb because <a href="DuckDB.html"><code>DuckDB</code></a> error message was changed.</p>
 </li><li>
@@ -1895,14 +1979,16 @@
 <p>bunp <a href="DuckDB.html"><code>DuckDB</code></a> to v0.2.3</p>
 </li></ul>
 
-<h2 id="label-0.0.10"><a href="#label-0.0.10">0.0.10</a></h2>
+<span id="label-0.0.10" class="legacy-anchor"></span>
+<h2 id="0010"><a href="#0010">0.0.10</a></h2>
 <ul><li>
 <p>bump <a href="DuckDB.html"><code>DuckDB</code></a> to v0.2.2</p>
 </li><li>
 <p>fix to build failure on MacOS.</p>
 </li></ul>
 
-<h2 id="label-0.0.9"><a href="#label-0.0.9">0.0.9</a></h2>
+<span id="label-0.0.9" class="legacy-anchor"></span>
+<h2 id="009"><a href="#009">0.0.9</a></h2>
 <ul><li>
 <p>bump <a href="DuckDB.html"><code>DuckDB</code></a> to v0.2.1</p>
 </li><li>
@@ -1911,14 +1997,16 @@
 <p>bunmp <a href="DuckDB.html"><code>DuckDB</code></a> to v0.2.0</p>
 </li></ul>
 
-<h2 id="label-0.0.8.1"><a href="#label-0.0.8.1">0.0.8.1</a></h2>
+<span id="label-0.0.8.1" class="legacy-anchor"></span>
+<h2 id="0081"><a href="#0081">0.0.8.1</a></h2>
 <ul><li>
 <p>update Gemfile.lock</p>
 </li><li>
 <p>unsupport Ruby 2.4</p>
 </li></ul>
 
-<h2 id="label-0.0.8"><a href="#label-0.0.8">0.0.8</a></h2>
+<span id="label-0.0.8" class="legacy-anchor"></span>
+<h2 id="008"><a href="#008">0.0.8</a></h2>
 <ul><li>
 <p>remove test with Ruby 2.4.10</p>
 </li><li>
@@ -1947,7 +2035,8 @@
 <p>update duckdb.gemspec, required ruby version &gt;= 2.4.0</p>
 </li></ul>
 
-<h2 id="label-0.0.7"><a href="#label-0.0.7">0.0.7</a></h2>
+<span id="label-0.0.7" class="legacy-anchor"></span>
+<h2 id="007"><a href="#007">0.0.7</a></h2>
 <ul><li>
 <p>bump <a href="DuckDB.html"><code>DuckDB</code></a> to v0.1.5</p>
 </li><li>
@@ -1960,7 +2049,8 @@
 <p>add <a href="DuckDB/Database.html#method-i-close"><code>DuckDB::Database#close</code></a></p>
 </li></ul>
 
-<h2 id="label-0.0.6"><a href="#label-0.0.6">0.0.6</a></h2>
+<span id="label-0.0.6" class="legacy-anchor"></span>
+<h2 id="006"><a href="#006">0.0.6</a></h2>
 <ul><li>
 <p>add alias <code>execute</code> of <a href="DuckDB/Connection.html#method-i-query"><code>DuckDB::Connection#query</code></a></p>
 </li><li>
@@ -1973,7 +2063,8 @@
 <p>create database only once in result_test.rb</p>
 </li></ul>
 
-<h2 id="label-0.0.5"><a href="#label-0.0.5">0.0.5</a></h2>
+<span id="label-0.0.5" class="legacy-anchor"></span>
+<h2 id="005"><a href="#005">0.0.5</a></h2>
 <ul><li>
 <p>add <a href="DuckDB/Error.html"><code>DuckDB::Error</code></a></p>
 </li><li>
@@ -1992,31 +2083,35 @@
 <p>fix description in duckdb.gemspec</p>
 </li></ul>
 
-<h2 id="label-0.0.4"><a href="#label-0.0.4">0.0.4</a></h2>
+<span id="label-0.0.4" class="legacy-anchor"></span>
+<h2 id="004"><a href="#004">0.0.4</a></h2>
 <ul><li>
 <p>add test for <a href="DuckDB/Database.html"><code>DuckDB::Database</code></a></p>
 </li><li>
 <p>rename module name to <a href="DuckDB.html"><code>DuckDB</code></a> from <code>Duckdb</code></p>
 </li></ul>
 
-<h2 id="label-0.0.3"><a href="#label-0.0.3">0.0.3</a></h2>
+<span id="label-0.0.3" class="legacy-anchor"></span>
+<h2 id="003"><a href="#003">0.0.3</a></h2>
 <ul><li>
 <p>rename native extension name to duckdb_native</p>
 </li></ul>
 
-<h2 id="label-0.0.2"><a href="#label-0.0.2">0.0.2</a></h2>
+<span id="label-0.0.2" class="legacy-anchor"></span>
+<h2 id="002"><a href="#002">0.0.2</a></h2>
 <ul><li>
 <p>fix gem install error</p>
 </li></ul>
 
-<h2 id="label-0.0.1"><a href="#label-0.0.1">0.0.1</a></h2>
+<span id="label-0.0.1" class="legacy-anchor"></span>
+<h2 id="001"><a href="#001">0.0.1</a></h2>
 <ul><li>
 <p>first release</p>
 </li></ul>
 
 </main>
 
-<aside class="table-of-contents" role="complementary" aria-label="Table of Contents">
+<aside id="table-of-contents" class="table-of-contents" role="complementary" aria-label="Table of Contents">
   <div class="toc-sticky">
     <h3 class="toc-heading">On This Page</h3>
     <nav class="toc-nav" id="toc-nav" aria-label="Page sections">
@@ -2031,7 +2126,7 @@
 
   <div class="footer-bottom">
     <p>
-      Generated by <a href="https://ruby.github.io/rdoc/">RDoc 7.0.4</a>
+      Generated by <a href="https://ruby.github.io/rdoc/">RDoc 8.2.0</a>
       using the Aliki theme by <a href="http://st0012.dev">Stan Lo</a>
     </p>
   </div>

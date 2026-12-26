@@ -45,41 +45,51 @@
 </script>
 
 <script
-  src="./js/theme-toggle.js?v=7.0.4"
+  src="./js/theme-toggle.js?v=8.2.0"
 ></script>
 
 <script
-  src="./js/search_navigation.js?v=7.0.4"
+  src="./js/search_navigation.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="./js/search_data.js?v=7.0.4"
+  src="./js/search_data.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="./js/search_ranker.js?v=7.0.4"
+  src="./js/navigation.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="./js/search_controller.js?v=7.0.4"
+  src="./js/search_ranker.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="./js/c_highlighter.js?v=7.0.4"
+  src="./js/search_controller.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="./js/aliki.js?v=7.0.4"
+  src="./js/c_highlighter.js?v=8.2.0"
+  defer
+></script>
+
+<script
+  src="./js/bash_highlighter.js?v=8.2.0"
+  defer
+></script>
+
+<script
+  src="./js/aliki.js?v=8.2.0"
   defer
 ></script>
 
 <link
-  href="./css/rdoc.css?v=7.0.4"
+  href="./css/rdoc.css?v=8.2.0"
   rel="stylesheet"
 >
 
@@ -301,24 +311,36 @@
     RDoc Documentation
   </a>
 
-  <!-- Desktop search bar -->
-  <div class="navbar-search navbar-search-desktop" role="search">
-    <form action="#" method="get" accept-charset="utf-8">
-      <input id="search-field" role="combobox" aria-label="Search"
-             aria-autocomplete="list" aria-controls="search-results-desktop"
-             type="text" name="search" placeholder="Search (/) for a class, method..."
-             spellcheck="false" autocomplete="off"
-             title="Type to search, Up and Down to navigate, Enter to load">
-      <ul id="search-results-desktop" aria-label="Search Results"
-          aria-busy="false" aria-expanded="false"
-          aria-atomic="false" class="initially-hidden search-results"></ul>
-    </form>
-  </div>
+  <div class="navbar-search" data-search-container>
+    <button id="search-toggle" class="navbar-search-mobile" aria-label="Open search"
+            aria-controls="search-surface" aria-expanded="false" type="button">
+      <span aria-hidden="true">🔍</span>
+    </button>
 
-  <!-- Mobile search icon button -->
-  <button id="search-toggle" class="navbar-search-mobile" aria-label="Open search" type="button">
-    <span aria-hidden="true">🔍</span>
-  </button>
+    <div class="search-backdrop" data-search-close></div>
+    <div id="search-surface" class="search-surface">
+      <form class="search-form" role="search" action="#" method="get" accept-charset="utf-8">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input id="search-field" role="combobox" aria-label="Search"
+               aria-autocomplete="list" aria-controls="search-results"
+               type="text" name="search" placeholder="Search (/) for a class, method..."
+               spellcheck="false" autocomplete="off"
+               title="Type to search, Up and Down to navigate, Enter to load">
+        <button type="button" class="search-close" aria-label="Close search" data-search-close>
+          <span aria-hidden="true">esc</span>
+        </button>
+      </form>
+
+      <div class="search-body">
+        <ul id="search-results" aria-label="Search Results"
+            aria-busy="false" aria-expanded="false"
+            aria-atomic="false" class="initially-hidden search-results"></ul>
+        <div class="search-empty">
+          <p>No recent searches</p>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Theme toggle button -->
   <button id="theme-toggle" class="theme-toggle" aria-label="Switch to dark mode" type="button">
@@ -326,39 +348,12 @@
   </button>
 </header>
 
-<!-- Search Modal (Mobile) -->
-<div id="search-modal" class="search-modal" hidden aria-modal="true" role="dialog" aria-label="Search">
-  <div class="search-modal-backdrop"></div>
-  <div class="search-modal-content">
-    <div class="search-modal-header">
-      <form class="search-modal-form" action="#" method="get" accept-charset="utf-8">
-        <span class="search-modal-icon" aria-hidden="true">🔍</span>
-        <input id="search-field-mobile" role="combobox" aria-label="Search"
-               aria-autocomplete="list" aria-controls="search-results-mobile"
-               type="text" name="search" placeholder="Search documentation"
-               spellcheck="false" autocomplete="off">
-        <button type="button" class="search-modal-close" aria-label="Close search" id="search-modal-close">
-          <span aria-hidden="true">esc</span>
-        </button>
-      </form>
-    </div>
-    <div class="search-modal-body">
-      <ul id="search-results-mobile" aria-label="Search Results"
-          aria-busy="false" aria-expanded="false"
-          aria-atomic="false" class="search-results search-modal-results initially-hidden"></ul>
-      <div class="search-modal-empty">
-        <p>No recent searches</p>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div id="navigation-toggle" role="button" tabindex="0" aria-label="Toggle sidebar" aria-expanded="true" aria-controls="navigation">
+<div id="sidebar-navigation-toggle" role="button" tabindex="0" aria-label="Toggle sidebar" aria-expanded="false" aria-controls="sidebar-navigation">
   <span aria-hidden="true">&#9776;</span>
 </div>
 
 
-<nav id="navigation" role="navigation" hidden>
+<nav id="sidebar-navigation" role="navigation" hidden>
   
 
 
@@ -433,15 +428,6 @@
               </a>
             </li>
 
-
-
-
-            <li>
-              <a href="./README_md.html">
-                README
-              </a>
-            </li>
-
       </ul>
     </details>
   </div>
@@ -459,7 +445,7 @@
       </span>
     </summary>
 
-    <ul class="link-list nav-list"><li><code><a href="./CSVTableAdapter.html">CSVTableAdapter</a></code></li><li><details><summary><code><a href="./DuckDB.html">DuckDB</a></code></summary><ul class="link-list nav-list"><li><code><a href="./DuckDB/AggregateFunction.html">AggregateFunction</a></code></li><li><code><a href="./DuckDB/AggregateFunctionSet.html">AggregateFunctionSet</a></code></li><li><code><a href="./DuckDB/Appender.html">Appender</a></code></li><li><code><a href="./DuckDB/ArrowArrayStream.html">ArrowArrayStream</a></code></li><li><code><a href="./DuckDB/ArrowConvertedSchema.html">ArrowConvertedSchema</a></code></li><li><code><a href="./DuckDB/Blob.html">Blob</a></code></li><li><code><a href="./DuckDB/Casting.html">Casting</a></code></li><li><code><a href="./DuckDB/ClientContext.html">ClientContext</a></code></li><li><code><a href="./DuckDB/Column.html">Column</a></code></li><li><code><a href="./DuckDB/Config.html">Config</a></code></li><li><code><a href="./DuckDB/Connection.html">Connection</a></code></li><li><code><a href="./DuckDB/DataChunk.html">DataChunk</a></code></li><li><code><a href="./DuckDB/Database.html">Database</a></code></li><li><code><a href="./DuckDB/Error.html">Error</a></code></li><li><code><a href="./DuckDB/Expression.html">Expression</a></code></li><li><code><a href="./DuckDB/ExtractedStatements.html">ExtractedStatements</a></code></li><li><code><a href="./DuckDB/FunctionTypeValidation.html">FunctionTypeValidation</a></code></li><li><code><a href="./DuckDB/Infinity.html">Infinity</a></code></li><li><code><a href="./DuckDB/InstanceCache.html">InstanceCache</a></code></li><li><code><a href="./DuckDB/Interval.html">Interval</a></code></li><li><code><a href="./DuckDB/LogicalType.html">LogicalType</a></code></li><li><code><a href="./DuckDB/MemoryHelper.html">MemoryHelper</a></code></li><li><code><a href="./DuckDB/PendingResult.html">PendingResult</a></code></li><li><code><a href="./DuckDB/PreparedStatement.html">PreparedStatement</a></code></li><li><code><a href="./DuckDB/Result.html">Result</a></code></li><li><code><a href="./DuckDB/ScalarFunction.html">ScalarFunction</a></code></li><li><code><a href="./DuckDB/ScalarFunctionSet.html">ScalarFunctionSet</a></code></li><li><code><a href="./DuckDB/TableDescription.html">TableDescription</a></code></li><li><details><summary><code><a href="./DuckDB/TableFunction.html">TableFunction</a></code></summary><ul class="link-list nav-list"><li><code><a href="./DuckDB/TableFunction/FunctionInfo.html">FunctionInfo</a></code></li><li><code><a href="./DuckDB/TableFunction/InitInfo.html">InitInfo</a></code></li></ul></details></li><li><code><a href="./DuckDB/TableNameParser.html">TableNameParser</a></code></li><li><code><a href="./DuckDB/Value.html">Value</a></code></li><li><code><a href="./DuckDB/Vector.html">Vector</a></code></li></ul></details></li><li><code><a href="./Object.html">Object</a></code></li><li><code><a href="./PolarsDataFrameBatchTableAdapter.html">PolarsDataFrameBatchTableAdapter</a></code></li><li><code><a href="./PolarsDataFrameOptimizedTableAdapter.html">PolarsDataFrameOptimizedTableAdapter</a></code></li><li><code><a href="./PolarsDataFrameTableAdapter.html">PolarsDataFrameTableAdapter</a></code></li></ul>
+    <ul id="namespace-navigation" class="link-list nav-list"></ul>
   </details>
 </div>
 
@@ -467,54 +453,63 @@
 
 <main role="main" aria-label="Page HACKING.md">
 
-<h1 id="label-Hacking+on+ruby-duckdb"><a href="#label-Hacking+on+ruby-duckdb">Hacking on ruby-duckdb</a></h1>
+<span id="label-Hacking+on+ruby-duckdb" class="legacy-anchor"></span>
+<h1 id="hacking-on-ruby-duckdb"><a href="#hacking-on-ruby-duckdb">Hacking on ruby-duckdb</a></h1>
 
 <p>This document describes internal conventions for contributors working on the C extension in <code>ext/duckdb/</code>.</p>
 <hr>
 
-<h2 id="label-C+Function+Naming+Rules"><a href="#label-C+Function+Naming+Rules">C Function Naming Rules</a></h2>
+<span id="label-C+Function+Naming+Rules" class="legacy-anchor"></span>
+<h2 id="c-function-naming-rules"><a href="#c-function-naming-rules">C Function Naming Rules</a></h2>
 
-<h3 id="label-1.+rb_define_method+-E2-80-94+static+function+name-3A+classname_methodname"><a href="#label-1.+rb_define_method+-E2-80-94+static+function+name-3A+classname_methodname">1. <code>rb_define_method</code> — static function name: <code>classname_methodname</code></a></h3>
+<span id="label-1.+rb_define_method+-E2-80-94+static+function+name-3A+classname_methodname" class="legacy-anchor"></span>
+<h3 id="1-rbdefinemethod--static-function-name-classnamemethodname"><a href="#1-rbdefinemethod--static-function-name-classnamemethodname">1. <code>rb_define_method</code> — static function name: <code>classname_methodname</code></a></h3>
 
 <p>The C function must be named <code>&lt;classname&gt;_&lt;methodname&gt;</code>, where <code>classname</code> is the lowercase file name (without <code>.c</code>) and <code>methodname</code> is the Ruby method name.</p>
 
-<pre>rb_define_method(cDuckDBDatabase, &quot;close&quot;, database_close, 0);             // OK
+<pre class="c">rb_define_method(cDuckDBDatabase, &quot;close&quot;, database_close, 0);             // OK
 rb_define_method(cDuckDBDatabase, &quot;close&quot;, duckdb_database_close, 0);      // NG — looks like DuckDB C API
 rb_define_method(cDuckDBDatabase, &quot;close&quot;, rbduckdb_database_close, 0);    // NG — rbduckdb_ is for externs only</pre>
 
-<h3 id="label-2.+rb_define_private_method+-E2-80-94+static+function+name-3A+classname__methodname"><a href="#label-2.+rb_define_private_method+-E2-80-94+static+function+name-3A+classname__methodname">2. <code>rb_define_private_method</code> — static function name: <code>classname__methodname</code></a></h3>
+<span id="label-2.+rb_define_private_method+-E2-80-94+static+function+name-3A+classname__methodname" class="legacy-anchor"></span>
+<h3 id="2-rbdefineprivatemethod--static-function-name-classnamemethodname"><a href="#2-rbdefineprivatemethod--static-function-name-classnamemethodname">2. <code>rb_define_private_method</code> — static function name: <code>classname__methodname</code></a></h3>
 
 <p>The Ruby method name <strong>must start with <code>_</code></strong>. The C function uses a double underscore naturally: <code>classname</code> + <code>_</code> separator + <code>_methodname</code>.</p>
 
-<pre>rb_define_private_method(cDuckDBDatabase, &quot;_connect&quot;, database__connect, 0);    // OK
+<pre class="c">rb_define_private_method(cDuckDBDatabase, &quot;_connect&quot;, database__connect, 0);    // OK
 rb_define_private_method(cDuckDBDatabase, &quot;_connect&quot;, database_connect, 0);     // NG — single underscore
 rb_define_private_method(cDuckDBDatabase, &quot;_connect&quot;, rbduckdb_database_connect, 0); // NG
 rb_define_private_method(cDuckDBDatabase, &quot;connect&quot;,  database_connect, 0);     // NG — Ruby name must start with &#39;_&#39;</pre>
 
 <p>Note: private <code>_initialize</code> methods produce C function names like <code>foo__initialize</code>. The double underscore is intentional and consistent with this rule.</p>
 
-<pre>rb_define_private_method(cDuckDBFoo, &quot;_initialize&quot;, foo__initialize, 2);  // OK — double underscore is intentional</pre>
+<pre class="c">rb_define_private_method(cDuckDBFoo, &quot;_initialize&quot;, foo__initialize, 2);  // OK — double underscore is intentional</pre>
 
-<h3 id="label-3.+rb_define_alloc_func+-E2-80-94+static+function+name-3A+allocate"><a href="#label-3.+rb_define_alloc_func+-E2-80-94+static+function+name-3A+allocate">3. <code>rb_define_alloc_func</code> — static function name: <code>allocate</code></a></h3>
+<span id="label-3.+rb_define_alloc_func+-E2-80-94+static+function+name-3A+allocate" class="legacy-anchor"></span>
+<h3 id="3-rbdefineallocfunc--static-function-name-allocate"><a href="#3-rbdefineallocfunc--static-function-name-allocate">3. <code>rb_define_alloc_func</code> — static function name: <code>allocate</code></a></h3>
 
-<pre>rb_define_alloc_func(cDuckDBDatabase, allocate);           // OK
+<pre class="c">rb_define_alloc_func(cDuckDBDatabase, allocate);           // OK
 rb_define_alloc_func(cDuckDBDatabase, database_allocate);  // NG</pre>
 
-<h3 id="label-4.+Memory+release+-E2-80-94+static+function+name-3A+deallocate"><a href="#label-4.+Memory+release+-E2-80-94+static+function+name-3A+deallocate">4. Memory release — static function name: <code>deallocate</code></a></h3>
+<span id="label-4.+Memory+release+-E2-80-94+static+function+name-3A+deallocate" class="legacy-anchor"></span>
+<h3 id="4-memory-release--static-function-name-deallocate"><a href="#4-memory-release--static-function-name-deallocate">4. Memory release — static function name: <code>deallocate</code></a></h3>
 
-<pre>static void deallocate(void *ctx) { ... }    // OK
+<pre class="c">static void deallocate(void *ctx) { ... }    // OK
 static void database_free(void *ctx) { ... } // NG</pre>
 
-<h3 id="label-5.+Memory+size+-E2-80-94+static+function+name-3A+memsize"><a href="#label-5.+Memory+size+-E2-80-94+static+function+name-3A+memsize">5. Memory size — static function name: <code>memsize</code></a></h3>
+<span id="label-5.+Memory+size+-E2-80-94+static+function+name-3A+memsize" class="legacy-anchor"></span>
+<h3 id="5-memory-size--static-function-name-memsize"><a href="#5-memory-size--static-function-name-memsize">5. Memory size — static function name: <code>memsize</code></a></h3>
 
-<pre>static size_t memsize(const void *p) { ... }          // OK
+<pre class="c">static size_t memsize(const void *p) { ... }          // OK
 static size_t database_memsize(const void *p) { ... } // NG</pre>
 
-<h3 id="label-6.+Other+static+functions"><a href="#label-6.+Other+static+functions">6. Other static functions</a></h3>
+<span id="label-6.+Other+static+functions" class="legacy-anchor"></span>
+<h3 id="6-other-static-functions"><a href="#6-other-static-functions">6. Other static functions</a></h3>
 
 <p>No fixed naming rule, but the name must be meaningful and must not clash with any <a href="DuckDB.html"><code>DuckDB</code></a> C API symbol. A <code>verb_noun</code> or <code>classname_verb_noun</code> pattern is recommended for non-registered internal helpers.</p>
 
-<h3 id="label-7.+Method+name+character+transformations"><a href="#label-7.+Method+name+character+transformations">7. Method name character transformations</a></h3>
+<span id="label-7.+Method+name+character+transformations" class="legacy-anchor"></span>
+<h3 id="7-method-name-character-transformations"><a href="#7-method-name-character-transformations">7. Method name character transformations</a></h3>
 
 <p>Special Ruby method name characters map to C identifiers as follows:</p>
 
@@ -547,37 +542,41 @@ static size_t database_memsize(const void *p) { ... } // NG</pre>
 
 <p>Using <code>set_</code> prefix for <code>=</code> setters avoids a naming conflict with a getter of the same base name (e.g., <code>name</code> getter → <code>foo_name</code>, <code>name=</code> setter →<code>foo_set_name</code>).</p>
 
-<h3 id="label-8.+rb_define_singleton_method+-E2-80-94+static+function+name-3A+classname_s_methodname"><a href="#label-8.+rb_define_singleton_method+-E2-80-94+static+function+name-3A+classname_s_methodname">8. <code>rb_define_singleton_method</code> — static function name: <code>classname_s_methodname</code></a></h3>
+<span id="label-8.+rb_define_singleton_method+-E2-80-94+static+function+name-3A+classname_s_methodname" class="legacy-anchor"></span>
+<h3 id="8-rbdefinesingletonmethod--static-function-name-classnamesmethodname"><a href="#8-rbdefinesingletonmethod--static-function-name-classnamesmethodname">8. <code>rb_define_singleton_method</code> — static function name: <code>classname_s_methodname</code></a></h3>
 
 <p>The <code>s_</code> prefix distinguishes singleton (class) methods from instance methods.</p>
 
-<pre>rb_define_singleton_method(cDuckDBDatabase, &quot;open&quot;, database_s_open, 1);  // OK</pre>
+<pre class="c">rb_define_singleton_method(cDuckDBDatabase, &quot;open&quot;, database_s_open, 1);  // OK</pre>
 
-<h3 id="label-9.+Public+Ruby+methods+must+not+start+with+_"><a href="#label-9.+Public+Ruby+methods+must+not+start+with+_">9. Public Ruby methods must not start with <code>_</code></a></h3>
+<span id="label-9.+Public+Ruby+methods+must+not+start+with+_" class="legacy-anchor"></span>
+<h3 id="9-public-ruby-methods-must-not-start-with-"><a href="#9-public-ruby-methods-must-not-start-with-">9. Public Ruby methods must not start with <code>_</code></a></h3>
 
 <p>Public Ruby methods registered via <code>rb_define_method</code> must not have a <code>_</code> prefix in their Ruby name. The <code>_</code> prefix is reserved for the private-via-wrapper pattern. If a method is private, use <code>rb_define_private_method</code> with a <code>_</code>-prefixed name.</p>
 
-<pre>rb_define_method(cDuckDBFoo, &quot;_internal_type&quot;, foo__internal_type, 0);          // NG — public method with _ prefix
+<pre class="c">rb_define_method(cDuckDBFoo, &quot;_internal_type&quot;, foo__internal_type, 0);          // NG — public method with _ prefix
 rb_define_private_method(cDuckDBFoo, &quot;_internal_type&quot;, foo__internal_type, 0);  // OK</pre>
 
-<h3 id="label-10.+rbduckdb_init_-2A+function+naming+-E2-80-94+no+redundant+duckdb_"><a href="#label-10.+rbduckdb_init_-2A+function+naming+-E2-80-94+no+redundant+duckdb_">10. <code>rbduckdb_init_*</code> function naming — no redundant <code>duckdb_</code></a></h3>
+<span id="label-10.+rbduckdb_init_-2A+function+naming+-E2-80-94+no+redundant+duckdb_" class="legacy-anchor"></span>
+<h3 id="10-rbduckdbinit-function-naming--no-redundant-duckdb"><a href="#10-rbduckdbinit-function-naming--no-redundant-duckdb">10. <code>rbduckdb_init_*</code> function naming — no redundant <code>duckdb_</code></a></h3>
 
 <p>Class-init extern functions must not include a redundant <code>duckdb_</code> segment.</p>
 
-<pre>void rbduckdb_init_database(void);         // OK
+<pre class="c">void rbduckdb_init_database(void);         // OK
 void rbduckdb_init_duckdb_database(void);  // NG — redundant duckdb_</pre>
 
-<h3 id="label-11.+Extern+functions+-E2-80-94+prefix-3A+rbduckdb_"><a href="#label-11.+Extern+functions+-E2-80-94+prefix-3A+rbduckdb_">11. Extern functions — prefix: <code>rbduckdb_</code></a></h3>
+<span id="label-11.+Extern+functions+-E2-80-94+prefix-3A+rbduckdb_" class="legacy-anchor"></span>
+<h3 id="11-extern-functions--prefix-rbduckdb"><a href="#11-extern-functions--prefix-rbduckdb">11. Extern functions — prefix: <code>rbduckdb_</code></a></h3>
 
 <p>All functions with external linkage (declared in <code>.h</code> files, called from other <code>.c</code> files) must start with <code>rbduckdb_</code>.</p>
 
-<pre>rubyDuckDB *rbduckdb_get_struct_database(VALUE obj);   // OK
+<pre class="c">rubyDuckDB *rbduckdb_get_struct_database(VALUE obj);   // OK
 rubyDuckDB *duckdb_get_struct_database(VALUE obj);     // NG — looks like DuckDB C API
 rubyDuckDB *get_struct_database(VALUE obj);            // NG — no namespace</pre>
 
 </main>
 
-<aside class="table-of-contents" role="complementary" aria-label="Table of Contents">
+<aside id="table-of-contents" class="table-of-contents" role="complementary" aria-label="Table of Contents">
   <div class="toc-sticky">
     <h3 class="toc-heading">On This Page</h3>
     <nav class="toc-nav" id="toc-nav" aria-label="Page sections">
@@ -592,7 +591,7 @@ rubyDuckDB *get_struct_database(VALUE obj);            // NG — no namespace</p
 
   <div class="footer-bottom">
     <p>
-      Generated by <a href="https://ruby.github.io/rdoc/">RDoc 7.0.4</a>
+      Generated by <a href="https://ruby.github.io/rdoc/">RDoc 8.2.0</a>
       using the Aliki theme by <a href="http://st0012.dev">Stan Lo</a>
     </p>
   </div>

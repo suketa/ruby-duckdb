@@ -56,41 +56,51 @@
 </script>
 
 <script
-  src="../js/theme-toggle.js?v=7.0.4"
+  src="../js/theme-toggle.js?v=8.2.0"
 ></script>
 
 <script
-  src="../js/search_navigation.js?v=7.0.4"
+  src="../js/search_navigation.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="../js/search_data.js?v=7.0.4"
+  src="../js/search_data.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="../js/search_ranker.js?v=7.0.4"
+  src="../js/navigation.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="../js/search_controller.js?v=7.0.4"
+  src="../js/search_ranker.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="../js/c_highlighter.js?v=7.0.4"
+  src="../js/search_controller.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="../js/aliki.js?v=7.0.4"
+  src="../js/c_highlighter.js?v=8.2.0"
+  defer
+></script>
+
+<script
+  src="../js/bash_highlighter.js?v=8.2.0"
+  defer
+></script>
+
+<script
+  src="../js/aliki.js?v=8.2.0"
   defer
 ></script>
 
 <link
-  href="../css/rdoc.css?v=7.0.4"
+  href="../css/rdoc.css?v=8.2.0"
   rel="stylesheet"
 >
 
@@ -312,24 +322,36 @@
     RDoc Documentation
   </a>
 
-  <!-- Desktop search bar -->
-  <div class="navbar-search navbar-search-desktop" role="search">
-    <form action="#" method="get" accept-charset="utf-8">
-      <input id="search-field" role="combobox" aria-label="Search"
-             aria-autocomplete="list" aria-controls="search-results-desktop"
-             type="text" name="search" placeholder="Search (/) for a class, method..."
-             spellcheck="false" autocomplete="off"
-             title="Type to search, Up and Down to navigate, Enter to load">
-      <ul id="search-results-desktop" aria-label="Search Results"
-          aria-busy="false" aria-expanded="false"
-          aria-atomic="false" class="initially-hidden search-results"></ul>
-    </form>
-  </div>
+  <div class="navbar-search" data-search-container>
+    <button id="search-toggle" class="navbar-search-mobile" aria-label="Open search"
+            aria-controls="search-surface" aria-expanded="false" type="button">
+      <span aria-hidden="true">🔍</span>
+    </button>
 
-  <!-- Mobile search icon button -->
-  <button id="search-toggle" class="navbar-search-mobile" aria-label="Open search" type="button">
-    <span aria-hidden="true">🔍</span>
-  </button>
+    <div class="search-backdrop" data-search-close></div>
+    <div id="search-surface" class="search-surface">
+      <form class="search-form" role="search" action="#" method="get" accept-charset="utf-8">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input id="search-field" role="combobox" aria-label="Search"
+               aria-autocomplete="list" aria-controls="search-results"
+               type="text" name="search" placeholder="Search (/) for a class, method..."
+               spellcheck="false" autocomplete="off"
+               title="Type to search, Up and Down to navigate, Enter to load">
+        <button type="button" class="search-close" aria-label="Close search" data-search-close>
+          <span aria-hidden="true">esc</span>
+        </button>
+      </form>
+
+      <div class="search-body">
+        <ul id="search-results" aria-label="Search Results"
+            aria-busy="false" aria-expanded="false"
+            aria-atomic="false" class="initially-hidden search-results"></ul>
+        <div class="search-empty">
+          <p>No recent searches</p>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Theme toggle button -->
   <button id="theme-toggle" class="theme-toggle" aria-label="Switch to dark mode" type="button">
@@ -337,39 +359,12 @@
   </button>
 </header>
 
-<!-- Search Modal (Mobile) -->
-<div id="search-modal" class="search-modal" hidden aria-modal="true" role="dialog" aria-label="Search">
-  <div class="search-modal-backdrop"></div>
-  <div class="search-modal-content">
-    <div class="search-modal-header">
-      <form class="search-modal-form" action="#" method="get" accept-charset="utf-8">
-        <span class="search-modal-icon" aria-hidden="true">🔍</span>
-        <input id="search-field-mobile" role="combobox" aria-label="Search"
-               aria-autocomplete="list" aria-controls="search-results-mobile"
-               type="text" name="search" placeholder="Search documentation"
-               spellcheck="false" autocomplete="off">
-        <button type="button" class="search-modal-close" aria-label="Close search" id="search-modal-close">
-          <span aria-hidden="true">esc</span>
-        </button>
-      </form>
-    </div>
-    <div class="search-modal-body">
-      <ul id="search-results-mobile" aria-label="Search Results"
-          aria-busy="false" aria-expanded="false"
-          aria-atomic="false" class="search-results search-modal-results initially-hidden"></ul>
-      <div class="search-modal-empty">
-        <p>No recent searches</p>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div id="navigation-toggle" role="button" tabindex="0" aria-label="Toggle sidebar" aria-expanded="true" aria-controls="navigation">
+<div id="sidebar-navigation-toggle" role="button" tabindex="0" aria-label="Toggle sidebar" aria-expanded="false" aria-controls="sidebar-navigation">
   <span aria-hidden="true">&#9776;</span>
 </div>
 
 
-<nav id="navigation" role="navigation" hidden>
+<nav id="sidebar-navigation" role="navigation" hidden>
   
 
 
@@ -439,15 +434,6 @@
             <li>
               <a href="../LICENSE.html">
                 LICENSE
-              </a>
-            </li>
-
-
-
-
-            <li>
-              <a href="../README_md.html">
-                README
               </a>
             </li>
 
@@ -597,13 +583,13 @@
       </span>
     </summary>
 
-    <ul class="link-list nav-list"><li><code><a href="../CSVTableAdapter.html">CSVTableAdapter</a></code></li><li><details><summary><code><a href="../DuckDB.html">DuckDB</a></code></summary><ul class="link-list nav-list"><li><code><a href="../DuckDB/AggregateFunction.html">AggregateFunction</a></code></li><li><code><a href="../DuckDB/AggregateFunctionSet.html">AggregateFunctionSet</a></code></li><li><code><a href="../DuckDB/Appender.html">Appender</a></code></li><li><code><a href="../DuckDB/ArrowArrayStream.html">ArrowArrayStream</a></code></li><li><code><a href="../DuckDB/ArrowConvertedSchema.html">ArrowConvertedSchema</a></code></li><li><code><a href="../DuckDB/Blob.html">Blob</a></code></li><li><code><a href="../DuckDB/Casting.html">Casting</a></code></li><li><code><a href="../DuckDB/ClientContext.html">ClientContext</a></code></li><li><code><a href="../DuckDB/Column.html">Column</a></code></li><li><code><a href="../DuckDB/Config.html">Config</a></code></li><li><code><a href="../DuckDB/Connection.html">Connection</a></code></li><li><code><a href="../DuckDB/DataChunk.html">DataChunk</a></code></li><li><code><a href="../DuckDB/Database.html">Database</a></code></li><li><code><a href="../DuckDB/Error.html">Error</a></code></li><li><code><a href="../DuckDB/Expression.html">Expression</a></code></li><li><code><a href="../DuckDB/ExtractedStatements.html">ExtractedStatements</a></code></li><li><code><a href="../DuckDB/FunctionTypeValidation.html">FunctionTypeValidation</a></code></li><li><code><a href="../DuckDB/Infinity.html">Infinity</a></code></li><li><code><a href="../DuckDB/InstanceCache.html">InstanceCache</a></code></li><li><code><a href="../DuckDB/Interval.html">Interval</a></code></li><li><code><a href="../DuckDB/LogicalType.html">LogicalType</a></code></li><li><code><a href="../DuckDB/MemoryHelper.html">MemoryHelper</a></code></li><li><code><a href="../DuckDB/PendingResult.html">PendingResult</a></code></li><li><code><a href="../DuckDB/PreparedStatement.html">PreparedStatement</a></code></li><li><code><a href="../DuckDB/Result.html">Result</a></code></li><li><code><a href="../DuckDB/ScalarFunction.html">ScalarFunction</a></code></li><li><code><a href="../DuckDB/ScalarFunctionSet.html">ScalarFunctionSet</a></code></li><li><code><a href="../DuckDB/TableDescription.html">TableDescription</a></code></li><li><details><summary><code><a href="../DuckDB/TableFunction.html">TableFunction</a></code></summary><ul class="link-list nav-list"><li><code><a href="../DuckDB/TableFunction/FunctionInfo.html">FunctionInfo</a></code></li><li><code><a href="../DuckDB/TableFunction/InitInfo.html">InitInfo</a></code></li></ul></details></li><li><code><a href="../DuckDB/TableNameParser.html">TableNameParser</a></code></li><li><code><a href="../DuckDB/Value.html">Value</a></code></li><li><code><a href="../DuckDB/Vector.html">Vector</a></code></li></ul></details></li><li><code><a href="../Object.html">Object</a></code></li><li><code><a href="../PolarsDataFrameBatchTableAdapter.html">PolarsDataFrameBatchTableAdapter</a></code></li><li><code><a href="../PolarsDataFrameOptimizedTableAdapter.html">PolarsDataFrameOptimizedTableAdapter</a></code></li><li><code><a href="../PolarsDataFrameTableAdapter.html">PolarsDataFrameTableAdapter</a></code></li></ul>
+    <ul id="namespace-navigation" class="link-list nav-list"></ul>
   </details>
 </div>
 
 </nav>
 
-<main role="main" aria-labelledby="class-DuckDB::LogicalType">
+<main role="main" aria-labelledby="class-duckdb-logicaltype">
   
   
     <ol role="navigation" aria-label="Breadcrumb navigation" class="breadcrumb">
@@ -623,8 +609,12 @@
     </ol>
   
 
-  <h1 id="class-DuckDB::LogicalType" class="anchor-link class">
-    class DuckDB::LogicalType
+
+  <span id="class-DuckDB::LogicalType" class="legacy-anchor"></span>
+
+  <h1 id="class-duckdb-logicaltype" class="anchor-link class page-title">
+    <span class="page-title-kind">class</span>
+    <span class="page-title-name">DuckDB::LogicalType</span>
   </h1>
 
   <section class="description">
@@ -632,7 +622,10 @@
   </section>
 
 
-  <section id="5Buntitled-5D" class="documentation-section anchor-link">
+
+  <span id="5Buntitled-5D" class="legacy-anchor"></span>
+
+  <section class="documentation-section anchor-link">
 
 
 
@@ -645,33 +638,42 @@
 
 
 
-     <section id="public-class-5Buntitled-5D-method-details" class="method-section anchor-link">
+     <section id="public-class-untitled-method-details" class="method-section anchor-link">
        <header>
-         <h3 id="public-class-methods"><a href="#public-class-methods">Public Class Methods</a></h3>
+
+         <h2 id="public-class-untitled-methods"><a href="#public-class-untitled-methods">Public Class Methods</a></h2>
+
        </header>
 
 
       <div id="method-c-create_array" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-c-create_array" title="Link to this method">
-                <span class="method-name">create_array</span>
-                <span class="method-args">(type, size)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-c-create_array" title="Link to this method">
+                  <span class="method-name">create_array</span>
+                  <span class="method-args">(type, size)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="create_array-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/logical_type.rb, line 83</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">create_array</span>(<span class="ruby-identifier">type</span>, <span class="ruby-identifier">size</span>)
+          <div class="method-source-code" id="method-c-create_array-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/logical_type.rb, line 83</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">create_array</span>(<span class="ruby-identifier">type</span>, <span class="ruby-identifier">size</span>)
   <span class="ruby-identifier">_create_array_type</span>(<span class="ruby-constant">LogicalType</span>.<span class="ruby-identifier">resolve</span>(<span class="ruby-identifier">type</span>), <span class="ruby-identifier">size</span>)
 <span class="ruby-keyword">end</span></pre>
           </div>
@@ -685,9 +687,9 @@
 
 <p>The <code>type</code> argument can be a symbol or a <a href="LogicalType.html"><code>DuckDB::LogicalType</code></a> instance. The <code>size</code> argument specifies the fixed size of the array.</p>
 
-<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;duckdb&#39;</span>
+<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;</span><span class="ruby-string">duckdb</span><span class="ruby-string">&#39;</span>
 
-<span class="ruby-identifier">array_type</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">LogicalType</span>.<span class="ruby-identifier">create_array</span>(<span class="ruby-value">:integer</span>, <span class="ruby-value">3</span>)
+<span class="ruby-identifier">array_type</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">LogicalType</span>.<span class="ruby-identifier">create_array</span>(<span class="ruby-value">:</span><span class="ruby-value">integer</span>, <span class="ruby-value">3</span>)
 <span class="ruby-identifier">array_type</span>.<span class="ruby-identifier">type</span> <span class="ruby-comment">#=&gt; :array</span>
 <span class="ruby-identifier">array_type</span>.<span class="ruby-identifier">child_type</span>.<span class="ruby-identifier">type</span> <span class="ruby-comment">#=&gt; :integer</span>
 <span class="ruby-identifier">array_type</span>.<span class="ruby-identifier">size</span> <span class="ruby-comment">#=&gt; 3</span>
@@ -705,27 +707,34 @@
 
       <div id="method-c-create_decimal" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-c-create_decimal" title="Link to this method">
-                <span class="method-name">create_decimal</span>
-                <span class="method-args">(width, scale)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-c-create_decimal" title="Link to this method">
+                  <span class="method-name">create_decimal</span>
+                  <span class="method-args">(width, scale)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="create_decimal-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/logical_type.rb, line 184</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">create_decimal</span>(<span class="ruby-identifier">width</span>, <span class="ruby-identifier">scale</span>)
-  <span class="ruby-identifier">raise</span> <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Error</span>, <span class="ruby-string">&#39;width must be between 1 and 38&#39;</span> <span class="ruby-keyword">unless</span> <span class="ruby-constant">Converter</span><span class="ruby-operator">::</span><span class="ruby-constant">RANGE_DECIMAL_WIDTH</span>.<span class="ruby-identifier">cover?</span>(<span class="ruby-identifier">width</span>)
-  <span class="ruby-identifier">raise</span> <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Error</span>, <span class="ruby-node">&quot;scale must be between 0 and width(#{width})&quot;</span> <span class="ruby-keyword">unless</span> (<span class="ruby-value">0</span><span class="ruby-operator">..</span><span class="ruby-identifier">width</span>).<span class="ruby-identifier">cover?</span>(<span class="ruby-identifier">scale</span>)
+          <div class="method-source-code" id="method-c-create_decimal-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/logical_type.rb, line 184</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">create_decimal</span>(<span class="ruby-identifier">width</span>, <span class="ruby-identifier">scale</span>)
+  <span class="ruby-identifier">raise</span> <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Error</span>, <span class="ruby-string">&#39;</span><span class="ruby-string">width must be between 1 and 38</span><span class="ruby-string">&#39;</span> <span class="ruby-keyword">unless</span> <span class="ruby-constant">Converter</span><span class="ruby-operator">::</span><span class="ruby-constant">RANGE_DECIMAL_WIDTH</span>.<span class="ruby-identifier">cover?</span>(<span class="ruby-identifier">width</span>)
+  <span class="ruby-identifier">raise</span> <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Error</span>, <span class="ruby-string">&quot;</span><span class="ruby-string">scale must be between 0 and width(</span><span class="ruby-string">#{</span><span class="ruby-identifier">width</span><span class="ruby-string">}</span><span class="ruby-string">)</span><span class="ruby-string">&quot;</span> <span class="ruby-keyword">unless</span> (<span class="ruby-value">0</span>..<span class="ruby-identifier">width</span>).<span class="ruby-identifier">cover?</span>(<span class="ruby-identifier">scale</span>)
 
   <span class="ruby-identifier">_create_decimal_type</span>(<span class="ruby-identifier">width</span>, <span class="ruby-identifier">scale</span>)
 <span class="ruby-keyword">end</span></pre>
@@ -738,7 +747,7 @@
 
           <p>Creates a decimal logical type with the given width and scale.</p>
 
-<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;duckdb&#39;</span>
+<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;</span><span class="ruby-string">duckdb</span><span class="ruby-string">&#39;</span>
 
 <span class="ruby-identifier">decimal_type</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">LogicalType</span>.<span class="ruby-identifier">create_decimal</span>(<span class="ruby-value">18</span>, <span class="ruby-value">3</span>)
 <span class="ruby-identifier">decimal_type</span>.<span class="ruby-identifier">type</span> <span class="ruby-comment">#=&gt; :decimal</span>
@@ -758,29 +767,36 @@
 
       <div id="method-c-create_enum" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-c-create_enum" title="Link to this method">
-                <span class="method-name">create_enum</span>
-                <span class="method-args">(*members)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-c-create_enum" title="Link to this method">
+                  <span class="method-name">create_enum</span>
+                  <span class="method-args">(*members)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="create_enum-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/logical_type.rb, line 167</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">create_enum</span>(<span class="ruby-operator">*</span><span class="ruby-identifier">members</span>)
+          <div class="method-source-code" id="method-c-create_enum-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/logical_type.rb, line 167</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">create_enum</span>(<span class="ruby-operator">*</span><span class="ruby-identifier">members</span>)
   <span class="ruby-comment"># Validate copies of the bytes, and pass those copies, so a caller&#39;s String can&#39;t change in between.</span>
-  <span class="ruby-identifier">members</span> = <span class="ruby-identifier">members</span>.<span class="ruby-identifier">map</span> { <span class="ruby-operator">|</span><span class="ruby-identifier">member</span><span class="ruby-operator">|</span> <span class="ruby-constant">String</span>.<span class="ruby-identifier">new</span>(<span class="ruby-identifier">member</span>.<span class="ruby-identifier">to_s</span>, <span class="ruby-value">encoding:</span> <span class="ruby-constant">Encoding</span><span class="ruby-operator">::</span><span class="ruby-constant">UTF_8</span>) }
+  <span class="ruby-identifier">members</span> = <span class="ruby-identifier">members</span>.<span class="ruby-identifier">map</span> { <span class="ruby-operator">|</span><span class="ruby-identifier">member</span><span class="ruby-operator">|</span> <span class="ruby-constant">String</span>.<span class="ruby-identifier">new</span>(<span class="ruby-identifier">member</span>.<span class="ruby-identifier">to_s</span>, <span class="ruby-value">encoding</span><span class="ruby-value">:</span> <span class="ruby-constant">Encoding</span><span class="ruby-operator">::</span><span class="ruby-constant">UTF_8</span>) }
   <span class="ruby-identifier">invalid</span> = <span class="ruby-identifier">members</span>.<span class="ruby-identifier">find</span> { <span class="ruby-operator">|</span><span class="ruby-identifier">member</span><span class="ruby-operator">|</span> <span class="ruby-operator">!</span><span class="ruby-identifier">member</span>.<span class="ruby-identifier">valid_encoding?</span> }
-  <span class="ruby-identifier">raise</span> <span class="ruby-constant">ArgumentError</span>, <span class="ruby-node">&quot;enum member is not valid UTF-8: #{invalid.inspect}&quot;</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">invalid</span>
+  <span class="ruby-identifier">raise</span> <span class="ruby-constant">ArgumentError</span>, <span class="ruby-string">&quot;</span><span class="ruby-string">enum member is not valid UTF-8: </span><span class="ruby-string">#{</span><span class="ruby-identifier">invalid</span>.<span class="ruby-identifier">inspect</span><span class="ruby-string">}</span><span class="ruby-string">&quot;</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">invalid</span>
 
   <span class="ruby-identifier">_create_enum_type</span>(<span class="ruby-identifier">members</span>)
 <span class="ruby-keyword">end</span></pre>
@@ -795,9 +811,9 @@
 
 <p>Each member must be a String representing an enum member.</p>
 
-<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;duckdb&#39;</span>
+<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;</span><span class="ruby-string">duckdb</span><span class="ruby-string">&#39;</span>
 
-<span class="ruby-identifier">enum_type</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">LogicalType</span>.<span class="ruby-identifier">create_enum</span>(<span class="ruby-string">&#39;happy&#39;</span>, <span class="ruby-string">&#39;sad&#39;</span>, <span class="ruby-string">&#39;neutral&#39;</span>)
+<span class="ruby-identifier">enum_type</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">LogicalType</span>.<span class="ruby-identifier">create_enum</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">happy</span><span class="ruby-string">&#39;</span>, <span class="ruby-string">&#39;</span><span class="ruby-string">sad</span><span class="ruby-string">&#39;</span>, <span class="ruby-string">&#39;</span><span class="ruby-string">neutral</span><span class="ruby-string">&#39;</span>)
 <span class="ruby-identifier">enum_type</span>.<span class="ruby-identifier">type</span> <span class="ruby-comment">#=&gt; :enum</span>
 <span class="ruby-identifier">enum_type</span>.<span class="ruby-identifier">dictionary_size</span> <span class="ruby-comment">#=&gt; 3</span>
 <span class="ruby-identifier">enum_type</span>.<span class="ruby-identifier">dictionary_value_at</span>(<span class="ruby-value">0</span>) <span class="ruby-comment">#=&gt; &quot;happy&quot;</span>
@@ -821,25 +837,32 @@ doesn&#39;t catch (a DuckDB bug).</pre>
 
       <div id="method-c-create_list" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-c-create_list" title="Link to this method">
-                <span class="method-name">create_list</span>
-                <span class="method-args">(type)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-c-create_list" title="Link to this method">
+                  <span class="method-name">create_list</span>
+                  <span class="method-args">(type)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="create_list-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/logical_type.rb, line 99</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">create_list</span>(<span class="ruby-identifier">type</span>)
+          <div class="method-source-code" id="method-c-create_list-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/logical_type.rb, line 99</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">create_list</span>(<span class="ruby-identifier">type</span>)
   <span class="ruby-identifier">_create_list_type</span>(<span class="ruby-constant">LogicalType</span>.<span class="ruby-identifier">resolve</span>(<span class="ruby-identifier">type</span>))
 <span class="ruby-keyword">end</span></pre>
           </div>
@@ -853,9 +876,9 @@ doesn&#39;t catch (a DuckDB bug).</pre>
 
 <p>The <code>type</code> argument can be a symbol or a <a href="LogicalType.html"><code>DuckDB::LogicalType</code></a> instance.</p>
 
-<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;duckdb&#39;</span>
+<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;</span><span class="ruby-string">duckdb</span><span class="ruby-string">&#39;</span>
 
-<span class="ruby-identifier">list_type</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">LogicalType</span>.<span class="ruby-identifier">create_list</span>(<span class="ruby-value">:integer</span>)
+<span class="ruby-identifier">list_type</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">LogicalType</span>.<span class="ruby-identifier">create_list</span>(<span class="ruby-value">:</span><span class="ruby-value">integer</span>)
 <span class="ruby-identifier">list_type</span>.<span class="ruby-identifier">type</span> <span class="ruby-comment">#=&gt; :list</span>
 <span class="ruby-identifier">list_type</span>.<span class="ruby-identifier">child_type</span>.<span class="ruby-identifier">type</span> <span class="ruby-comment">#=&gt; :integer</span>
 
@@ -875,25 +898,32 @@ doesn&#39;t catch (a DuckDB bug).</pre>
 
       <div id="method-c-create_map" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-c-create_map" title="Link to this method">
-                <span class="method-name">create_map</span>
-                <span class="method-args">(key_type, value_type)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-c-create_map" title="Link to this method">
+                  <span class="method-name">create_map</span>
+                  <span class="method-args">(key_type, value_type)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="create_map-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/logical_type.rb, line 114</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">create_map</span>(<span class="ruby-identifier">key_type</span>, <span class="ruby-identifier">value_type</span>)
+          <div class="method-source-code" id="method-c-create_map-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/logical_type.rb, line 114</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">create_map</span>(<span class="ruby-identifier">key_type</span>, <span class="ruby-identifier">value_type</span>)
   <span class="ruby-identifier">_create_map_type</span>(<span class="ruby-constant">LogicalType</span>.<span class="ruby-identifier">resolve</span>(<span class="ruby-identifier">key_type</span>), <span class="ruby-constant">LogicalType</span>.<span class="ruby-identifier">resolve</span>(<span class="ruby-identifier">value_type</span>))
 <span class="ruby-keyword">end</span></pre>
           </div>
@@ -907,9 +937,9 @@ doesn&#39;t catch (a DuckDB bug).</pre>
 
 <p>The <a href="LogicalType.html#method-i-key_type"><code>key_type</code></a> and <a href="LogicalType.html#method-i-value_type"><code>value_type</code></a> arguments can be symbols or <a href="LogicalType.html"><code>DuckDB::LogicalType</code></a> instances.</p>
 
-<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;duckdb&#39;</span>
+<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;</span><span class="ruby-string">duckdb</span><span class="ruby-string">&#39;</span>
 
-<span class="ruby-identifier">map_type</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">LogicalType</span>.<span class="ruby-identifier">create_map</span>(<span class="ruby-value">:integer</span>, <span class="ruby-value">:varchar</span>)
+<span class="ruby-identifier">map_type</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">LogicalType</span>.<span class="ruby-identifier">create_map</span>(<span class="ruby-value">:</span><span class="ruby-value">integer</span>, <span class="ruby-value">:</span><span class="ruby-value">varchar</span>)
 <span class="ruby-identifier">map_type</span>.<span class="ruby-identifier">type</span> <span class="ruby-comment">#=&gt; :map</span>
 <span class="ruby-identifier">map_type</span>.<span class="ruby-identifier">key_type</span>.<span class="ruby-identifier">type</span> <span class="ruby-comment">#=&gt; :integer</span>
 <span class="ruby-identifier">map_type</span>.<span class="ruby-identifier">value_type</span>.<span class="ruby-identifier">type</span> <span class="ruby-comment">#=&gt; :varchar</span>
@@ -927,25 +957,32 @@ doesn&#39;t catch (a DuckDB bug).</pre>
 
       <div id="method-c-create_struct" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-c-create_struct" title="Link to this method">
-                <span class="method-name">create_struct</span>
-                <span class="method-args">(**members)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-c-create_struct" title="Link to this method">
+                  <span class="method-name">create_struct</span>
+                  <span class="method-args">(**members)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="create_struct-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/logical_type.rb, line 147</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">create_struct</span>(<span class="ruby-operator">**</span><span class="ruby-identifier">members</span>)
+          <div class="method-source-code" id="method-c-create_struct-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/logical_type.rb, line 147</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">create_struct</span>(<span class="ruby-operator">**</span><span class="ruby-identifier">members</span>)
   <span class="ruby-identifier">resolved</span> = <span class="ruby-identifier">members</span>.<span class="ruby-identifier">transform_values</span> { <span class="ruby-operator">|</span><span class="ruby-identifier">v</span><span class="ruby-operator">|</span> <span class="ruby-constant">LogicalType</span>.<span class="ruby-identifier">resolve</span>(<span class="ruby-identifier">v</span>) }
   <span class="ruby-identifier">_create_struct_type</span>(<span class="ruby-identifier">resolved</span>)
 <span class="ruby-keyword">end</span></pre>
@@ -960,9 +997,9 @@ doesn&#39;t catch (a DuckDB bug).</pre>
 
 <p>The keyword arguments map member names to types. Each type can be a symbol or a <a href="LogicalType.html"><code>DuckDB::LogicalType</code></a> instance.</p>
 
-<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;duckdb&#39;</span>
+<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;</span><span class="ruby-string">duckdb</span><span class="ruby-string">&#39;</span>
 
-<span class="ruby-identifier">struct_type</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">LogicalType</span>.<span class="ruby-identifier">create_struct</span>(<span class="ruby-value">name:</span> <span class="ruby-value">:varchar</span>, <span class="ruby-value">age:</span> <span class="ruby-value">:integer</span>)
+<span class="ruby-identifier">struct_type</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">LogicalType</span>.<span class="ruby-identifier">create_struct</span>(<span class="ruby-value">name</span><span class="ruby-value">:</span> <span class="ruby-value">:</span><span class="ruby-value">varchar</span>, <span class="ruby-value">age</span><span class="ruby-value">:</span> <span class="ruby-value">:</span><span class="ruby-value">integer</span>)
 <span class="ruby-identifier">struct_type</span>.<span class="ruby-identifier">type</span> <span class="ruby-comment">#=&gt; :struct</span>
 <span class="ruby-identifier">struct_type</span>.<span class="ruby-identifier">child_count</span> <span class="ruby-comment">#=&gt; 2</span>
 <span class="ruby-identifier">struct_type</span>.<span class="ruby-identifier">child_name_at</span>(<span class="ruby-value">0</span>) <span class="ruby-comment">#=&gt; &quot;name&quot;</span>
@@ -981,25 +1018,32 @@ doesn&#39;t catch (a DuckDB bug).</pre>
 
       <div id="method-c-create_union" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-c-create_union" title="Link to this method">
-                <span class="method-name">create_union</span>
-                <span class="method-args">(**members)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-c-create_union" title="Link to this method">
+                  <span class="method-name">create_union</span>
+                  <span class="method-args">(**members)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="create_union-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/logical_type.rb, line 130</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">create_union</span>(<span class="ruby-operator">**</span><span class="ruby-identifier">members</span>)
+          <div class="method-source-code" id="method-c-create_union-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/logical_type.rb, line 130</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">create_union</span>(<span class="ruby-operator">**</span><span class="ruby-identifier">members</span>)
   <span class="ruby-identifier">resolved</span> = <span class="ruby-identifier">members</span>.<span class="ruby-identifier">transform_values</span> { <span class="ruby-operator">|</span><span class="ruby-identifier">v</span><span class="ruby-operator">|</span> <span class="ruby-constant">LogicalType</span>.<span class="ruby-identifier">resolve</span>(<span class="ruby-identifier">v</span>) }
   <span class="ruby-identifier">_create_union_type</span>(<span class="ruby-identifier">resolved</span>)
 <span class="ruby-keyword">end</span></pre>
@@ -1014,9 +1058,9 @@ doesn&#39;t catch (a DuckDB bug).</pre>
 
 <p>The keyword arguments map member names to types. Each type can be a symbol or a <a href="LogicalType.html"><code>DuckDB::LogicalType</code></a> instance.</p>
 
-<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;duckdb&#39;</span>
+<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;</span><span class="ruby-string">duckdb</span><span class="ruby-string">&#39;</span>
 
-<span class="ruby-identifier">union_type</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">LogicalType</span>.<span class="ruby-identifier">create_union</span>(<span class="ruby-value">num:</span> <span class="ruby-value">:integer</span>, <span class="ruby-value">str:</span> <span class="ruby-value">:varchar</span>)
+<span class="ruby-identifier">union_type</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">LogicalType</span>.<span class="ruby-identifier">create_union</span>(<span class="ruby-value">num</span><span class="ruby-value">:</span> <span class="ruby-value">:</span><span class="ruby-value">integer</span>, <span class="ruby-value">str</span><span class="ruby-value">:</span> <span class="ruby-value">:</span><span class="ruby-value">varchar</span>)
 <span class="ruby-identifier">union_type</span>.<span class="ruby-identifier">type</span> <span class="ruby-comment">#=&gt; :union</span>
 <span class="ruby-identifier">union_type</span>.<span class="ruby-identifier">member_count</span> <span class="ruby-comment">#=&gt; 2</span>
 <span class="ruby-identifier">union_type</span>.<span class="ruby-identifier">member_name_at</span>(<span class="ruby-value">0</span>) <span class="ruby-comment">#=&gt; &quot;num&quot;</span>
@@ -1035,24 +1079,31 @@ doesn&#39;t catch (a DuckDB bug).</pre>
 
       <div id="method-c-new" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-c-new" title="Link to this method">
-                <span class="method-name">new</span>
-                <span class="method-args">(p1)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-c-new" title="Link to this method">
+                  <span class="method-name">new</span>
+                  <span class="method-args">(p1)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="new-source">
-            <pre class="c" data-language="c">static VALUE logical_type_initialize(VALUE self, VALUE type_id_arg) {
+          <div class="method-source-code" id="method-c-new-source">
+            <pre class="c">static VALUE logical_type_initialize(VALUE self, VALUE type_id_arg) {
     rubyDuckDBLogicalType *ctx;
     duckdb_type type = (duckdb_type)NUM2INT(type_id_arg);
     duckdb_logical_type new_logical_type;
@@ -1097,28 +1148,35 @@ doesn&#39;t catch (a DuckDB bug).</pre>
 
       <div id="method-c-resolve" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-c-resolve" title="Link to this method">
-                <span class="method-name">resolve</span>
-                <span class="method-args">(symbol)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-c-resolve" title="Link to this method">
+                  <span class="method-name">resolve</span>
+                  <span class="method-args">(symbol)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="resolve-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/logical_type.rb, line 62</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">resolve</span>(<span class="ruby-identifier">symbol</span>)
+          <div class="method-source-code" id="method-c-resolve-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/logical_type.rb, line 62</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">resolve</span>(<span class="ruby-identifier">symbol</span>)
   <span class="ruby-keyword">return</span> <span class="ruby-identifier">symbol</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">symbol</span>.<span class="ruby-identifier">is_a?</span>(<span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">LogicalType</span>)
 
-  <span class="ruby-identifier">raise_resolve_error</span>(<span class="ruby-identifier">symbol</span>) <span class="ruby-keyword">unless</span> <span class="ruby-identifier">symbol</span>.<span class="ruby-identifier">respond_to?</span>(<span class="ruby-value">:upcase</span>)
+  <span class="ruby-identifier">raise_resolve_error</span>(<span class="ruby-identifier">symbol</span>) <span class="ruby-keyword">unless</span> <span class="ruby-identifier">symbol</span>.<span class="ruby-identifier">respond_to?</span>(<span class="ruby-value">:</span><span class="ruby-value">upcase</span>)
 
   <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">LogicalType</span>.<span class="ruby-identifier">const_get</span>(<span class="ruby-identifier">symbol</span>.<span class="ruby-identifier">upcase</span>)
 <span class="ruby-keyword">rescue</span> <span class="ruby-constant">NameError</span>
@@ -1151,23 +1209,31 @@ doesn&#39;t catch (a DuckDB bug).</pre>
 
 
 
-     <section id="public-instance-5Buntitled-5D-method-details" class="method-section anchor-link">
+     <section id="public-instance-untitled-method-details" class="method-section anchor-link">
        <header>
-         <h3 id="public-instance-methods"><a href="#public-instance-methods">Public Instance Methods</a></h3>
+
+         <h2 id="public-instance-untitled-methods"><a href="#public-instance-untitled-methods">Public Instance Methods</a></h2>
+
        </header>
 
 
       <div id="method-i-alias" class="method-detail anchor-link method-alias">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-i-alias" title="Link to this method">
-                  <span class="method-callseq">
-                    logical_type.alias &rarr; String
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-i-alias" title="Link to this method">
+                    <span class="method-callseq">
+                      logical_type.alias &rarr; String
+                    </span>
+                  </a>
+                </div>
+
+
+
+
+          </div>
 
 
         </div>
@@ -1196,15 +1262,21 @@ doesn&#39;t catch (a DuckDB bug).</pre>
 
       <div id="method-i-alias-3D" class="method-detail anchor-link method-alias">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-i-alias-3D" title="Link to this method">
-                  <span class="method-callseq">
-                    logical_type.alias(alias) &rarr; String
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-i-alias-3D" title="Link to this method">
+                    <span class="method-callseq">
+                      logical_type.alias(alias) &rarr; String
+                    </span>
+                  </a>
+                </div>
+
+
+
+
+          </div>
 
 
         </div>
@@ -1233,27 +1305,34 @@ doesn&#39;t catch (a DuckDB bug).</pre>
 
       <div id="method-i-child_count" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-i-child_count" title="Link to this method">
-                  <span class="method-callseq">
-                    logical_type.child_count &rarr; Integer
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-i-child_count" title="Link to this method">
+                    <span class="method-callseq">
+                      logical_type.child_count &rarr; Integer
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="child_count-source">
-            <pre class="c" data-language="c">static VALUE logical_type_child_count(VALUE self) {
+          <div class="method-source-code" id="method-i-child_count-source">
+            <pre class="c">static VALUE logical_type_child_count(VALUE self) {
     return INT2FIX(duckdb_struct_type_child_count(logical_type_of(self)));
 }</pre>
           </div>
@@ -1277,27 +1356,34 @@ doesn&#39;t catch (a DuckDB bug).</pre>
 
       <div id="method-i-child_name_at" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-i-child_name_at" title="Link to this method">
-                  <span class="method-callseq">
-                    logical_type.child_name(index) &rarr; String
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-i-child_name_at" title="Link to this method">
+                    <span class="method-callseq">
+                      logical_type.child_name(index) &rarr; String
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="child_name_at-source">
-            <pre class="c" data-language="c">static VALUE logical_type_child_name_at(VALUE self, VALUE cidx) {
+          <div class="method-source-code" id="method-i-child_name_at-source">
+            <pre class="c">static VALUE logical_type_child_name_at(VALUE self, VALUE cidx) {
     return string_at(self, cidx, duckdb_struct_type_child_name, &quot;fail to get name of %llu child&quot;);
 }</pre>
           </div>
@@ -1321,27 +1407,34 @@ doesn&#39;t catch (a DuckDB bug).</pre>
 
       <div id="method-i-child_type" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-i-child_type" title="Link to this method">
-                  <span class="method-callseq">
-                    logical_type.child_type &rarr; DuckDB::LogicalType
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-i-child_type" title="Link to this method">
+                    <span class="method-callseq">
+                      logical_type.child_type &rarr; DuckDB::LogicalType
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="child_type-source">
-            <pre class="c" data-language="c">static VALUE logical_type_child_type(VALUE self) {
+          <div class="method-source-code" id="method-i-child_type-source">
+            <pre class="c">static VALUE logical_type_child_type(VALUE self) {
     duckdb_type type_id;
     duckdb_logical_type child_logical_type;
     duckdb_logical_type lt = logical_type_of(self);
@@ -1385,27 +1478,34 @@ doesn&#39;t catch (a DuckDB bug).</pre>
 
       <div id="method-i-child_type_at" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-i-child_type_at" title="Link to this method">
-                  <span class="method-callseq">
-                    logical_type.child_type_at(index) &rarr; DuckDB::LogicalType
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-i-child_type_at" title="Link to this method">
+                    <span class="method-callseq">
+                      logical_type.child_type_at(index) &rarr; DuckDB::LogicalType
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="child_type_at-source">
-            <pre class="c" data-language="c">static VALUE logical_type_child_type_at(VALUE self, VALUE cidx) {
+          <div class="method-source-code" id="method-i-child_type_at-source">
+            <pre class="c">static VALUE logical_type_child_type_at(VALUE self, VALUE cidx) {
     return logical_type_at(self, cidx, duckdb_struct_type_child_type, &quot;Failed to get the struct child type at index %llu&quot;);
 }</pre>
           </div>
@@ -1429,27 +1529,34 @@ doesn&#39;t catch (a DuckDB bug).</pre>
 
       <div id="method-i-dictionary_size" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-i-dictionary_size" title="Link to this method">
-                  <span class="method-callseq">
-                    logical_type.dictionary_size &rarr; Integer
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-i-dictionary_size" title="Link to this method">
+                    <span class="method-callseq">
+                      logical_type.dictionary_size &rarr; Integer
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="dictionary_size-source">
-            <pre class="c" data-language="c">static VALUE logical_type_dictionary_size(VALUE self) {
+          <div class="method-source-code" id="method-i-dictionary_size-source">
+            <pre class="c">static VALUE logical_type_dictionary_size(VALUE self) {
     return INT2FIX(duckdb_enum_dictionary_size(logical_type_of(self)));
 }</pre>
           </div>
@@ -1473,27 +1580,34 @@ doesn&#39;t catch (a DuckDB bug).</pre>
 
       <div id="method-i-dictionary_value_at" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-i-dictionary_value_at" title="Link to this method">
-                  <span class="method-callseq">
-                    logical_type.dictionary_value_at(index) &rarr; String
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-i-dictionary_value_at" title="Link to this method">
+                    <span class="method-callseq">
+                      logical_type.dictionary_value_at(index) &rarr; String
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="dictionary_value_at-source">
-            <pre class="c" data-language="c">static VALUE logical_type_dictionary_value_at(VALUE self, VALUE didx) {
+          <div class="method-source-code" id="method-i-dictionary_value_at-source">
+            <pre class="c">static VALUE logical_type_dictionary_value_at(VALUE self, VALUE didx) {
     return string_at(self, didx, duckdb_enum_dictionary_value, &quot;fail to get dictionary value of %llu&quot;);
 }</pre>
           </div>
@@ -1517,25 +1631,32 @@ doesn&#39;t catch (a DuckDB bug).</pre>
 
       <div id="method-i-each_child_name" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-each_child_name" title="Link to this method">
-                <span class="method-name">each_child_name</span>
-                <span class="method-args">() { |child_name_at(i)| ... }</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-each_child_name" title="Link to this method">
+                  <span class="method-name">each_child_name</span>
+                  <span class="method-args">() { |child_name_at(i)| ... }</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="each_child_name-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/logical_type.rb, line 291</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">each_child_name</span>
+          <div class="method-source-code" id="method-i-each_child_name-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/logical_type.rb, line 291</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">each_child_name</span>
   <span class="ruby-keyword">return</span> <span class="ruby-identifier">to_enum</span>(<span class="ruby-identifier">__method__</span>) { <span class="ruby-identifier">child_count</span> } <span class="ruby-keyword">unless</span> <span class="ruby-identifier">block_given?</span>
 
   <span class="ruby-identifier">child_count</span>.<span class="ruby-identifier">times</span> <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">i</span><span class="ruby-operator">|</span>
@@ -1554,7 +1675,7 @@ doesn&#39;t catch (a DuckDB bug).</pre>
 <p>When a block is provided, this method yields each struct child name in order. It also returns the total number of children yielded.</p>
 
 <pre class="ruby"><span class="ruby-identifier">struct_logical_type</span>.<span class="ruby-identifier">each_child_name</span> <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">name</span><span class="ruby-operator">|</span>
-  <span class="ruby-identifier">puts</span> <span class="ruby-node">&quot;Struct child: #{name}&quot;</span>
+  <span class="ruby-identifier">puts</span> <span class="ruby-string">&quot;</span><span class="ruby-string">Struct child: </span><span class="ruby-string">#{</span><span class="ruby-identifier">name</span><span class="ruby-string">}</span><span class="ruby-string">&quot;</span>
 <span class="ruby-keyword">end</span>
 </pre>
 
@@ -1576,25 +1697,32 @@ doesn&#39;t catch (a DuckDB bug).</pre>
 
       <div id="method-i-each_child_type" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-each_child_type" title="Link to this method">
-                <span class="method-name">each_child_type</span>
-                <span class="method-args">() { |child_type_at(i)| ... }</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-each_child_type" title="Link to this method">
+                  <span class="method-name">each_child_type</span>
+                  <span class="method-args">() { |child_type_at(i)| ... }</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="each_child_type-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/logical_type.rb, line 313</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">each_child_type</span>
+          <div class="method-source-code" id="method-i-each_child_type-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/logical_type.rb, line 313</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">each_child_type</span>
   <span class="ruby-keyword">return</span> <span class="ruby-identifier">to_enum</span>(<span class="ruby-identifier">__method__</span>) { <span class="ruby-identifier">child_count</span> } <span class="ruby-keyword">unless</span> <span class="ruby-identifier">block_given?</span>
 
   <span class="ruby-identifier">child_count</span>.<span class="ruby-identifier">times</span> <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">i</span><span class="ruby-operator">|</span>
@@ -1613,13 +1741,13 @@ doesn&#39;t catch (a DuckDB bug).</pre>
 <p>When a block is provided, this method yields each struct child type in order. It also returns the total number of children yielded.</p>
 
 <pre class="ruby"><span class="ruby-identifier">struct_logical_type</span>.<span class="ruby-identifier">each_child_type</span> <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">logical_type</span><span class="ruby-operator">|</span>
-  <span class="ruby-identifier">puts</span> <span class="ruby-node">&quot;Struct child type: #{logical_type.type}&quot;</span>
+  <span class="ruby-identifier">puts</span> <span class="ruby-string">&quot;</span><span class="ruby-string">Struct child type: </span><span class="ruby-string">#{</span><span class="ruby-identifier">logical_type</span>.<span class="ruby-identifier">type</span><span class="ruby-string">}</span><span class="ruby-string">&quot;</span>
 <span class="ruby-keyword">end</span>
 </pre>
 
 <p>If no block is given, an Enumerator is returned, which can be used to retrieve all child logical types.</p>
 
-<pre class="ruby"><span class="ruby-identifier">types</span> = <span class="ruby-identifier">struct_logical_type</span>.<span class="ruby-identifier">each_child_type</span>.<span class="ruby-identifier">map</span>(<span class="ruby-operator">&amp;</span><span class="ruby-value">:type</span>)
+<pre class="ruby"><span class="ruby-identifier">types</span> = <span class="ruby-identifier">struct_logical_type</span>.<span class="ruby-identifier">each_child_type</span>.<span class="ruby-identifier">map</span>(<span class="ruby-operator">&amp;</span><span class="ruby-value">:</span><span class="ruby-value">type</span>)
 <span class="ruby-comment"># =&gt; [:integer, :varchar]</span>
 </pre>
 
@@ -1635,25 +1763,32 @@ doesn&#39;t catch (a DuckDB bug).</pre>
 
       <div id="method-i-each_dictionary_value" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-each_dictionary_value" title="Link to this method">
-                <span class="method-name">each_dictionary_value</span>
-                <span class="method-args">() { |dictionary_value_at(i)| ... }</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-each_dictionary_value" title="Link to this method">
+                  <span class="method-name">each_dictionary_value</span>
+                  <span class="method-args">() { |dictionary_value_at(i)| ... }</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="each_dictionary_value-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/logical_type.rb, line 335</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">each_dictionary_value</span>
+          <div class="method-source-code" id="method-i-each_dictionary_value-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/logical_type.rb, line 335</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">each_dictionary_value</span>
   <span class="ruby-keyword">return</span> <span class="ruby-identifier">to_enum</span>(<span class="ruby-identifier">__method__</span>) { <span class="ruby-identifier">dictionary_size</span> } <span class="ruby-keyword">unless</span> <span class="ruby-identifier">block_given?</span>
 
   <span class="ruby-identifier">dictionary_size</span>.<span class="ruby-identifier">times</span> <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">i</span><span class="ruby-operator">|</span>
@@ -1672,7 +1807,7 @@ doesn&#39;t catch (a DuckDB bug).</pre>
 <p>When a block is provided, this method yields each enum dictionary value in order. It also returns the total number of dictionary values yielded.</p>
 
 <pre class="ruby"><span class="ruby-identifier">enum_logical_type</span>.<span class="ruby-identifier">each_value</span> <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">value</span><span class="ruby-operator">|</span>
-  <span class="ruby-identifier">puts</span> <span class="ruby-node">&quot;Enum value: #{value}&quot;</span>
+  <span class="ruby-identifier">puts</span> <span class="ruby-string">&quot;</span><span class="ruby-string">Enum value: </span><span class="ruby-string">#{</span><span class="ruby-identifier">value</span><span class="ruby-string">}</span><span class="ruby-string">&quot;</span>
 <span class="ruby-keyword">end</span>
 </pre>
 
@@ -1694,25 +1829,32 @@ doesn&#39;t catch (a DuckDB bug).</pre>
 
       <div id="method-i-each_member_name" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-each_member_name" title="Link to this method">
-                <span class="method-name">each_member_name</span>
-                <span class="method-args">() { |member_name_at(i)| ... }</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-each_member_name" title="Link to this method">
+                  <span class="method-name">each_member_name</span>
+                  <span class="method-args">() { |member_name_at(i)| ... }</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="each_member_name-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/logical_type.rb, line 247</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">each_member_name</span>
+          <div class="method-source-code" id="method-i-each_member_name-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/logical_type.rb, line 247</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">each_member_name</span>
   <span class="ruby-keyword">return</span> <span class="ruby-identifier">to_enum</span>(<span class="ruby-identifier">__method__</span>) { <span class="ruby-identifier">member_count</span> } <span class="ruby-keyword">unless</span> <span class="ruby-identifier">block_given?</span>
 
   <span class="ruby-identifier">member_count</span>.<span class="ruby-identifier">times</span> <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">i</span><span class="ruby-operator">|</span>
@@ -1731,7 +1873,7 @@ doesn&#39;t catch (a DuckDB bug).</pre>
 <p>When a block is provided, this method yields each union member name in order. It also returns the total number of members yielded.</p>
 
 <pre class="ruby"><span class="ruby-identifier">union_logical_type</span>.<span class="ruby-identifier">each_member_name</span> <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">name</span><span class="ruby-operator">|</span>
-  <span class="ruby-identifier">puts</span> <span class="ruby-node">&quot;Union member: #{name}&quot;</span>
+  <span class="ruby-identifier">puts</span> <span class="ruby-string">&quot;</span><span class="ruby-string">Union member: </span><span class="ruby-string">#{</span><span class="ruby-identifier">name</span><span class="ruby-string">}</span><span class="ruby-string">&quot;</span>
 <span class="ruby-keyword">end</span>
 </pre>
 
@@ -1753,25 +1895,32 @@ doesn&#39;t catch (a DuckDB bug).</pre>
 
       <div id="method-i-each_member_type" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-each_member_type" title="Link to this method">
-                <span class="method-name">each_member_type</span>
-                <span class="method-args">() { |member_type_at(i)| ... }</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-each_member_type" title="Link to this method">
+                  <span class="method-name">each_member_type</span>
+                  <span class="method-args">() { |member_type_at(i)| ... }</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="each_member_type-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/logical_type.rb, line 269</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">each_member_type</span>
+          <div class="method-source-code" id="method-i-each_member_type-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/logical_type.rb, line 269</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">each_member_type</span>
   <span class="ruby-keyword">return</span> <span class="ruby-identifier">to_enum</span>(<span class="ruby-identifier">__method__</span>) { <span class="ruby-identifier">member_count</span> } <span class="ruby-keyword">unless</span> <span class="ruby-identifier">block_given?</span>
 
   <span class="ruby-identifier">member_count</span>.<span class="ruby-identifier">times</span> <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">i</span><span class="ruby-operator">|</span>
@@ -1790,13 +1939,13 @@ doesn&#39;t catch (a DuckDB bug).</pre>
 <p>When a block is provided, this method yields each union member logical type in order. It also returns the total number of members yielded.</p>
 
 <pre class="ruby"><span class="ruby-identifier">union_logical_type</span>.<span class="ruby-identifier">each_member_type</span> <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">logical_type</span><span class="ruby-operator">|</span>
-  <span class="ruby-identifier">puts</span> <span class="ruby-node">&quot;Union member: #{logical_type.type}&quot;</span>
+  <span class="ruby-identifier">puts</span> <span class="ruby-string">&quot;</span><span class="ruby-string">Union member: </span><span class="ruby-string">#{</span><span class="ruby-identifier">logical_type</span>.<span class="ruby-identifier">type</span><span class="ruby-string">}</span><span class="ruby-string">&quot;</span>
 <span class="ruby-keyword">end</span>
 </pre>
 
 <p>If no block is given, an Enumerator is returned, which can be used to retrieve all member logical types.</p>
 
-<pre class="ruby"><span class="ruby-identifier">names</span> = <span class="ruby-identifier">union_logical_type</span>.<span class="ruby-identifier">each_member_type</span>.<span class="ruby-identifier">map</span>(<span class="ruby-operator">&amp;</span><span class="ruby-value">:type</span>)
+<pre class="ruby"><span class="ruby-identifier">names</span> = <span class="ruby-identifier">union_logical_type</span>.<span class="ruby-identifier">each_member_type</span>.<span class="ruby-identifier">map</span>(<span class="ruby-operator">&amp;</span><span class="ruby-value">:</span><span class="ruby-value">type</span>)
 <span class="ruby-comment"># =&gt; [:varchar, :integer]</span>
 </pre>
 
@@ -1812,27 +1961,34 @@ doesn&#39;t catch (a DuckDB bug).</pre>
 
       <div id="method-i-get_alias" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-i-get_alias" title="Link to this method">
-                  <span class="method-callseq">
-                    logical_type.alias &rarr; String
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-i-get_alias" title="Link to this method">
+                    <span class="method-callseq">
+                      logical_type.alias &rarr; String
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="get_alias-source">
-            <pre class="c" data-language="c">static VALUE logical_type_get_alias(VALUE self) {
+          <div class="method-source-code" id="method-i-get_alias-source">
+            <pre class="c">static VALUE logical_type_get_alias(VALUE self) {
     VALUE alias = Qnil;
     const char *_alias;
 
@@ -1868,25 +2024,32 @@ doesn&#39;t catch (a DuckDB bug).</pre>
 
       <div id="method-i-internal_type" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-internal_type" title="Link to this method">
-                <span class="method-name">internal_type</span>
-                <span class="method-args">()</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-internal_type" title="Link to this method">
+                  <span class="method-name">internal_type</span>
+                  <span class="method-args">()</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="internal_type-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/logical_type.rb, line 228</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">internal_type</span>
+          <div class="method-source-code" id="method-i-internal_type-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/logical_type.rb, line 228</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">internal_type</span>
   <span class="ruby-identifier">type_id</span> = <span class="ruby-identifier">_internal_type</span>
   <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Converter</span><span class="ruby-operator">::</span><span class="ruby-constant">IntToSym</span>.<span class="ruby-identifier">type_to_sym</span>(<span class="ruby-identifier">type_id</span>)
 <span class="ruby-keyword">end</span></pre>
@@ -1897,16 +2060,16 @@ doesn&#39;t catch (a DuckDB bug).</pre>
         <div class="method-description">
 
 
-          <p>returns logical type’s internal type symbol for Decimal or Enum types ‘:unknown` means that the logical type’s type is unknown/unsupported by ruby-duckdb. ‘:invalid` means that the logical type’s type is invalid in duckdb.</p>
+          <p>returns logical type’s internal type symbol for Decimal or Enum types <code>:unknown</code> means that the logical type’s type is unknown/unsupported by ruby-duckdb. <code>:invalid</code> means that the logical type’s type is invalid in duckdb.</p>
 
-<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;duckdb&#39;</span>
+<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;</span><span class="ruby-string">duckdb</span><span class="ruby-string">&#39;</span>
 <span class="ruby-identifier">db</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Database</span>.<span class="ruby-identifier">open</span>
 <span class="ruby-identifier">con</span> = <span class="ruby-identifier">db</span>.<span class="ruby-identifier">connect</span>
-<span class="ruby-identifier">con</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&quot;CREATE TYPE mood AS ENUM (&#39;happy&#39;, &#39;sad&#39;)&quot;</span>)
-<span class="ruby-identifier">con</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&quot;CREATE TABLE emotions (id INTEGER, enum_col mood)&quot;</span>)
+<span class="ruby-identifier">con</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&quot;</span><span class="ruby-string">CREATE TYPE mood AS ENUM (&#39;happy&#39;, &#39;sad&#39;)</span><span class="ruby-string">&quot;</span>)
+<span class="ruby-identifier">con</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&quot;</span><span class="ruby-string">CREATE TABLE emotions (id INTEGER, enum_col mood)</span><span class="ruby-string">&quot;</span>)
 
-<span class="ruby-identifier">users</span> = <span class="ruby-identifier">con</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&#39;SELECT * FROM emotions&#39;</span>)
-<span class="ruby-identifier">ernum_col</span> = <span class="ruby-identifier">users</span>.<span class="ruby-identifier">columns</span>.<span class="ruby-identifier">find</span> { <span class="ruby-operator">|</span><span class="ruby-identifier">col</span><span class="ruby-operator">|</span> <span class="ruby-identifier">col</span>.<span class="ruby-identifier">name</span> <span class="ruby-operator">==</span> <span class="ruby-string">&#39;enum_col&#39;</span> }
+<span class="ruby-identifier">users</span> = <span class="ruby-identifier">con</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">SELECT * FROM emotions</span><span class="ruby-string">&#39;</span>)
+<span class="ruby-identifier">ernum_col</span> = <span class="ruby-identifier">users</span>.<span class="ruby-identifier">columns</span>.<span class="ruby-identifier">find</span> { <span class="ruby-operator">|</span><span class="ruby-identifier">col</span><span class="ruby-operator">|</span> <span class="ruby-identifier">col</span>.<span class="ruby-identifier">name</span> <span class="ruby-operator">==</span> <span class="ruby-string">&#39;</span><span class="ruby-string">enum_col</span><span class="ruby-string">&#39;</span> }
 <span class="ruby-identifier">enum_col</span>.<span class="ruby-identifier">logical_type</span>.<span class="ruby-identifier">internal_type</span> <span class="ruby-comment">#=&gt; :utinyint</span>
 </pre>
 
@@ -1922,27 +2085,34 @@ doesn&#39;t catch (a DuckDB bug).</pre>
 
       <div id="method-i-key_type" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-i-key_type" title="Link to this method">
-                  <span class="method-callseq">
-                    logical_type.key_type &rarr; DuckDB::LogicalType
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-i-key_type" title="Link to this method">
+                    <span class="method-callseq">
+                      logical_type.key_type &rarr; DuckDB::LogicalType
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="key_type-source">
-            <pre class="c" data-language="c">static VALUE logical_type_key_type(VALUE self) {
+          <div class="method-source-code" id="method-i-key_type-source">
+            <pre class="c">static VALUE logical_type_key_type(VALUE self) {
     return wrapped_logical_type(self, duckdb_map_type_key_type);
 }</pre>
           </div>
@@ -1966,27 +2136,34 @@ doesn&#39;t catch (a DuckDB bug).</pre>
 
       <div id="method-i-member_count" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-i-member_count" title="Link to this method">
-                  <span class="method-callseq">
-                    logical_type.member_count &rarr; Integer
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-i-member_count" title="Link to this method">
+                    <span class="method-callseq">
+                      logical_type.member_count &rarr; Integer
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="member_count-source">
-            <pre class="c" data-language="c">static VALUE logical_type_member_count(VALUE self) {
+          <div class="method-source-code" id="method-i-member_count-source">
+            <pre class="c">static VALUE logical_type_member_count(VALUE self) {
     return INT2FIX(duckdb_union_type_member_count(logical_type_of(self)));
 }</pre>
           </div>
@@ -2010,27 +2187,34 @@ doesn&#39;t catch (a DuckDB bug).</pre>
 
       <div id="method-i-member_name_at" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-i-member_name_at" title="Link to this method">
-                  <span class="method-callseq">
-                    logical_type.member_name_at(index) &rarr; String
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-i-member_name_at" title="Link to this method">
+                    <span class="method-callseq">
+                      logical_type.member_name_at(index) &rarr; String
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="member_name_at-source">
-            <pre class="c" data-language="c">static VALUE logical_type_member_name_at(VALUE self, VALUE midx) {
+          <div class="method-source-code" id="method-i-member_name_at-source">
+            <pre class="c">static VALUE logical_type_member_name_at(VALUE self, VALUE midx) {
     return string_at(self, midx, duckdb_union_type_member_name, &quot;fail to get name of %llu member&quot;);
 }</pre>
           </div>
@@ -2054,27 +2238,34 @@ doesn&#39;t catch (a DuckDB bug).</pre>
 
       <div id="method-i-member_type_at" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-i-member_type_at" title="Link to this method">
-                  <span class="method-callseq">
-                    logical_type.member_type_at(index) &rarr; DuckDB::LogicalType
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-i-member_type_at" title="Link to this method">
+                    <span class="method-callseq">
+                      logical_type.member_type_at(index) &rarr; DuckDB::LogicalType
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="member_type_at-source">
-            <pre class="c" data-language="c">static VALUE logical_type_member_type_at(VALUE self, VALUE midx) {
+          <div class="method-source-code" id="method-i-member_type_at-source">
+            <pre class="c">static VALUE logical_type_member_type_at(VALUE self, VALUE midx) {
     return logical_type_at(self, midx, duckdb_union_type_member_type, &quot;Failed to get the union member type at index %llu&quot;);
 }</pre>
           </div>
@@ -2098,27 +2289,34 @@ doesn&#39;t catch (a DuckDB bug).</pre>
 
       <div id="method-i-scale" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-i-scale" title="Link to this method">
-                  <span class="method-callseq">
-                    logical_type.scale &rarr; Integer
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-i-scale" title="Link to this method">
+                    <span class="method-callseq">
+                      logical_type.scale &rarr; Integer
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="scale-source">
-            <pre class="c" data-language="c">static VALUE logical_type_scale(VALUE self) {
+          <div class="method-source-code" id="method-i-scale-source">
+            <pre class="c">static VALUE logical_type_scale(VALUE self) {
     return INT2FIX(duckdb_decimal_scale(logical_type_of(self)));
 }</pre>
           </div>
@@ -2142,27 +2340,34 @@ doesn&#39;t catch (a DuckDB bug).</pre>
 
       <div id="method-i-set_alias" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-i-set_alias" title="Link to this method">
-                  <span class="method-callseq">
-                    logical_type.alias(alias) &rarr; String
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-i-set_alias" title="Link to this method">
+                    <span class="method-callseq">
+                      logical_type.alias(alias) &rarr; String
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="set_alias-source">
-            <pre class="c" data-language="c">static VALUE logical_type_set_alias(VALUE self, VALUE aname) {
+          <div class="method-source-code" id="method-i-set_alias-source">
+            <pre class="c">static VALUE logical_type_set_alias(VALUE self, VALUE aname) {
     VALUE alias = Qnil;
     const char *_alias = StringValuePtr(aname);
 
@@ -2198,27 +2403,34 @@ doesn&#39;t catch (a DuckDB bug).</pre>
 
       <div id="method-i-size" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-i-size" title="Link to this method">
-                  <span class="method-callseq">
-                    logical_type.size &rarr; Integer
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-i-size" title="Link to this method">
+                    <span class="method-callseq">
+                      logical_type.size &rarr; Integer
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="size-source">
-            <pre class="c" data-language="c">static VALUE logical_type_size(VALUE self) {
+          <div class="method-source-code" id="method-i-size-source">
+            <pre class="c">static VALUE logical_type_size(VALUE self) {
     return INT2FIX(duckdb_array_type_array_size(logical_type_of(self)));
 }</pre>
           </div>
@@ -2242,25 +2454,32 @@ doesn&#39;t catch (a DuckDB bug).</pre>
 
       <div id="method-i-type" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-type" title="Link to this method">
-                <span class="method-name">type</span>
-                <span class="method-args">()</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-type" title="Link to this method">
+                  <span class="method-name">type</span>
+                  <span class="method-args">()</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="type-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/logical_type.rb, line 210</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">type</span>
+          <div class="method-source-code" id="method-i-type-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/logical_type.rb, line 210</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">type</span>
   <span class="ruby-identifier">type_id</span> = <span class="ruby-identifier">_type</span>
   <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Converter</span><span class="ruby-operator">::</span><span class="ruby-constant">IntToSym</span>.<span class="ruby-identifier">type_to_sym</span>(<span class="ruby-identifier">type_id</span>)
 <span class="ruby-keyword">end</span></pre>
@@ -2271,14 +2490,14 @@ doesn&#39;t catch (a DuckDB bug).</pre>
         <div class="method-description">
 
 
-          <p>returns logical type’s type symbol ‘:unknown` means that the logical type’s type is unknown/unsupported by ruby-duckdb. ‘:invalid` means that the logical type’s type is invalid in duckdb.</p>
+          <p>returns logical type’s type symbol <code>:unknown</code> means that the logical type’s type is unknown/unsupported by ruby-duckdb. <code>:invalid</code> means that the logical type’s type is invalid in duckdb.</p>
 
-<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;duckdb&#39;</span>
+<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;</span><span class="ruby-string">duckdb</span><span class="ruby-string">&#39;</span>
 <span class="ruby-identifier">db</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Database</span>.<span class="ruby-identifier">open</span>
 <span class="ruby-identifier">con</span> = <span class="ruby-identifier">db</span>.<span class="ruby-identifier">connect</span>
-<span class="ruby-identifier">con</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&#39;CREATE TABLE climates (id INTEGER, temperature DECIMAIL)&#39;</span>)
+<span class="ruby-identifier">con</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">CREATE TABLE climates (id INTEGER, temperature DECIMAIL)</span><span class="ruby-string">&#39;</span>)
 
-<span class="ruby-identifier">users</span> = <span class="ruby-identifier">con</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&#39;SELECT * FROM climates&#39;</span>)
+<span class="ruby-identifier">users</span> = <span class="ruby-identifier">con</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">SELECT * FROM climates</span><span class="ruby-string">&#39;</span>)
 <span class="ruby-identifier">columns</span> = <span class="ruby-identifier">users</span>.<span class="ruby-identifier">columns</span>
 <span class="ruby-identifier">columns</span>.<span class="ruby-identifier">second</span>.<span class="ruby-identifier">logical_type</span>.<span class="ruby-identifier">type</span> <span class="ruby-comment">#=&gt; :decimal</span>
 </pre>
@@ -2295,27 +2514,34 @@ doesn&#39;t catch (a DuckDB bug).</pre>
 
       <div id="method-i-value_type" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-i-value_type" title="Link to this method">
-                  <span class="method-callseq">
-                    logical_type.value_type &rarr; DuckDB::LogicalType
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-i-value_type" title="Link to this method">
+                    <span class="method-callseq">
+                      logical_type.value_type &rarr; DuckDB::LogicalType
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="value_type-source">
-            <pre class="c" data-language="c">static VALUE logical_type_value_type(VALUE self) {
+          <div class="method-source-code" id="method-i-value_type-source">
+            <pre class="c">static VALUE logical_type_value_type(VALUE self) {
     return wrapped_logical_type(self, duckdb_map_type_value_type);
 }</pre>
           </div>
@@ -2339,27 +2565,34 @@ doesn&#39;t catch (a DuckDB bug).</pre>
 
       <div id="method-i-width" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-i-width" title="Link to this method">
-                  <span class="method-callseq">
-                    logical_type.width &rarr; Integer
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-i-width" title="Link to this method">
+                    <span class="method-callseq">
+                      logical_type.width &rarr; Integer
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="width-source">
-            <pre class="c" data-language="c">static VALUE logical_type_width(VALUE self) {
+          <div class="method-source-code" id="method-i-width-source">
+            <pre class="c">static VALUE logical_type_width(VALUE self) {
     return INT2FIX(duckdb_decimal_width(logical_type_of(self)));
 }</pre>
           </div>
@@ -2390,7 +2623,7 @@ doesn&#39;t catch (a DuckDB bug).</pre>
 
 </main>
 
-<aside class="table-of-contents" role="complementary" aria-label="Table of Contents">
+<aside id="table-of-contents" class="table-of-contents" role="complementary" aria-label="Table of Contents">
   <div class="toc-sticky">
     <h3 class="toc-heading">On This Page</h3>
     <nav class="toc-nav" id="toc-nav" aria-label="Page sections">
@@ -2405,7 +2638,7 @@ doesn&#39;t catch (a DuckDB bug).</pre>
 
   <div class="footer-bottom">
     <p>
-      Generated by <a href="https://ruby.github.io/rdoc/">RDoc 7.0.4</a>
+      Generated by <a href="https://ruby.github.io/rdoc/">RDoc 8.2.0</a>
       using the Aliki theme by <a href="http://st0012.dev">Stan Lo</a>
     </p>
   </div>

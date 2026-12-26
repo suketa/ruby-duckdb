@@ -50,41 +50,51 @@
 </script>
 
 <script
-  src="../js/theme-toggle.js?v=7.0.4"
+  src="../js/theme-toggle.js?v=8.2.0"
 ></script>
 
 <script
-  src="../js/search_navigation.js?v=7.0.4"
+  src="../js/search_navigation.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="../js/search_data.js?v=7.0.4"
+  src="../js/search_data.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="../js/search_ranker.js?v=7.0.4"
+  src="../js/navigation.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="../js/search_controller.js?v=7.0.4"
+  src="../js/search_ranker.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="../js/c_highlighter.js?v=7.0.4"
+  src="../js/search_controller.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="../js/aliki.js?v=7.0.4"
+  src="../js/c_highlighter.js?v=8.2.0"
+  defer
+></script>
+
+<script
+  src="../js/bash_highlighter.js?v=8.2.0"
+  defer
+></script>
+
+<script
+  src="../js/aliki.js?v=8.2.0"
   defer
 ></script>
 
 <link
-  href="../css/rdoc.css?v=7.0.4"
+  href="../css/rdoc.css?v=8.2.0"
   rel="stylesheet"
 >
 
@@ -306,24 +316,36 @@
     RDoc Documentation
   </a>
 
-  <!-- Desktop search bar -->
-  <div class="navbar-search navbar-search-desktop" role="search">
-    <form action="#" method="get" accept-charset="utf-8">
-      <input id="search-field" role="combobox" aria-label="Search"
-             aria-autocomplete="list" aria-controls="search-results-desktop"
-             type="text" name="search" placeholder="Search (/) for a class, method..."
-             spellcheck="false" autocomplete="off"
-             title="Type to search, Up and Down to navigate, Enter to load">
-      <ul id="search-results-desktop" aria-label="Search Results"
-          aria-busy="false" aria-expanded="false"
-          aria-atomic="false" class="initially-hidden search-results"></ul>
-    </form>
-  </div>
+  <div class="navbar-search" data-search-container>
+    <button id="search-toggle" class="navbar-search-mobile" aria-label="Open search"
+            aria-controls="search-surface" aria-expanded="false" type="button">
+      <span aria-hidden="true">🔍</span>
+    </button>
 
-  <!-- Mobile search icon button -->
-  <button id="search-toggle" class="navbar-search-mobile" aria-label="Open search" type="button">
-    <span aria-hidden="true">🔍</span>
-  </button>
+    <div class="search-backdrop" data-search-close></div>
+    <div id="search-surface" class="search-surface">
+      <form class="search-form" role="search" action="#" method="get" accept-charset="utf-8">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input id="search-field" role="combobox" aria-label="Search"
+               aria-autocomplete="list" aria-controls="search-results"
+               type="text" name="search" placeholder="Search (/) for a class, method..."
+               spellcheck="false" autocomplete="off"
+               title="Type to search, Up and Down to navigate, Enter to load">
+        <button type="button" class="search-close" aria-label="Close search" data-search-close>
+          <span aria-hidden="true">esc</span>
+        </button>
+      </form>
+
+      <div class="search-body">
+        <ul id="search-results" aria-label="Search Results"
+            aria-busy="false" aria-expanded="false"
+            aria-atomic="false" class="initially-hidden search-results"></ul>
+        <div class="search-empty">
+          <p>No recent searches</p>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Theme toggle button -->
   <button id="theme-toggle" class="theme-toggle" aria-label="Switch to dark mode" type="button">
@@ -331,39 +353,12 @@
   </button>
 </header>
 
-<!-- Search Modal (Mobile) -->
-<div id="search-modal" class="search-modal" hidden aria-modal="true" role="dialog" aria-label="Search">
-  <div class="search-modal-backdrop"></div>
-  <div class="search-modal-content">
-    <div class="search-modal-header">
-      <form class="search-modal-form" action="#" method="get" accept-charset="utf-8">
-        <span class="search-modal-icon" aria-hidden="true">🔍</span>
-        <input id="search-field-mobile" role="combobox" aria-label="Search"
-               aria-autocomplete="list" aria-controls="search-results-mobile"
-               type="text" name="search" placeholder="Search documentation"
-               spellcheck="false" autocomplete="off">
-        <button type="button" class="search-modal-close" aria-label="Close search" id="search-modal-close">
-          <span aria-hidden="true">esc</span>
-        </button>
-      </form>
-    </div>
-    <div class="search-modal-body">
-      <ul id="search-results-mobile" aria-label="Search Results"
-          aria-busy="false" aria-expanded="false"
-          aria-atomic="false" class="search-results search-modal-results initially-hidden"></ul>
-      <div class="search-modal-empty">
-        <p>No recent searches</p>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div id="navigation-toggle" role="button" tabindex="0" aria-label="Toggle sidebar" aria-expanded="true" aria-controls="navigation">
+<div id="sidebar-navigation-toggle" role="button" tabindex="0" aria-label="Toggle sidebar" aria-expanded="false" aria-controls="sidebar-navigation">
   <span aria-hidden="true">&#9776;</span>
 </div>
 
 
-<nav id="navigation" role="navigation" hidden>
+<nav id="sidebar-navigation" role="navigation" hidden>
   
 
 
@@ -433,15 +428,6 @@
             <li>
               <a href="../LICENSE.html">
                 LICENSE
-              </a>
-            </li>
-
-
-
-
-            <li>
-              <a href="../README_md.html">
-                README
               </a>
             </li>
 
@@ -519,13 +505,13 @@
       </span>
     </summary>
 
-    <ul class="link-list nav-list"><li><code><a href="../CSVTableAdapter.html">CSVTableAdapter</a></code></li><li><details><summary><code><a href="../DuckDB.html">DuckDB</a></code></summary><ul class="link-list nav-list"><li><code><a href="../DuckDB/AggregateFunction.html">AggregateFunction</a></code></li><li><code><a href="../DuckDB/AggregateFunctionSet.html">AggregateFunctionSet</a></code></li><li><code><a href="../DuckDB/Appender.html">Appender</a></code></li><li><code><a href="../DuckDB/ArrowArrayStream.html">ArrowArrayStream</a></code></li><li><code><a href="../DuckDB/ArrowConvertedSchema.html">ArrowConvertedSchema</a></code></li><li><code><a href="../DuckDB/Blob.html">Blob</a></code></li><li><code><a href="../DuckDB/Casting.html">Casting</a></code></li><li><code><a href="../DuckDB/ClientContext.html">ClientContext</a></code></li><li><code><a href="../DuckDB/Column.html">Column</a></code></li><li><code><a href="../DuckDB/Config.html">Config</a></code></li><li><code><a href="../DuckDB/Connection.html">Connection</a></code></li><li><code><a href="../DuckDB/DataChunk.html">DataChunk</a></code></li><li><code><a href="../DuckDB/Database.html">Database</a></code></li><li><code><a href="../DuckDB/Error.html">Error</a></code></li><li><code><a href="../DuckDB/Expression.html">Expression</a></code></li><li><code><a href="../DuckDB/ExtractedStatements.html">ExtractedStatements</a></code></li><li><code><a href="../DuckDB/FunctionTypeValidation.html">FunctionTypeValidation</a></code></li><li><code><a href="../DuckDB/Infinity.html">Infinity</a></code></li><li><code><a href="../DuckDB/InstanceCache.html">InstanceCache</a></code></li><li><code><a href="../DuckDB/Interval.html">Interval</a></code></li><li><code><a href="../DuckDB/LogicalType.html">LogicalType</a></code></li><li><code><a href="../DuckDB/MemoryHelper.html">MemoryHelper</a></code></li><li><code><a href="../DuckDB/PendingResult.html">PendingResult</a></code></li><li><code><a href="../DuckDB/PreparedStatement.html">PreparedStatement</a></code></li><li><code><a href="../DuckDB/Result.html">Result</a></code></li><li><code><a href="../DuckDB/ScalarFunction.html">ScalarFunction</a></code></li><li><code><a href="../DuckDB/ScalarFunctionSet.html">ScalarFunctionSet</a></code></li><li><code><a href="../DuckDB/TableDescription.html">TableDescription</a></code></li><li><details><summary><code><a href="../DuckDB/TableFunction.html">TableFunction</a></code></summary><ul class="link-list nav-list"><li><code><a href="../DuckDB/TableFunction/FunctionInfo.html">FunctionInfo</a></code></li><li><code><a href="../DuckDB/TableFunction/InitInfo.html">InitInfo</a></code></li></ul></details></li><li><code><a href="../DuckDB/TableNameParser.html">TableNameParser</a></code></li><li><code><a href="../DuckDB/Value.html">Value</a></code></li><li><code><a href="../DuckDB/Vector.html">Vector</a></code></li></ul></details></li><li><code><a href="../Object.html">Object</a></code></li><li><code><a href="../PolarsDataFrameBatchTableAdapter.html">PolarsDataFrameBatchTableAdapter</a></code></li><li><code><a href="../PolarsDataFrameOptimizedTableAdapter.html">PolarsDataFrameOptimizedTableAdapter</a></code></li><li><code><a href="../PolarsDataFrameTableAdapter.html">PolarsDataFrameTableAdapter</a></code></li></ul>
+    <ul id="namespace-navigation" class="link-list nav-list"></ul>
   </details>
 </div>
 
 </nav>
 
-<main role="main" aria-labelledby="module-DuckDB::MemoryHelper">
+<main role="main" aria-labelledby="module-duckdb-memoryhelper">
   
   
     <ol role="navigation" aria-label="Breadcrumb navigation" class="breadcrumb">
@@ -545,8 +531,12 @@
     </ol>
   
 
-  <h1 id="module-DuckDB::MemoryHelper" class="anchor-link module">
-    module DuckDB::MemoryHelper
+
+  <span id="module-DuckDB::MemoryHelper" class="legacy-anchor"></span>
+
+  <h1 id="module-duckdb-memoryhelper" class="anchor-link module page-title">
+    <span class="page-title-kind">module</span>
+    <span class="page-title-name">DuckDB::MemoryHelper</span>
   </h1>
 
   <section class="description">
@@ -556,7 +546,10 @@
   </section>
 
 
-  <section id="5Buntitled-5D" class="documentation-section anchor-link">
+
+  <span id="5Buntitled-5D" class="legacy-anchor"></span>
+
+  <section class="documentation-section anchor-link">
 
 
 
@@ -569,35 +562,44 @@
 
 
 
-     <section id="public-class-5Buntitled-5D-method-details" class="method-section anchor-link">
+     <section id="public-class-untitled-method-details" class="method-section anchor-link">
        <header>
-         <h3 id="public-class-methods"><a href="#public-class-methods">Public Class Methods</a></h3>
+
+         <h2 id="public-class-untitled-methods"><a href="#public-class-untitled-methods">Public Class Methods</a></h2>
+
        </header>
 
 
       <div id="method-c-write_bigint" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-c-write_bigint" title="Link to this method">
-                  <span class="method-callseq">
-                    DuckDB::MemoryHelper.write_bigint(ptr, index, value) &rarr; nil
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-c-write_bigint" title="Link to this method">
+                    <span class="method-callseq">
+                      DuckDB::MemoryHelper.write_bigint(ptr, index, value) &rarr; nil
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="write_bigint-source">
-            <pre class="c" data-language="c">static VALUE memory_helper_s_write_bigint(VALUE self, VALUE ptr, VALUE index, VALUE value) {
+          <div class="method-source-code" id="method-c-write_bigint-source">
+            <pre class="c">static VALUE memory_helper_s_write_bigint(VALUE self, VALUE ptr, VALUE index, VALUE value) {
     int64_t *data;
     idx_t idx;
     int64_t val;
@@ -640,27 +642,34 @@
 
       <div id="method-c-write_boolean" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-c-write_boolean" title="Link to this method">
-                  <span class="method-callseq">
-                    DuckDB::MemoryHelper.write_boolean(ptr, index, value) &rarr; nil
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-c-write_boolean" title="Link to this method">
+                    <span class="method-callseq">
+                      DuckDB::MemoryHelper.write_boolean(ptr, index, value) &rarr; nil
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="write_boolean-source">
-            <pre class="c" data-language="c">static VALUE memory_helper_s_write_boolean(VALUE self, VALUE ptr, VALUE index, VALUE value) {
+          <div class="method-source-code" id="method-c-write_boolean-source">
+            <pre class="c">static VALUE memory_helper_s_write_boolean(VALUE self, VALUE ptr, VALUE index, VALUE value) {
     bool *data;
     idx_t idx;
 
@@ -693,24 +702,31 @@
 
       <div id="method-c-write_date" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-c-write_date" title="Link to this method">
-                <span class="method-name">write_date</span>
-                <span class="method-args">(p1, p2, p3)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-c-write_date" title="Link to this method">
+                  <span class="method-name">write_date</span>
+                  <span class="method-args">(p1, p2, p3)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="write_date-source">
-            <pre class="c" data-language="c">static VALUE memory_helper_s_write_date(VALUE self, VALUE ptr, VALUE index, VALUE value) {
+          <div class="method-source-code" id="method-c-write_date-source">
+            <pre class="c">static VALUE memory_helper_s_write_date(VALUE self, VALUE ptr, VALUE index, VALUE value) {
     duckdb_date *data;
     idx_t idx;
 
@@ -746,27 +762,34 @@
 
       <div id="method-c-write_double" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-c-write_double" title="Link to this method">
-                  <span class="method-callseq">
-                    DuckDB::MemoryHelper.write_double(ptr, index, value) &rarr; nil
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-c-write_double" title="Link to this method">
+                    <span class="method-callseq">
+                      DuckDB::MemoryHelper.write_double(ptr, index, value) &rarr; nil
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="write_double-source">
-            <pre class="c" data-language="c">static VALUE memory_helper_s_write_double(VALUE self, VALUE ptr, VALUE index, VALUE value) {
+          <div class="method-source-code" id="method-c-write_double-source">
+            <pre class="c">static VALUE memory_helper_s_write_double(VALUE self, VALUE ptr, VALUE index, VALUE value) {
     double *data;
     idx_t idx;
     double val;
@@ -806,27 +829,34 @@
 
       <div id="method-c-write_float" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-c-write_float" title="Link to this method">
-                  <span class="method-callseq">
-                    DuckDB::MemoryHelper.write_float(ptr, index, value) &rarr; nil
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-c-write_float" title="Link to this method">
+                    <span class="method-callseq">
+                      DuckDB::MemoryHelper.write_float(ptr, index, value) &rarr; nil
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="write_float-source">
-            <pre class="c" data-language="c">static VALUE memory_helper_s_write_float(VALUE self, VALUE ptr, VALUE index, VALUE value) {
+          <div class="method-source-code" id="method-c-write_float-source">
+            <pre class="c">static VALUE memory_helper_s_write_float(VALUE self, VALUE ptr, VALUE index, VALUE value) {
     float *data;
     idx_t idx;
 
@@ -859,27 +889,34 @@
 
       <div id="method-c-write_integer" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-c-write_integer" title="Link to this method">
-                  <span class="method-callseq">
-                    DuckDB::MemoryHelper.write_integer(ptr, index, value) &rarr; nil
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-c-write_integer" title="Link to this method">
+                    <span class="method-callseq">
+                      DuckDB::MemoryHelper.write_integer(ptr, index, value) &rarr; nil
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="write_integer-source">
-            <pre class="c" data-language="c">static VALUE memory_helper_s_write_integer(VALUE self, VALUE ptr, VALUE index, VALUE value) {
+          <div class="method-source-code" id="method-c-write_integer-source">
+            <pre class="c">static VALUE memory_helper_s_write_integer(VALUE self, VALUE ptr, VALUE index, VALUE value) {
     int32_t *data;
     idx_t idx;
     int32_t val;
@@ -919,27 +956,34 @@
 
       <div id="method-c-write_smallint" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-c-write_smallint" title="Link to this method">
-                  <span class="method-callseq">
-                    DuckDB::MemoryHelper.write_smallint(ptr, index, value) &rarr; nil
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-c-write_smallint" title="Link to this method">
+                    <span class="method-callseq">
+                      DuckDB::MemoryHelper.write_smallint(ptr, index, value) &rarr; nil
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="write_smallint-source">
-            <pre class="c" data-language="c">static VALUE memory_helper_s_write_smallint(VALUE self, VALUE ptr, VALUE index, VALUE value) {
+          <div class="method-source-code" id="method-c-write_smallint-source">
+            <pre class="c">static VALUE memory_helper_s_write_smallint(VALUE self, VALUE ptr, VALUE index, VALUE value) {
     int16_t *data;
     idx_t idx;
 
@@ -972,27 +1016,34 @@
 
       <div id="method-c-write_timestamp" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-c-write_timestamp" title="Link to this method">
-                  <span class="method-callseq">
-                    DuckDB::MemoryHelper.write_timestamp(ptr, index, value) &rarr; nil
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-c-write_timestamp" title="Link to this method">
+                    <span class="method-callseq">
+                      DuckDB::MemoryHelper.write_timestamp(ptr, index, value) &rarr; nil
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="write_timestamp-source">
-            <pre class="c" data-language="c">static VALUE memory_helper_s_write_timestamp(VALUE self, VALUE ptr, VALUE index, VALUE value) {
+          <div class="method-source-code" id="method-c-write_timestamp-source">
+            <pre class="c">static VALUE memory_helper_s_write_timestamp(VALUE self, VALUE ptr, VALUE index, VALUE value) {
     duckdb_timestamp *data;
     idx_t idx;
 
@@ -1035,27 +1086,34 @@
 
       <div id="method-c-write_timestamp_tz" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-c-write_timestamp_tz" title="Link to this method">
-                  <span class="method-callseq">
-                    DuckDB::MemoryHelper.write_timestamp_tz(ptr, index, value) &rarr; nil
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-c-write_timestamp_tz" title="Link to this method">
+                    <span class="method-callseq">
+                      DuckDB::MemoryHelper.write_timestamp_tz(ptr, index, value) &rarr; nil
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="write_timestamp_tz-source">
-            <pre class="c" data-language="c">static VALUE memory_helper_s_write_timestamp_tz(VALUE self, VALUE ptr, VALUE index, VALUE value) {
+          <div class="method-source-code" id="method-c-write_timestamp_tz-source">
+            <pre class="c">static VALUE memory_helper_s_write_timestamp_tz(VALUE self, VALUE ptr, VALUE index, VALUE value) {
     duckdb_timestamp *data;
     idx_t idx;
     int64_t secs;
@@ -1086,7 +1144,7 @@
           <p>Writes a <a href="../DuckDB.html"><code>DuckDB</code></a> TIMESTAMP_TZ to raw memory as microseconds since Unix epoch (UTC). <code>value</code> must be a Ruby Time object.</p>
 
 <pre class="ruby"><span class="ruby-identifier">ptr</span> = <span class="ruby-identifier">vector</span>.<span class="ruby-identifier">get_data</span>
-<span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">MemoryHelper</span>.<span class="ruby-identifier">write_timestamp_tz</span>(<span class="ruby-identifier">ptr</span>, <span class="ruby-value">0</span>, <span class="ruby-constant">Time</span>.<span class="ruby-identifier">new</span>(<span class="ruby-value">2024</span>, <span class="ruby-value">3</span>, <span class="ruby-value">15</span>, <span class="ruby-value">10</span>, <span class="ruby-value">30</span>, <span class="ruby-value">45</span>, <span class="ruby-string">&#39;+00:00&#39;</span>))
+<span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">MemoryHelper</span>.<span class="ruby-identifier">write_timestamp_tz</span>(<span class="ruby-identifier">ptr</span>, <span class="ruby-value">0</span>, <span class="ruby-constant">Time</span>.<span class="ruby-identifier">new</span>(<span class="ruby-value">2024</span>, <span class="ruby-value">3</span>, <span class="ruby-value">15</span>, <span class="ruby-value">10</span>, <span class="ruby-value">30</span>, <span class="ruby-value">45</span>, <span class="ruby-string">&#39;</span><span class="ruby-string">+00:00</span><span class="ruby-string">&#39;</span>))
 </pre>
 
 
@@ -1101,27 +1159,34 @@
 
       <div id="method-c-write_tinyint" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-c-write_tinyint" title="Link to this method">
-                  <span class="method-callseq">
-                    DuckDB::MemoryHelper.write_tinyint(ptr, index, value) &rarr; nil
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-c-write_tinyint" title="Link to this method">
+                    <span class="method-callseq">
+                      DuckDB::MemoryHelper.write_tinyint(ptr, index, value) &rarr; nil
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="write_tinyint-source">
-            <pre class="c" data-language="c">static VALUE memory_helper_s_write_tinyint(VALUE self, VALUE ptr, VALUE index, VALUE value) {
+          <div class="method-source-code" id="method-c-write_tinyint-source">
+            <pre class="c">static VALUE memory_helper_s_write_tinyint(VALUE self, VALUE ptr, VALUE index, VALUE value) {
     int8_t *data;
     idx_t idx;
 
@@ -1154,27 +1219,34 @@
 
       <div id="method-c-write_ubigint" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-c-write_ubigint" title="Link to this method">
-                  <span class="method-callseq">
-                    DuckDB::MemoryHelper.write_ubigint(ptr, index, value) &rarr; nil
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-c-write_ubigint" title="Link to this method">
+                    <span class="method-callseq">
+                      DuckDB::MemoryHelper.write_ubigint(ptr, index, value) &rarr; nil
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="write_ubigint-source">
-            <pre class="c" data-language="c">static VALUE memory_helper_s_write_ubigint(VALUE self, VALUE ptr, VALUE index, VALUE value) {
+          <div class="method-source-code" id="method-c-write_ubigint-source">
+            <pre class="c">static VALUE memory_helper_s_write_ubigint(VALUE self, VALUE ptr, VALUE index, VALUE value) {
     uint64_t *data;
     idx_t idx;
 
@@ -1207,27 +1279,34 @@
 
       <div id="method-c-write_uinteger" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-c-write_uinteger" title="Link to this method">
-                  <span class="method-callseq">
-                    DuckDB::MemoryHelper.write_uinteger(ptr, index, value) &rarr; nil
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-c-write_uinteger" title="Link to this method">
+                    <span class="method-callseq">
+                      DuckDB::MemoryHelper.write_uinteger(ptr, index, value) &rarr; nil
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="write_uinteger-source">
-            <pre class="c" data-language="c">static VALUE memory_helper_s_write_uinteger(VALUE self, VALUE ptr, VALUE index, VALUE value) {
+          <div class="method-source-code" id="method-c-write_uinteger-source">
+            <pre class="c">static VALUE memory_helper_s_write_uinteger(VALUE self, VALUE ptr, VALUE index, VALUE value) {
     uint32_t *data;
     idx_t idx;
 
@@ -1260,27 +1339,34 @@
 
       <div id="method-c-write_usmallint" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-c-write_usmallint" title="Link to this method">
-                  <span class="method-callseq">
-                    DuckDB::MemoryHelper.write_usmallint(ptr, index, value) &rarr; nil
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-c-write_usmallint" title="Link to this method">
+                    <span class="method-callseq">
+                      DuckDB::MemoryHelper.write_usmallint(ptr, index, value) &rarr; nil
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="write_usmallint-source">
-            <pre class="c" data-language="c">static VALUE memory_helper_s_write_usmallint(VALUE self, VALUE ptr, VALUE index, VALUE value) {
+          <div class="method-source-code" id="method-c-write_usmallint-source">
+            <pre class="c">static VALUE memory_helper_s_write_usmallint(VALUE self, VALUE ptr, VALUE index, VALUE value) {
     uint16_t *data;
     idx_t idx;
 
@@ -1313,27 +1399,34 @@
 
       <div id="method-c-write_utinyint" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-c-write_utinyint" title="Link to this method">
-                  <span class="method-callseq">
-                    DuckDB::MemoryHelper.write_utinyint(ptr, index, value) &rarr; nil
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-c-write_utinyint" title="Link to this method">
+                    <span class="method-callseq">
+                      DuckDB::MemoryHelper.write_utinyint(ptr, index, value) &rarr; nil
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="write_utinyint-source">
-            <pre class="c" data-language="c">static VALUE memory_helper_s_write_utinyint(VALUE self, VALUE ptr, VALUE index, VALUE value) {
+          <div class="method-source-code" id="method-c-write_utinyint-source">
+            <pre class="c">static VALUE memory_helper_s_write_utinyint(VALUE self, VALUE ptr, VALUE index, VALUE value) {
     uint8_t *data;
     idx_t idx;
 
@@ -1379,7 +1472,7 @@
 
 </main>
 
-<aside class="table-of-contents" role="complementary" aria-label="Table of Contents">
+<aside id="table-of-contents" class="table-of-contents" role="complementary" aria-label="Table of Contents">
   <div class="toc-sticky">
     <h3 class="toc-heading">On This Page</h3>
     <nav class="toc-nav" id="toc-nav" aria-label="Page sections">
@@ -1394,7 +1487,7 @@
 
   <div class="footer-bottom">
     <p>
-      Generated by <a href="https://ruby.github.io/rdoc/">RDoc 7.0.4</a>
+      Generated by <a href="https://ruby.github.io/rdoc/">RDoc 8.2.0</a>
       using the Aliki theme by <a href="http://st0012.dev">Stan Lo</a>
     </p>
   </div>

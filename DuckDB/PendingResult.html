@@ -50,41 +50,51 @@
 </script>
 
 <script
-  src="../js/theme-toggle.js?v=7.0.4"
+  src="../js/theme-toggle.js?v=8.2.0"
 ></script>
 
 <script
-  src="../js/search_navigation.js?v=7.0.4"
+  src="../js/search_navigation.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="../js/search_data.js?v=7.0.4"
+  src="../js/search_data.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="../js/search_ranker.js?v=7.0.4"
+  src="../js/navigation.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="../js/search_controller.js?v=7.0.4"
+  src="../js/search_ranker.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="../js/c_highlighter.js?v=7.0.4"
+  src="../js/search_controller.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="../js/aliki.js?v=7.0.4"
+  src="../js/c_highlighter.js?v=8.2.0"
+  defer
+></script>
+
+<script
+  src="../js/bash_highlighter.js?v=8.2.0"
+  defer
+></script>
+
+<script
+  src="../js/aliki.js?v=8.2.0"
   defer
 ></script>
 
 <link
-  href="../css/rdoc.css?v=7.0.4"
+  href="../css/rdoc.css?v=8.2.0"
   rel="stylesheet"
 >
 
@@ -306,24 +316,36 @@
     RDoc Documentation
   </a>
 
-  <!-- Desktop search bar -->
-  <div class="navbar-search navbar-search-desktop" role="search">
-    <form action="#" method="get" accept-charset="utf-8">
-      <input id="search-field" role="combobox" aria-label="Search"
-             aria-autocomplete="list" aria-controls="search-results-desktop"
-             type="text" name="search" placeholder="Search (/) for a class, method..."
-             spellcheck="false" autocomplete="off"
-             title="Type to search, Up and Down to navigate, Enter to load">
-      <ul id="search-results-desktop" aria-label="Search Results"
-          aria-busy="false" aria-expanded="false"
-          aria-atomic="false" class="initially-hidden search-results"></ul>
-    </form>
-  </div>
+  <div class="navbar-search" data-search-container>
+    <button id="search-toggle" class="navbar-search-mobile" aria-label="Open search"
+            aria-controls="search-surface" aria-expanded="false" type="button">
+      <span aria-hidden="true">🔍</span>
+    </button>
 
-  <!-- Mobile search icon button -->
-  <button id="search-toggle" class="navbar-search-mobile" aria-label="Open search" type="button">
-    <span aria-hidden="true">🔍</span>
-  </button>
+    <div class="search-backdrop" data-search-close></div>
+    <div id="search-surface" class="search-surface">
+      <form class="search-form" role="search" action="#" method="get" accept-charset="utf-8">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input id="search-field" role="combobox" aria-label="Search"
+               aria-autocomplete="list" aria-controls="search-results"
+               type="text" name="search" placeholder="Search (/) for a class, method..."
+               spellcheck="false" autocomplete="off"
+               title="Type to search, Up and Down to navigate, Enter to load">
+        <button type="button" class="search-close" aria-label="Close search" data-search-close>
+          <span aria-hidden="true">esc</span>
+        </button>
+      </form>
+
+      <div class="search-body">
+        <ul id="search-results" aria-label="Search Results"
+            aria-busy="false" aria-expanded="false"
+            aria-atomic="false" class="initially-hidden search-results"></ul>
+        <div class="search-empty">
+          <p>No recent searches</p>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Theme toggle button -->
   <button id="theme-toggle" class="theme-toggle" aria-label="Switch to dark mode" type="button">
@@ -331,39 +353,12 @@
   </button>
 </header>
 
-<!-- Search Modal (Mobile) -->
-<div id="search-modal" class="search-modal" hidden aria-modal="true" role="dialog" aria-label="Search">
-  <div class="search-modal-backdrop"></div>
-  <div class="search-modal-content">
-    <div class="search-modal-header">
-      <form class="search-modal-form" action="#" method="get" accept-charset="utf-8">
-        <span class="search-modal-icon" aria-hidden="true">🔍</span>
-        <input id="search-field-mobile" role="combobox" aria-label="Search"
-               aria-autocomplete="list" aria-controls="search-results-mobile"
-               type="text" name="search" placeholder="Search documentation"
-               spellcheck="false" autocomplete="off">
-        <button type="button" class="search-modal-close" aria-label="Close search" id="search-modal-close">
-          <span aria-hidden="true">esc</span>
-        </button>
-      </form>
-    </div>
-    <div class="search-modal-body">
-      <ul id="search-results-mobile" aria-label="Search Results"
-          aria-busy="false" aria-expanded="false"
-          aria-atomic="false" class="search-results search-modal-results initially-hidden"></ul>
-      <div class="search-modal-empty">
-        <p>No recent searches</p>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div id="navigation-toggle" role="button" tabindex="0" aria-label="Toggle sidebar" aria-expanded="true" aria-controls="navigation">
+<div id="sidebar-navigation-toggle" role="button" tabindex="0" aria-label="Toggle sidebar" aria-expanded="false" aria-controls="sidebar-navigation">
   <span aria-hidden="true">&#9776;</span>
 </div>
 
 
-<nav id="navigation" role="navigation" hidden>
+<nav id="sidebar-navigation" role="navigation" hidden>
   
 
 
@@ -433,15 +428,6 @@
             <li>
               <a href="../LICENSE.html">
                 LICENSE
-              </a>
-            </li>
-
-
-
-
-            <li>
-              <a href="../README_md.html">
-                README
               </a>
             </li>
 
@@ -537,13 +523,13 @@
       </span>
     </summary>
 
-    <ul class="link-list nav-list"><li><code><a href="../CSVTableAdapter.html">CSVTableAdapter</a></code></li><li><details><summary><code><a href="../DuckDB.html">DuckDB</a></code></summary><ul class="link-list nav-list"><li><code><a href="../DuckDB/AggregateFunction.html">AggregateFunction</a></code></li><li><code><a href="../DuckDB/AggregateFunctionSet.html">AggregateFunctionSet</a></code></li><li><code><a href="../DuckDB/Appender.html">Appender</a></code></li><li><code><a href="../DuckDB/ArrowArrayStream.html">ArrowArrayStream</a></code></li><li><code><a href="../DuckDB/ArrowConvertedSchema.html">ArrowConvertedSchema</a></code></li><li><code><a href="../DuckDB/Blob.html">Blob</a></code></li><li><code><a href="../DuckDB/Casting.html">Casting</a></code></li><li><code><a href="../DuckDB/ClientContext.html">ClientContext</a></code></li><li><code><a href="../DuckDB/Column.html">Column</a></code></li><li><code><a href="../DuckDB/Config.html">Config</a></code></li><li><code><a href="../DuckDB/Connection.html">Connection</a></code></li><li><code><a href="../DuckDB/DataChunk.html">DataChunk</a></code></li><li><code><a href="../DuckDB/Database.html">Database</a></code></li><li><code><a href="../DuckDB/Error.html">Error</a></code></li><li><code><a href="../DuckDB/Expression.html">Expression</a></code></li><li><code><a href="../DuckDB/ExtractedStatements.html">ExtractedStatements</a></code></li><li><code><a href="../DuckDB/FunctionTypeValidation.html">FunctionTypeValidation</a></code></li><li><code><a href="../DuckDB/Infinity.html">Infinity</a></code></li><li><code><a href="../DuckDB/InstanceCache.html">InstanceCache</a></code></li><li><code><a href="../DuckDB/Interval.html">Interval</a></code></li><li><code><a href="../DuckDB/LogicalType.html">LogicalType</a></code></li><li><code><a href="../DuckDB/MemoryHelper.html">MemoryHelper</a></code></li><li><code><a href="../DuckDB/PendingResult.html">PendingResult</a></code></li><li><code><a href="../DuckDB/PreparedStatement.html">PreparedStatement</a></code></li><li><code><a href="../DuckDB/Result.html">Result</a></code></li><li><code><a href="../DuckDB/ScalarFunction.html">ScalarFunction</a></code></li><li><code><a href="../DuckDB/ScalarFunctionSet.html">ScalarFunctionSet</a></code></li><li><code><a href="../DuckDB/TableDescription.html">TableDescription</a></code></li><li><details><summary><code><a href="../DuckDB/TableFunction.html">TableFunction</a></code></summary><ul class="link-list nav-list"><li><code><a href="../DuckDB/TableFunction/FunctionInfo.html">FunctionInfo</a></code></li><li><code><a href="../DuckDB/TableFunction/InitInfo.html">InitInfo</a></code></li></ul></details></li><li><code><a href="../DuckDB/TableNameParser.html">TableNameParser</a></code></li><li><code><a href="../DuckDB/Value.html">Value</a></code></li><li><code><a href="../DuckDB/Vector.html">Vector</a></code></li></ul></details></li><li><code><a href="../Object.html">Object</a></code></li><li><code><a href="../PolarsDataFrameBatchTableAdapter.html">PolarsDataFrameBatchTableAdapter</a></code></li><li><code><a href="../PolarsDataFrameOptimizedTableAdapter.html">PolarsDataFrameOptimizedTableAdapter</a></code></li><li><code><a href="../PolarsDataFrameTableAdapter.html">PolarsDataFrameTableAdapter</a></code></li></ul>
+    <ul id="namespace-navigation" class="link-list nav-list"></ul>
   </details>
 </div>
 
 </nav>
 
-<main role="main" aria-labelledby="class-DuckDB::PendingResult">
+<main role="main" aria-labelledby="class-duckdb-pendingresult">
   
   
     <ol role="navigation" aria-label="Breadcrumb navigation" class="breadcrumb">
@@ -563,22 +549,26 @@
     </ol>
   
 
-  <h1 id="class-DuckDB::PendingResult" class="anchor-link class">
-    class DuckDB::PendingResult
+
+  <span id="class-DuckDB::PendingResult" class="legacy-anchor"></span>
+
+  <h1 id="class-duckdb-pendingresult" class="anchor-link class page-title">
+    <span class="page-title-kind">class</span>
+    <span class="page-title-name">DuckDB::PendingResult</span>
   </h1>
 
   <section class="description">
     
 <p>The <a href="PendingResult.html"><code>DuckDB::PendingResult</code></a> encapsulates connection with <a href="../DuckDB.html"><code>DuckDB</code></a> pending result. <a href="PendingResult.html"><code>PendingResult</code></a> provides methods to execute SQL asynchronousely and check if the result is ready and to get the result.</p>
 
-<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;duckdb&#39;</span>
+<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;</span><span class="ruby-string">duckdb</span><span class="ruby-string">&#39;</span>
 
 <span class="ruby-identifier">db</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Database</span>.<span class="ruby-identifier">open</span>
 <span class="ruby-identifier">con</span> = <span class="ruby-identifier">db</span>.<span class="ruby-identifier">connect</span>
 <span class="ruby-identifier">stmt</span> = <span class="ruby-identifier">con</span>.<span class="ruby-identifier">prepared_statement</span>(<span class="ruby-constant">VERY_SLOW_QUERY</span>)
 <span class="ruby-identifier">pending_result</span> = <span class="ruby-identifier">stmt</span>.<span class="ruby-identifier">pending_prepared</span>
-<span class="ruby-keyword">while</span> <span class="ruby-identifier">pending_result</span>.<span class="ruby-identifier">state</span> <span class="ruby-operator">==</span> <span class="ruby-value">:not_ready</span>
-  <span class="ruby-identifier">print</span> <span class="ruby-string">&#39;.&#39;</span>
+<span class="ruby-keyword">while</span> <span class="ruby-identifier">pending_result</span>.<span class="ruby-identifier">state</span> <span class="ruby-operator">==</span> <span class="ruby-value">:</span><span class="ruby-value">not_ready</span>
+  <span class="ruby-identifier">print</span> <span class="ruby-string">&#39;</span><span class="ruby-string">.</span><span class="ruby-string">&#39;</span>
   <span class="ruby-identifier">sleep</span>(<span class="ruby-value">0.01</span>)
   <span class="ruby-identifier">pending_result</span>.<span class="ruby-identifier">execute_task</span>
 <span class="ruby-keyword">end</span>
@@ -590,7 +580,10 @@
   </section>
 
 
-  <section id="5Buntitled-5D" class="documentation-section anchor-link">
+
+  <span id="5Buntitled-5D" class="legacy-anchor"></span>
+
+  <section class="documentation-section anchor-link">
 
 
 
@@ -603,32 +596,41 @@
 
 
 
-     <section id="public-class-5Buntitled-5D-method-details" class="method-section anchor-link">
+     <section id="public-class-untitled-method-details" class="method-section anchor-link">
        <header>
-         <h3 id="public-class-methods"><a href="#public-class-methods">Public Class Methods</a></h3>
+
+         <h2 id="public-class-untitled-methods"><a href="#public-class-untitled-methods">Public Class Methods</a></h2>
+
        </header>
 
 
       <div id="method-c-new" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-c-new" title="Link to this method">
-                <span class="method-name">new</span>
-                <span class="method-args">(p1)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-c-new" title="Link to this method">
+                  <span class="method-name">new</span>
+                  <span class="method-args">(p1)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="new-source">
-            <pre class="c" data-language="c">static VALUE pending_result_initialize(VALUE self, VALUE oDuckDBPreparedStatement) {
+          <div class="method-source-code" id="method-c-new-source">
+            <pre class="c">static VALUE pending_result_initialize(VALUE self, VALUE oDuckDBPreparedStatement) {
     duckdb_state state;
 
     if (rb_obj_is_kind_of(oDuckDBPreparedStatement, cDuckDBPreparedStatement) != Qtrue) {
@@ -672,35 +674,44 @@
 
 
 
-     <section id="public-instance-5Buntitled-5D-method-details" class="method-section anchor-link">
+     <section id="public-instance-untitled-method-details" class="method-section anchor-link">
        <header>
-         <h3 id="public-instance-methods"><a href="#public-instance-methods">Public Instance Methods</a></h3>
+
+         <h2 id="public-instance-untitled-methods"><a href="#public-instance-untitled-methods">Public Instance Methods</a></h2>
+
        </header>
 
 
       <div id="method-i-destroy" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-i-destroy" title="Link to this method">
-                  <span class="method-callseq">
-                    destroy &rarr; nil
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-i-destroy" title="Link to this method">
+                    <span class="method-callseq">
+                      destroy &rarr; nil
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="destroy-source">
-            <pre class="c" data-language="c">static VALUE pending_result_destroy(VALUE self) {
+          <div class="method-source-code" id="method-i-destroy-source">
+            <pre class="c">static VALUE pending_result_destroy(VALUE self) {
     rubyDuckDBPendingResult *ctx = rbduckdb_get_struct_pending_result(self);
     rb_thread_call_without_gvl(destroy_pending_without_gvl, &amp;(ctx-&gt;pending_result), NULL, NULL);
     ctx-&gt;state = DUCKDB_PENDING_ERROR;
@@ -717,9 +728,9 @@
 
 <pre class="ruby"><span class="ruby-identifier">db</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Database</span>.<span class="ruby-identifier">open</span>
 <span class="ruby-identifier">conn</span> = <span class="ruby-identifier">db</span>.<span class="ruby-identifier">connect</span>
-<span class="ruby-identifier">pending_result</span> = <span class="ruby-identifier">conn</span>.<span class="ruby-identifier">async_query</span>(<span class="ruby-string">&quot;slow query&quot;</span>)
+<span class="ruby-identifier">pending_result</span> = <span class="ruby-identifier">conn</span>.<span class="ruby-identifier">async_query</span>(<span class="ruby-string">&quot;</span><span class="ruby-string">slow query</span><span class="ruby-string">&quot;</span>)
 <span class="ruby-identifier">pending_result</span>.<span class="ruby-identifier">destroy</span>
-<span class="ruby-identifier">conn</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&quot;SELECT 1&quot;</span>)
+<span class="ruby-identifier">conn</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&quot;</span><span class="ruby-string">SELECT 1</span><span class="ruby-string">&quot;</span>)
 </pre>
 
 
@@ -734,25 +745,32 @@
 
       <div id="method-i-execute_check_state" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-execute_check_state" title="Link to this method">
-                <span class="method-name">execute_check_state</span>
-                <span class="method-args">()</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-execute_check_state" title="Link to this method">
+                  <span class="method-name">execute_check_state</span>
+                  <span class="method-args">()</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="execute_check_state-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/pending_result.rb, line 55</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">execute_check_state</span>
+          <div class="method-source-code" id="method-i-execute_check_state-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/pending_result.rb, line 55</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">execute_check_state</span>
   <span class="ruby-constant">STATES</span>[<span class="ruby-identifier">_execute_check_state</span>]
 <span class="ruby-keyword">end</span></pre>
           </div>
@@ -764,9 +782,9 @@
 
           <p>returns the state of the pending result. the result can be :ready, :not_ready, :error, :no_tasks.</p>
 
-<p>:ready means the result is ready to be fetched, and you can call ‘execute_pending` to get the result.</p>
+<p>:ready means the result is ready to be fetched, and you can call <a href="PendingResult.html#method-i-execute_pending"><code>execute_pending</code></a> to get the result.</p>
 
-<p>:not_ready or :no_tasks might mean the pending result is not executed yet, so you need to call ‘execute_task`.</p>
+<p>:not_ready or :no_tasks might mean the pending result is not executed yet, so you need to call <a href="PendingResult.html#method-i-execute_task"><code>execute_task</code></a>.</p>
 
 <p>@return [symbol] :ready, :not_ready, :error, :no_tasks</p>
 
@@ -782,27 +800,34 @@
 
       <div id="method-i-execute_pending" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-i-execute_pending" title="Link to this method">
-                  <span class="method-callseq">
-                    execute_pending &rarr; DuckDB::Result
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-i-execute_pending" title="Link to this method">
+                    <span class="method-callseq">
+                      execute_pending &rarr; DuckDB::Result
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="execute_pending-source">
-            <pre class="c" data-language="c">static VALUE pending_result_execute_pending(VALUE self) {
+          <div class="method-source-code" id="method-i-execute_pending-source">
+            <pre class="c">static VALUE pending_result_execute_pending(VALUE self) {
     rubyDuckDBPendingResult *ctx;
     rubyDuckDBResult *ctxr;
     VALUE result;
@@ -832,8 +857,8 @@
 
 <pre class="ruby"><span class="ruby-identifier">db</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Database</span>.<span class="ruby-identifier">open</span>
 <span class="ruby-identifier">conn</span> = <span class="ruby-identifier">db</span>.<span class="ruby-identifier">connect</span>
-<span class="ruby-identifier">pending_result</span> = <span class="ruby-identifier">conn</span>.<span class="ruby-identifier">async_query</span>(<span class="ruby-string">&quot;slow query&quot;</span>)
-<span class="ruby-identifier">pending_result</span>.<span class="ruby-identifier">execute_task</span> <span class="ruby-keyword">while</span> <span class="ruby-identifier">pending_result</span>.<span class="ruby-identifier">state</span> <span class="ruby-operator">!=</span> <span class="ruby-value">:ready</span>
+<span class="ruby-identifier">pending_result</span> = <span class="ruby-identifier">conn</span>.<span class="ruby-identifier">async_query</span>(<span class="ruby-string">&quot;</span><span class="ruby-string">slow query</span><span class="ruby-string">&quot;</span>)
+<span class="ruby-identifier">pending_result</span>.<span class="ruby-identifier">execute_task</span> <span class="ruby-keyword">while</span> <span class="ruby-identifier">pending_result</span>.<span class="ruby-identifier">state</span> <span class="ruby-operator">!=</span> <span class="ruby-value">:</span><span class="ruby-value">ready</span>
 <span class="ruby-identifier">result</span> = <span class="ruby-identifier">pending_result</span>.<span class="ruby-identifier">execute_pending</span> <span class="ruby-comment"># =&gt; DuckDB::Result</span>
 </pre>
 
@@ -849,27 +874,34 @@
 
       <div id="method-i-execute_task" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-i-execute_task" title="Link to this method">
-                  <span class="method-callseq">
-                    execute_task &rarr; nil
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-i-execute_task" title="Link to this method">
+                    <span class="method-callseq">
+                      execute_task &rarr; nil
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="execute_task-source">
-            <pre class="c" data-language="c">static VALUE pending_result_execute_task(VALUE self) {
+          <div class="method-source-code" id="method-i-execute_task-source">
+            <pre class="c">static VALUE pending_result_execute_task(VALUE self) {
     rubyDuckDBPendingResult *ctx = get_live_pending_result(self);
     rb_thread_call_without_gvl(execute_task_without_gvl, ctx, RUBY_UBF_IO, 0);
     return Qnil;
@@ -885,7 +917,7 @@
 
 <pre class="ruby"><span class="ruby-identifier">db</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Database</span>.<span class="ruby-identifier">open</span>
 <span class="ruby-identifier">conn</span> = <span class="ruby-identifier">db</span>.<span class="ruby-identifier">connect</span>
-<span class="ruby-identifier">pending_result</span> = <span class="ruby-identifier">conn</span>.<span class="ruby-identifier">async_query</span>(<span class="ruby-string">&quot;slow query&quot;</span>)
+<span class="ruby-identifier">pending_result</span> = <span class="ruby-identifier">conn</span>.<span class="ruby-identifier">async_query</span>(<span class="ruby-string">&quot;</span><span class="ruby-string">slow query</span><span class="ruby-string">&quot;</span>)
 <span class="ruby-identifier">pending_result</span>.<span class="ruby-identifier">execute_task</span>
 </pre>
 
@@ -901,24 +933,31 @@
 
       <div id="method-i-execution_finished-3F" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-execution_finished-3F" title="Link to this method">
-                <span class="method-name">execution_finished?</span>
-                <span class="method-args">()</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-execution_finished-3F" title="Link to this method">
+                  <span class="method-name">execution_finished?</span>
+                  <span class="method-args">()</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="execution_finished-3F-source">
-            <pre class="c" data-language="c">static VALUE pending_result_execution_finished_p(VALUE self) {
+          <div class="method-source-code" id="method-i-execution_finished-3F-source">
+            <pre class="c">static VALUE pending_result_execution_finished_p(VALUE self) {
     rubyDuckDBPendingResult *ctx = rbduckdb_get_struct_pending_result(self);
     return duckdb_pending_execution_is_finished(ctx-&gt;state) ? Qtrue : Qfalse;
 }</pre>
@@ -943,25 +982,32 @@
 
       <div id="method-i-state" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-state" title="Link to this method">
-                <span class="method-name">state</span>
-                <span class="method-args">()</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-state" title="Link to this method">
+                  <span class="method-name">state</span>
+                  <span class="method-args">()</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="state-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/pending_result.rb, line 41</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">state</span>
+          <div class="method-source-code" id="method-i-state-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/pending_result.rb, line 41</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">state</span>
   <span class="ruby-constant">STATES</span>[<span class="ruby-identifier">_state</span>]
 <span class="ruby-keyword">end</span></pre>
           </div>
@@ -973,9 +1019,9 @@
 
           <p>returns the state of the pending result. the result can be :ready, :not_ready, :error, :no_tasks.</p>
 
-<p>:ready means the result is ready to be fetched, and you can call ‘execute_pending` to get the result.</p>
+<p>:ready means the result is ready to be fetched, and you can call <a href="PendingResult.html#method-i-execute_pending"><code>execute_pending</code></a> to get the result.</p>
 
-<p>:not_ready means the result is not ready yet, so you need to call ‘execute_task`.</p>
+<p>:not_ready means the result is not ready yet, so you need to call <a href="PendingResult.html#method-i-execute_task"><code>execute_task</code></a>.</p>
 
 <p>@return [symbol] :ready, :not_ready, :error, :no_tasks</p>
 
@@ -998,7 +1044,7 @@
 
 </main>
 
-<aside class="table-of-contents" role="complementary" aria-label="Table of Contents">
+<aside id="table-of-contents" class="table-of-contents" role="complementary" aria-label="Table of Contents">
   <div class="toc-sticky">
     <h3 class="toc-heading">On This Page</h3>
     <nav class="toc-nav" id="toc-nav" aria-label="Page sections">
@@ -1013,7 +1059,7 @@
 
   <div class="footer-bottom">
     <p>
-      Generated by <a href="https://ruby.github.io/rdoc/">RDoc 7.0.4</a>
+      Generated by <a href="https://ruby.github.io/rdoc/">RDoc 8.2.0</a>
       using the Aliki theme by <a href="http://st0012.dev">Stan Lo</a>
     </p>
   </div>

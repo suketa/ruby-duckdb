@@ -50,41 +50,51 @@
 </script>
 
 <script
-  src="../js/theme-toggle.js?v=7.0.4"
+  src="../js/theme-toggle.js?v=8.2.0"
 ></script>
 
 <script
-  src="../js/search_navigation.js?v=7.0.4"
+  src="../js/search_navigation.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="../js/search_data.js?v=7.0.4"
+  src="../js/search_data.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="../js/search_ranker.js?v=7.0.4"
+  src="../js/navigation.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="../js/search_controller.js?v=7.0.4"
+  src="../js/search_ranker.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="../js/c_highlighter.js?v=7.0.4"
+  src="../js/search_controller.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="../js/aliki.js?v=7.0.4"
+  src="../js/c_highlighter.js?v=8.2.0"
+  defer
+></script>
+
+<script
+  src="../js/bash_highlighter.js?v=8.2.0"
+  defer
+></script>
+
+<script
+  src="../js/aliki.js?v=8.2.0"
   defer
 ></script>
 
 <link
-  href="../css/rdoc.css?v=7.0.4"
+  href="../css/rdoc.css?v=8.2.0"
   rel="stylesheet"
 >
 
@@ -306,24 +316,36 @@
     RDoc Documentation
   </a>
 
-  <!-- Desktop search bar -->
-  <div class="navbar-search navbar-search-desktop" role="search">
-    <form action="#" method="get" accept-charset="utf-8">
-      <input id="search-field" role="combobox" aria-label="Search"
-             aria-autocomplete="list" aria-controls="search-results-desktop"
-             type="text" name="search" placeholder="Search (/) for a class, method..."
-             spellcheck="false" autocomplete="off"
-             title="Type to search, Up and Down to navigate, Enter to load">
-      <ul id="search-results-desktop" aria-label="Search Results"
-          aria-busy="false" aria-expanded="false"
-          aria-atomic="false" class="initially-hidden search-results"></ul>
-    </form>
-  </div>
+  <div class="navbar-search" data-search-container>
+    <button id="search-toggle" class="navbar-search-mobile" aria-label="Open search"
+            aria-controls="search-surface" aria-expanded="false" type="button">
+      <span aria-hidden="true">🔍</span>
+    </button>
 
-  <!-- Mobile search icon button -->
-  <button id="search-toggle" class="navbar-search-mobile" aria-label="Open search" type="button">
-    <span aria-hidden="true">🔍</span>
-  </button>
+    <div class="search-backdrop" data-search-close></div>
+    <div id="search-surface" class="search-surface">
+      <form class="search-form" role="search" action="#" method="get" accept-charset="utf-8">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input id="search-field" role="combobox" aria-label="Search"
+               aria-autocomplete="list" aria-controls="search-results"
+               type="text" name="search" placeholder="Search (/) for a class, method..."
+               spellcheck="false" autocomplete="off"
+               title="Type to search, Up and Down to navigate, Enter to load">
+        <button type="button" class="search-close" aria-label="Close search" data-search-close>
+          <span aria-hidden="true">esc</span>
+        </button>
+      </form>
+
+      <div class="search-body">
+        <ul id="search-results" aria-label="Search Results"
+            aria-busy="false" aria-expanded="false"
+            aria-atomic="false" class="initially-hidden search-results"></ul>
+        <div class="search-empty">
+          <p>No recent searches</p>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Theme toggle button -->
   <button id="theme-toggle" class="theme-toggle" aria-label="Switch to dark mode" type="button">
@@ -331,39 +353,12 @@
   </button>
 </header>
 
-<!-- Search Modal (Mobile) -->
-<div id="search-modal" class="search-modal" hidden aria-modal="true" role="dialog" aria-label="Search">
-  <div class="search-modal-backdrop"></div>
-  <div class="search-modal-content">
-    <div class="search-modal-header">
-      <form class="search-modal-form" action="#" method="get" accept-charset="utf-8">
-        <span class="search-modal-icon" aria-hidden="true">🔍</span>
-        <input id="search-field-mobile" role="combobox" aria-label="Search"
-               aria-autocomplete="list" aria-controls="search-results-mobile"
-               type="text" name="search" placeholder="Search documentation"
-               spellcheck="false" autocomplete="off">
-        <button type="button" class="search-modal-close" aria-label="Close search" id="search-modal-close">
-          <span aria-hidden="true">esc</span>
-        </button>
-      </form>
-    </div>
-    <div class="search-modal-body">
-      <ul id="search-results-mobile" aria-label="Search Results"
-          aria-busy="false" aria-expanded="false"
-          aria-atomic="false" class="search-results search-modal-results initially-hidden"></ul>
-      <div class="search-modal-empty">
-        <p>No recent searches</p>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div id="navigation-toggle" role="button" tabindex="0" aria-label="Toggle sidebar" aria-expanded="true" aria-controls="navigation">
+<div id="sidebar-navigation-toggle" role="button" tabindex="0" aria-label="Toggle sidebar" aria-expanded="false" aria-controls="sidebar-navigation">
   <span aria-hidden="true">&#9776;</span>
 </div>
 
 
-<nav id="navigation" role="navigation" hidden>
+<nav id="sidebar-navigation" role="navigation" hidden>
   
 
 
@@ -433,15 +428,6 @@
             <li>
               <a href="../LICENSE.html">
                 LICENSE
-              </a>
-            </li>
-
-
-
-
-            <li>
-              <a href="../README_md.html">
-                README
               </a>
             </li>
 
@@ -607,13 +593,13 @@
       </span>
     </summary>
 
-    <ul class="link-list nav-list"><li><code><a href="../CSVTableAdapter.html">CSVTableAdapter</a></code></li><li><details><summary><code><a href="../DuckDB.html">DuckDB</a></code></summary><ul class="link-list nav-list"><li><code><a href="../DuckDB/AggregateFunction.html">AggregateFunction</a></code></li><li><code><a href="../DuckDB/AggregateFunctionSet.html">AggregateFunctionSet</a></code></li><li><code><a href="../DuckDB/Appender.html">Appender</a></code></li><li><code><a href="../DuckDB/ArrowArrayStream.html">ArrowArrayStream</a></code></li><li><code><a href="../DuckDB/ArrowConvertedSchema.html">ArrowConvertedSchema</a></code></li><li><code><a href="../DuckDB/Blob.html">Blob</a></code></li><li><code><a href="../DuckDB/Casting.html">Casting</a></code></li><li><code><a href="../DuckDB/ClientContext.html">ClientContext</a></code></li><li><code><a href="../DuckDB/Column.html">Column</a></code></li><li><code><a href="../DuckDB/Config.html">Config</a></code></li><li><code><a href="../DuckDB/Connection.html">Connection</a></code></li><li><code><a href="../DuckDB/DataChunk.html">DataChunk</a></code></li><li><code><a href="../DuckDB/Database.html">Database</a></code></li><li><code><a href="../DuckDB/Error.html">Error</a></code></li><li><code><a href="../DuckDB/Expression.html">Expression</a></code></li><li><code><a href="../DuckDB/ExtractedStatements.html">ExtractedStatements</a></code></li><li><code><a href="../DuckDB/FunctionTypeValidation.html">FunctionTypeValidation</a></code></li><li><code><a href="../DuckDB/Infinity.html">Infinity</a></code></li><li><code><a href="../DuckDB/InstanceCache.html">InstanceCache</a></code></li><li><code><a href="../DuckDB/Interval.html">Interval</a></code></li><li><code><a href="../DuckDB/LogicalType.html">LogicalType</a></code></li><li><code><a href="../DuckDB/MemoryHelper.html">MemoryHelper</a></code></li><li><code><a href="../DuckDB/PendingResult.html">PendingResult</a></code></li><li><code><a href="../DuckDB/PreparedStatement.html">PreparedStatement</a></code></li><li><code><a href="../DuckDB/Result.html">Result</a></code></li><li><code><a href="../DuckDB/ScalarFunction.html">ScalarFunction</a></code></li><li><code><a href="../DuckDB/ScalarFunctionSet.html">ScalarFunctionSet</a></code></li><li><code><a href="../DuckDB/TableDescription.html">TableDescription</a></code></li><li><details><summary><code><a href="../DuckDB/TableFunction.html">TableFunction</a></code></summary><ul class="link-list nav-list"><li><code><a href="../DuckDB/TableFunction/FunctionInfo.html">FunctionInfo</a></code></li><li><code><a href="../DuckDB/TableFunction/InitInfo.html">InitInfo</a></code></li></ul></details></li><li><code><a href="../DuckDB/TableNameParser.html">TableNameParser</a></code></li><li><code><a href="../DuckDB/Value.html">Value</a></code></li><li><code><a href="../DuckDB/Vector.html">Vector</a></code></li></ul></details></li><li><code><a href="../Object.html">Object</a></code></li><li><code><a href="../PolarsDataFrameBatchTableAdapter.html">PolarsDataFrameBatchTableAdapter</a></code></li><li><code><a href="../PolarsDataFrameOptimizedTableAdapter.html">PolarsDataFrameOptimizedTableAdapter</a></code></li><li><code><a href="../PolarsDataFrameTableAdapter.html">PolarsDataFrameTableAdapter</a></code></li></ul>
+    <ul id="namespace-navigation" class="link-list nav-list"></ul>
   </details>
 </div>
 
 </nav>
 
-<main role="main" aria-labelledby="class-DuckDB::PreparedStatement">
+<main role="main" aria-labelledby="class-duckdb-preparedstatement">
   
   
     <ol role="navigation" aria-label="Breadcrumb navigation" class="breadcrumb">
@@ -633,27 +619,34 @@
     </ol>
   
 
-  <h1 id="class-DuckDB::PreparedStatement" class="anchor-link class">
-    class DuckDB::PreparedStatement
+
+  <span id="class-DuckDB::PreparedStatement" class="legacy-anchor"></span>
+
+  <h1 id="class-duckdb-preparedstatement" class="anchor-link class page-title">
+    <span class="page-title-kind">class</span>
+    <span class="page-title-name">DuckDB::PreparedStatement</span>
   </h1>
 
   <section class="description">
     
 <p>The <a href="PreparedStatement.html"><code>DuckDB::PreparedStatement</code></a> encapsulates connection with <a href="../DuckDB.html"><code>DuckDB</code></a> prepared statement.</p>
 
-<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;duckdb&#39;</span>
-<span class="ruby-identifier">db</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Database</span>.<span class="ruby-identifier">open</span>(<span class="ruby-string">&#39;duckdb_database&#39;</span>)
+<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;</span><span class="ruby-string">duckdb</span><span class="ruby-string">&#39;</span>
+<span class="ruby-identifier">db</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Database</span>.<span class="ruby-identifier">open</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">duckdb_database</span><span class="ruby-string">&#39;</span>)
 <span class="ruby-identifier">con</span> = <span class="ruby-identifier">db</span>.<span class="ruby-identifier">connect</span>
-<span class="ruby-identifier">sql</span> =<span class="ruby-string">&#39;SELECT name, email FROM users WHERE email = ?&#39;</span>
+<span class="ruby-identifier">sql</span> =<span class="ruby-string">&#39;</span><span class="ruby-string">SELECT name, email FROM users WHERE email = ?</span><span class="ruby-string">&#39;</span>
 <span class="ruby-identifier">stmt</span> = <span class="ruby-constant">PreparedStatement</span>.<span class="ruby-identifier">new</span>(<span class="ruby-identifier">con</span>, <span class="ruby-identifier">sql</span>)
-<span class="ruby-identifier">stmt</span>.<span class="ruby-identifier">bind</span>(<span class="ruby-value">1</span>, <span class="ruby-string">&#39;email@example.com&#39;</span>)
+<span class="ruby-identifier">stmt</span>.<span class="ruby-identifier">bind</span>(<span class="ruby-value">1</span>, <span class="ruby-string">&#39;</span><span class="ruby-string">email@example.com</span><span class="ruby-string">&#39;</span>)
 <span class="ruby-identifier">stmt</span>.<span class="ruby-identifier">execute</span>
 </pre>
 
   </section>
 
 
-  <section id="5Buntitled-5D" class="documentation-section anchor-link">
+
+  <span id="5Buntitled-5D" class="legacy-anchor"></span>
+
+  <section class="documentation-section anchor-link">
 
 
 
@@ -666,32 +659,41 @@
 
 
 
-     <section id="public-class-5Buntitled-5D-method-details" class="method-section anchor-link">
+     <section id="public-class-untitled-method-details" class="method-section anchor-link">
        <header>
-         <h3 id="public-class-methods"><a href="#public-class-methods">Public Class Methods</a></h3>
+
+         <h2 id="public-class-untitled-methods"><a href="#public-class-untitled-methods">Public Class Methods</a></h2>
+
        </header>
 
 
       <div id="method-c-new" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-c-new" title="Link to this method">
-                <span class="method-name">new</span>
-                <span class="method-args">(p1, p2)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-c-new" title="Link to this method">
+                  <span class="method-name">new</span>
+                  <span class="method-args">(p1, p2)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="new-source">
-            <pre class="c" data-language="c">static VALUE prepared_statement_initialize(VALUE self, VALUE con, VALUE query) {
+          <div class="method-source-code" id="method-c-new-source">
+            <pre class="c">static VALUE prepared_statement_initialize(VALUE self, VALUE con, VALUE query) {
     rubyDuckDBConnection *ctxcon;
     rubyDuckDBPreparedStatement *ctx;
 
@@ -729,25 +731,32 @@
 
       <div id="method-c-prepare" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-c-prepare" title="Link to this method">
-                <span class="method-name">prepare</span>
-                <span class="method-args">(con, sql) { |stmt| ... }</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-c-prepare" title="Link to this method">
+                  <span class="method-name">prepare</span>
+                  <span class="method-args">(con, sql) { |stmt| ... }</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="prepare-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/prepared_statement.rb, line 34</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">prepare</span>(<span class="ruby-identifier">con</span>, <span class="ruby-identifier">sql</span>)
+          <div class="method-source-code" id="method-c-prepare-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/prepared_statement.rb, line 34</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">prepare</span>(<span class="ruby-identifier">con</span>, <span class="ruby-identifier">sql</span>)
   <span class="ruby-identifier">stmt</span> = <span class="ruby-identifier">new</span>(<span class="ruby-identifier">con</span>, <span class="ruby-identifier">sql</span>)
   <span class="ruby-keyword">return</span> <span class="ruby-identifier">stmt</span> <span class="ruby-keyword">unless</span> <span class="ruby-identifier">block_given?</span>
 
@@ -766,10 +775,10 @@
 
           <p>return <a href="PreparedStatement.html"><code>DuckDB::PreparedStatement</code></a> object. The first argument is <a href="Connection.html"><code>DuckDB::Connection</code></a> object. The second argument is SQL string. If block is given, the block is executed and the statement is destroyed.</p>
 
-<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;duckdb&#39;</span>
-<span class="ruby-identifier">db</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Database</span>.<span class="ruby-identifier">open</span>(<span class="ruby-string">&#39;duckdb_database&#39;</span>)
+<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;</span><span class="ruby-string">duckdb</span><span class="ruby-string">&#39;</span>
+<span class="ruby-identifier">db</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Database</span>.<span class="ruby-identifier">open</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">duckdb_database</span><span class="ruby-string">&#39;</span>)
 <span class="ruby-identifier">con</span> = <span class="ruby-identifier">db</span>.<span class="ruby-identifier">connection</span>
-<span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">PreparedStatement</span>.<span class="ruby-identifier">prepare</span>(<span class="ruby-identifier">con</span>, <span class="ruby-string">&#39;SELECT * FROM users WHERE id = ?&#39;</span>) <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">stmt</span><span class="ruby-operator">|</span>
+<span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">PreparedStatement</span>.<span class="ruby-identifier">prepare</span>(<span class="ruby-identifier">con</span>, <span class="ruby-string">&#39;</span><span class="ruby-string">SELECT * FROM users WHERE id = ?</span><span class="ruby-string">&#39;</span>) <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">stmt</span><span class="ruby-operator">|</span>
   <span class="ruby-identifier">stmt</span>.<span class="ruby-identifier">bind</span>(<span class="ruby-value">1</span>, <span class="ruby-value">1</span>)
   <span class="ruby-identifier">stmt</span>.<span class="ruby-identifier">execute</span>
 <span class="ruby-keyword">end</span>
@@ -793,33 +802,42 @@
 
 
 
-     <section id="public-instance-5Buntitled-5D-method-details" class="method-section anchor-link">
+     <section id="public-instance-untitled-method-details" class="method-section anchor-link">
        <header>
-         <h3 id="public-instance-methods"><a href="#public-instance-methods">Public Instance Methods</a></h3>
+
+         <h2 id="public-instance-untitled-methods"><a href="#public-instance-untitled-methods">Public Instance Methods</a></h2>
+
        </header>
 
 
       <div id="method-i-bind" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-bind" title="Link to this method">
-                <span class="method-name">bind</span>
-                <span class="method-args">(index, value)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-bind" title="Link to this method">
+                  <span class="method-name">bind</span>
+                  <span class="method-args">(index, value)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="bind-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/prepared_statement.rb, line 372</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">bind</span>(<span class="ruby-identifier">index</span>, <span class="ruby-identifier">value</span>)
+          <div class="method-source-code" id="method-i-bind-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/prepared_statement.rb, line 372</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">bind</span>(<span class="ruby-identifier">index</span>, <span class="ruby-identifier">value</span>)
   <span class="ruby-keyword">case</span> <span class="ruby-identifier">index</span>
   <span class="ruby-keyword">when</span> <span class="ruby-constant">Integer</span>
     <span class="ruby-identifier">bind_with_index</span>(<span class="ruby-identifier">index</span>, <span class="ruby-identifier">value</span>)
@@ -828,7 +846,7 @@
   <span class="ruby-keyword">when</span> <span class="ruby-constant">Symbol</span>
     <span class="ruby-identifier">bind_with_name</span>(<span class="ruby-identifier">index</span>.<span class="ruby-identifier">to_s</span>, <span class="ruby-identifier">value</span>)
   <span class="ruby-keyword">else</span>
-    <span class="ruby-identifier">raise</span>(<span class="ruby-constant">ArgumentError</span>, <span class="ruby-node">&quot;1st argument `#{index}` must be Integer or String or Symbol.&quot;</span>)
+    <span class="ruby-identifier">raise</span>(<span class="ruby-constant">ArgumentError</span>, <span class="ruby-string">&quot;</span><span class="ruby-string">1st argument `</span><span class="ruby-string">#{</span><span class="ruby-identifier">index</span><span class="ruby-string">}</span><span class="ruby-string">` must be Integer or String or Symbol.</span><span class="ruby-string">&quot;</span>)
   <span class="ruby-keyword">end</span>
 <span class="ruby-keyword">end</span></pre>
           </div>
@@ -840,12 +858,12 @@
 
           <p>binds i-th parameter with SQL prepared statement. The first argument is index of parameter. The index of first parameter is 1 not 0. The second argument value is the value of prepared statement parameter.</p>
 
-<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;duckdb&#39;</span>
-<span class="ruby-identifier">db</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Database</span>.<span class="ruby-identifier">open</span>(<span class="ruby-string">&#39;duckdb_database&#39;</span>)
+<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;</span><span class="ruby-string">duckdb</span><span class="ruby-string">&#39;</span>
+<span class="ruby-identifier">db</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Database</span>.<span class="ruby-identifier">open</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">duckdb_database</span><span class="ruby-string">&#39;</span>)
 <span class="ruby-identifier">con</span> = <span class="ruby-identifier">db</span>.<span class="ruby-identifier">connect</span>
-<span class="ruby-identifier">sql</span> =<span class="ruby-string">&#39;SELECT name, email FROM users WHERE email = ?&#39;</span>
+<span class="ruby-identifier">sql</span> =<span class="ruby-string">&#39;</span><span class="ruby-string">SELECT name, email FROM users WHERE email = ?</span><span class="ruby-string">&#39;</span>
 <span class="ruby-identifier">stmt</span> = <span class="ruby-constant">PreparedStatement</span>.<span class="ruby-identifier">new</span>(<span class="ruby-identifier">con</span>, <span class="ruby-identifier">sql</span>)
-<span class="ruby-identifier">stmt</span>.<span class="ruby-identifier">bind</span>(<span class="ruby-value">1</span>, <span class="ruby-string">&#39;email@example.com&#39;</span>)
+<span class="ruby-identifier">stmt</span>.<span class="ruby-identifier">bind</span>(<span class="ruby-value">1</span>, <span class="ruby-string">&#39;</span><span class="ruby-string">email@example.com</span><span class="ruby-string">&#39;</span>)
 </pre>
 
 
@@ -860,25 +878,32 @@
 
       <div id="method-i-bind_args" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-bind_args" title="Link to this method">
-                <span class="method-name">bind_args</span>
-                <span class="method-args">(*args, **kwargs)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-bind_args" title="Link to this method">
+                  <span class="method-name">bind_args</span>
+                  <span class="method-args">(*args, **kwargs)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="bind_args-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/prepared_statement.rb, line 106</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">bind_args</span>(<span class="ruby-operator">*</span><span class="ruby-identifier">args</span>, <span class="ruby-operator">**</span><span class="ruby-identifier">kwargs</span>)
+          <div class="method-source-code" id="method-i-bind_args-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/prepared_statement.rb, line 106</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">bind_args</span>(<span class="ruby-operator">*</span><span class="ruby-identifier">args</span>, <span class="ruby-operator">**</span><span class="ruby-identifier">kwargs</span>)
   <span class="ruby-identifier">args</span>.<span class="ruby-identifier">each</span>.<span class="ruby-identifier">with_index</span>(<span class="ruby-value">1</span>) <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">arg</span>, <span class="ruby-identifier">i</span><span class="ruby-operator">|</span>
     <span class="ruby-identifier">bind</span>(<span class="ruby-identifier">i</span>, <span class="ruby-identifier">arg</span>)
   <span class="ruby-keyword">end</span>
@@ -895,10 +920,10 @@
 
           <p>binds all parameters with SQL prepared statement.</p>
 
-<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;duckdb&#39;</span>
-<span class="ruby-identifier">db</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Database</span>.<span class="ruby-identifier">open</span>(<span class="ruby-string">&#39;duckdb_database&#39;</span>)
+<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;</span><span class="ruby-string">duckdb</span><span class="ruby-string">&#39;</span>
+<span class="ruby-identifier">db</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Database</span>.<span class="ruby-identifier">open</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">duckdb_database</span><span class="ruby-string">&#39;</span>)
 <span class="ruby-identifier">con</span> = <span class="ruby-identifier">db</span>.<span class="ruby-identifier">connect</span>
-<span class="ruby-identifier">sql</span> =<span class="ruby-string">&#39;SELECT name FROM users WHERE id = ?&#39;</span>
+<span class="ruby-identifier">sql</span> =<span class="ruby-string">&#39;</span><span class="ruby-string">SELECT name FROM users WHERE id = ?</span><span class="ruby-string">&#39;</span>
 <span class="ruby-comment"># or</span>
 <span class="ruby-comment"># sql =&#39;SELECT name FROM users WHERE id = $id&#39;</span>
 <span class="ruby-identifier">stmt</span> = <span class="ruby-constant">PreparedStatement</span>.<span class="ruby-identifier">new</span>(<span class="ruby-identifier">con</span>, <span class="ruby-identifier">sql</span>)
@@ -919,24 +944,31 @@
 
       <div id="method-i-bind_blob" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-bind_blob" title="Link to this method">
-                <span class="method-name">bind_blob</span>
-                <span class="method-args">(p1, p2)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-bind_blob" title="Link to this method">
+                  <span class="method-name">bind_blob</span>
+                  <span class="method-args">(p1, p2)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="bind_blob-source">
-            <pre class="c" data-language="c">static VALUE prepared_statement_bind_blob(VALUE self, VALUE vidx, VALUE blob) {
+          <div class="method-source-code" id="method-i-bind_blob-source">
+            <pre class="c">static VALUE prepared_statement_bind_blob(VALUE self, VALUE vidx, VALUE blob) {
     idx_t idx = check_index(vidx);
 
     raise_if_bind_failed(duckdb_bind_blob(prepared_statement_of(self), idx, (const void *)StringValuePtr(blob), (idx_t)RSTRING_LEN(blob)), idx);
@@ -963,24 +995,31 @@
 
       <div id="method-i-bind_bool" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-bind_bool" title="Link to this method">
-                <span class="method-name">bind_bool</span>
-                <span class="method-args">(p1, p2)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-bind_bool" title="Link to this method">
+                  <span class="method-name">bind_bool</span>
+                  <span class="method-args">(p1, p2)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="bind_bool-source">
-            <pre class="c" data-language="c">static VALUE prepared_statement_bind_bool(VALUE self, VALUE vidx, VALUE val) {
+          <div class="method-source-code" id="method-i-bind_bool-source">
+            <pre class="c">static VALUE prepared_statement_bind_bool(VALUE self, VALUE vidx, VALUE val) {
     idx_t idx = check_index(vidx);
 
     if (val != Qtrue &amp;&amp; val != Qfalse) {
@@ -1011,25 +1050,32 @@
 
       <div id="method-i-bind_date" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-bind_date" title="Link to this method">
-                <span class="method-name">bind_date</span>
-                <span class="method-args">(index, value)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-bind_date" title="Link to this method">
+                  <span class="method-name">bind_date</span>
+                  <span class="method-args">(index, value)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="bind_date-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/prepared_statement.rb, line 241</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">bind_date</span>(<span class="ruby-identifier">index</span>, <span class="ruby-identifier">value</span>)
+          <div class="method-source-code" id="method-i-bind_date-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/prepared_statement.rb, line 241</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">bind_date</span>(<span class="ruby-identifier">index</span>, <span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">date</span> = <span class="ruby-identifier">_parse_date</span>(<span class="ruby-identifier">value</span>)
 
   <span class="ruby-identifier">_bind_date</span>(<span class="ruby-identifier">index</span>, <span class="ruby-identifier">date</span>.<span class="ruby-identifier">year</span>, <span class="ruby-identifier">date</span>.<span class="ruby-identifier">month</span>, <span class="ruby-identifier">date</span>.<span class="ruby-identifier">day</span>)
@@ -1043,10 +1089,10 @@
 
           <p>binds i-th parameter with SQL prepared statement. The first argument is index of parameter. The index of first parameter is 1 not 0. The second argument value is to expected date.</p>
 
-<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;duckdb&#39;</span>
-<span class="ruby-identifier">db</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Database</span>.<span class="ruby-identifier">open</span>(<span class="ruby-string">&#39;duckdb_database&#39;</span>)
+<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;</span><span class="ruby-string">duckdb</span><span class="ruby-string">&#39;</span>
+<span class="ruby-identifier">db</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Database</span>.<span class="ruby-identifier">open</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">duckdb_database</span><span class="ruby-string">&#39;</span>)
 <span class="ruby-identifier">con</span> = <span class="ruby-identifier">db</span>.<span class="ruby-identifier">connect</span>
-<span class="ruby-identifier">sql</span> =<span class="ruby-string">&#39;SELECT name FROM users WHERE birth_day = ?&#39;</span>
+<span class="ruby-identifier">sql</span> =<span class="ruby-string">&#39;</span><span class="ruby-string">SELECT name FROM users WHERE birth_day = ?</span><span class="ruby-string">&#39;</span>
 <span class="ruby-identifier">stmt</span> = <span class="ruby-constant">PreparedStatement</span>.<span class="ruby-identifier">new</span>(<span class="ruby-identifier">con</span>, <span class="ruby-identifier">sql</span>)
 <span class="ruby-identifier">stmt</span>.<span class="ruby-identifier">bind</span>(<span class="ruby-value">1</span>, <span class="ruby-constant">Date</span>.<span class="ruby-identifier">today</span>)
 <span class="ruby-comment">#  or you can specify date string.</span>
@@ -1065,31 +1111,38 @@
 
       <div id="method-i-bind_decimal" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-bind_decimal" title="Link to this method">
-                <span class="method-name">bind_decimal</span>
-                <span class="method-args">(index, value)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-bind_decimal" title="Link to this method">
+                  <span class="method-name">bind_decimal</span>
+                  <span class="method-args">(index, value)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="bind_decimal-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/prepared_statement.rb, line 331</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">bind_decimal</span>(<span class="ruby-identifier">index</span>, <span class="ruby-identifier">value</span>)
+          <div class="method-source-code" id="method-i-bind_decimal-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/prepared_statement.rb, line 331</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">bind_decimal</span>(<span class="ruby-identifier">index</span>, <span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">decimal</span> = <span class="ruby-identifier">_parse_deciaml</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">lower</span>, <span class="ruby-identifier">upper</span> = <span class="ruby-identifier">decimal_to_hugeint</span>(<span class="ruby-identifier">decimal</span>)
   <span class="ruby-identifier">width</span> = <span class="ruby-identifier">_decimal_width</span>(<span class="ruby-identifier">decimal</span>)
   <span class="ruby-comment"># _bind_decimal narrows width to uint8, and DuckDB aborts on a mismatched width.</span>
   <span class="ruby-keyword">unless</span> <span class="ruby-constant">RANGE_DECIMAL_WIDTH</span>.<span class="ruby-identifier">cover?</span>(<span class="ruby-identifier">width</span>)
-    <span class="ruby-identifier">raise</span> <span class="ruby-constant">ArgumentError</span>, <span class="ruby-node">&quot;value out of range for DECIMAL width (#{RANGE_DECIMAL_WIDTH})&quot;</span>
+    <span class="ruby-identifier">raise</span> <span class="ruby-constant">ArgumentError</span>, <span class="ruby-string">&quot;</span><span class="ruby-string">value out of range for DECIMAL width (</span><span class="ruby-string">#{</span><span class="ruby-constant">RANGE_DECIMAL_WIDTH</span><span class="ruby-string">}</span><span class="ruby-string">)</span><span class="ruby-string">&quot;</span>
   <span class="ruby-keyword">end</span>
 
   <span class="ruby-identifier">_bind_decimal</span>(<span class="ruby-identifier">index</span>, <span class="ruby-identifier">lower</span>, <span class="ruby-identifier">upper</span>, <span class="ruby-identifier">width</span>, <span class="ruby-identifier">decimal</span>.<span class="ruby-identifier">scale</span>)
@@ -1103,12 +1156,12 @@
 
           <p>binds i-th parameter with SQL prepared statement. The first argument is index of parameter. The index of first parameter is 1 not 0. The second argument value is to expected BigDecimal value or any value that can be parsed into a BigDecimal.</p>
 
-<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;duckdb&#39;</span>
-<span class="ruby-identifier">db</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Database</span>.<span class="ruby-identifier">open</span>(<span class="ruby-string">&#39;duckdb_database&#39;</span>)
+<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;</span><span class="ruby-string">duckdb</span><span class="ruby-string">&#39;</span>
+<span class="ruby-identifier">db</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Database</span>.<span class="ruby-identifier">open</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">duckdb_database</span><span class="ruby-string">&#39;</span>)
 <span class="ruby-identifier">con</span> = <span class="ruby-identifier">db</span>.<span class="ruby-identifier">connect</span>
-<span class="ruby-identifier">sql</span> =<span class="ruby-string">&#39;SELECT value FROM decimals WHERE decimal = ?&#39;</span>
+<span class="ruby-identifier">sql</span> =<span class="ruby-string">&#39;</span><span class="ruby-string">SELECT value FROM decimals WHERE decimal = ?</span><span class="ruby-string">&#39;</span>
 <span class="ruby-identifier">stmt</span> = <span class="ruby-constant">PreparedStatement</span>.<span class="ruby-identifier">new</span>(<span class="ruby-identifier">con</span>, <span class="ruby-identifier">sql</span>)
-<span class="ruby-identifier">stmt</span>.<span class="ruby-identifier">bind_decimal</span>(<span class="ruby-value">1</span>, <span class="ruby-constant">BigDecimal</span>(<span class="ruby-string">&#39;987654.321&#39;</span>))
+<span class="ruby-identifier">stmt</span>.<span class="ruby-identifier">bind_decimal</span>(<span class="ruby-value">1</span>, <span class="ruby-constant">BigDecimal</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">987654.321</span><span class="ruby-string">&#39;</span>))
 </pre>
 
 
@@ -1123,24 +1176,31 @@
 
       <div id="method-i-bind_double" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-bind_double" title="Link to this method">
-                <span class="method-name">bind_double</span>
-                <span class="method-args">(p1, p2)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-bind_double" title="Link to this method">
+                  <span class="method-name">bind_double</span>
+                  <span class="method-args">(p1, p2)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="bind_double-source">
-            <pre class="c" data-language="c">static VALUE prepared_statement_bind_double(VALUE self, VALUE vidx, VALUE val) {
+          <div class="method-source-code" id="method-i-bind_double-source">
+            <pre class="c">static VALUE prepared_statement_bind_double(VALUE self, VALUE vidx, VALUE val) {
     idx_t idx = check_index(vidx);
     double dbl = NUM2DBL(val);
 
@@ -1168,24 +1228,31 @@
 
       <div id="method-i-bind_float" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-bind_float" title="Link to this method">
-                <span class="method-name">bind_float</span>
-                <span class="method-args">(p1, p2)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-bind_float" title="Link to this method">
+                  <span class="method-name">bind_float</span>
+                  <span class="method-args">(p1, p2)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="bind_float-source">
-            <pre class="c" data-language="c">static VALUE prepared_statement_bind_float(VALUE self, VALUE vidx, VALUE val) {
+          <div class="method-source-code" id="method-i-bind_float-source">
+            <pre class="c">static VALUE prepared_statement_bind_float(VALUE self, VALUE vidx, VALUE val) {
     idx_t idx = check_index(vidx);
     double dbl = NUM2DBL(val);
 
@@ -1213,30 +1280,37 @@
 
       <div id="method-i-bind_hugeint" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-bind_hugeint" title="Link to this method">
-                <span class="method-name">bind_hugeint</span>
-                <span class="method-args">(index, value)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-bind_hugeint" title="Link to this method">
+                  <span class="method-name">bind_hugeint</span>
+                  <span class="method-args">(index, value)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="bind_hugeint-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/prepared_statement.rb, line 168</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">bind_hugeint</span>(<span class="ruby-identifier">index</span>, <span class="ruby-identifier">value</span>)
+          <div class="method-source-code" id="method-i-bind_hugeint-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/prepared_statement.rb, line 168</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">bind_hugeint</span>(<span class="ruby-identifier">index</span>, <span class="ruby-identifier">value</span>)
   <span class="ruby-keyword">case</span> <span class="ruby-identifier">value</span>
   <span class="ruby-keyword">when</span> <span class="ruby-constant">Integer</span>
     <span class="ruby-identifier">bind_varchar</span>(<span class="ruby-identifier">index</span>, <span class="ruby-identifier">value</span>.<span class="ruby-identifier">to_s</span>)
   <span class="ruby-keyword">else</span>
-    <span class="ruby-identifier">raise</span>(<span class="ruby-constant">ArgumentError</span>, <span class="ruby-node">&quot;2nd argument `#{value}` must be Integer.&quot;</span>)
+    <span class="ruby-identifier">raise</span>(<span class="ruby-constant">ArgumentError</span>, <span class="ruby-string">&quot;</span><span class="ruby-string">2nd argument `</span><span class="ruby-string">#{</span><span class="ruby-identifier">value</span><span class="ruby-string">}</span><span class="ruby-string">` must be Integer.</span><span class="ruby-string">&quot;</span>)
   <span class="ruby-keyword">end</span>
 <span class="ruby-keyword">end</span></pre>
           </div>
@@ -1248,10 +1322,10 @@
 
           <p>binds i-th parameter with SQL prepared statement. The first argument is index of parameter. The index of first parameter is 1 not 0. The second argument value is to expected Integer value. This method uses <a href="PreparedStatement.html#method-i-bind_varchar"><code>bind_varchar</code></a> internally.</p>
 
-<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;duckdb&#39;</span>
-<span class="ruby-identifier">db</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Database</span>.<span class="ruby-identifier">open</span>(<span class="ruby-string">&#39;duckdb_database&#39;</span>)
+<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;</span><span class="ruby-string">duckdb</span><span class="ruby-string">&#39;</span>
+<span class="ruby-identifier">db</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Database</span>.<span class="ruby-identifier">open</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">duckdb_database</span><span class="ruby-string">&#39;</span>)
 <span class="ruby-identifier">con</span> = <span class="ruby-identifier">db</span>.<span class="ruby-identifier">connect</span>
-<span class="ruby-identifier">sql</span> =<span class="ruby-string">&#39;SELECT name FROM users WHERE bigint_col = ?&#39;</span>
+<span class="ruby-identifier">sql</span> =<span class="ruby-string">&#39;</span><span class="ruby-string">SELECT name FROM users WHERE bigint_col = ?</span><span class="ruby-string">&#39;</span>
 <span class="ruby-identifier">stmt</span> = <span class="ruby-constant">PreparedStatement</span>.<span class="ruby-identifier">new</span>(<span class="ruby-identifier">con</span>, <span class="ruby-identifier">sql</span>)
 <span class="ruby-identifier">stmt</span>.<span class="ruby-identifier">bind_hugeint</span>(<span class="ruby-value">1</span>, <span class="ruby-value">1_234_567_890_123_456_789_012_345</span>)
 </pre>
@@ -1268,25 +1342,32 @@
 
       <div id="method-i-bind_hugeint_internal" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-bind_hugeint_internal" title="Link to this method">
-                <span class="method-name">bind_hugeint_internal</span>
-                <span class="method-args">(index, value)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-bind_hugeint_internal" title="Link to this method">
+                  <span class="method-name">bind_hugeint_internal</span>
+                  <span class="method-args">(index, value)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="bind_hugeint_internal-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/prepared_statement.rb, line 189</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">bind_hugeint_internal</span>(<span class="ruby-identifier">index</span>, <span class="ruby-identifier">value</span>)
+          <div class="method-source-code" id="method-i-bind_hugeint_internal-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/prepared_statement.rb, line 189</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">bind_hugeint_internal</span>(<span class="ruby-identifier">index</span>, <span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">lower</span>, <span class="ruby-identifier">upper</span> = <span class="ruby-identifier">integer_to_hugeint</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">_bind_hugeint</span>(<span class="ruby-identifier">index</span>, <span class="ruby-identifier">lower</span>, <span class="ruby-identifier">upper</span>)
 <span class="ruby-keyword">end</span></pre>
@@ -1299,10 +1380,10 @@
 
           <p>binds i-th parameter with SQL prepared statement. The first argument is index of parameter. The index of first parameter is 1 not 0. The second argument value must be Integer value. This method uses duckdb_bind_hugeint internally.</p>
 
-<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;duckdb&#39;</span>
-<span class="ruby-identifier">db</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Database</span>.<span class="ruby-identifier">open</span>(<span class="ruby-string">&#39;duckdb_database&#39;</span>)
+<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;</span><span class="ruby-string">duckdb</span><span class="ruby-string">&#39;</span>
+<span class="ruby-identifier">db</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Database</span>.<span class="ruby-identifier">open</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">duckdb_database</span><span class="ruby-string">&#39;</span>)
 <span class="ruby-identifier">con</span> = <span class="ruby-identifier">db</span>.<span class="ruby-identifier">connect</span>
-<span class="ruby-identifier">sql</span> =<span class="ruby-string">&#39;SELECT name FROM users WHERE hugeint_col = ?&#39;</span>
+<span class="ruby-identifier">sql</span> =<span class="ruby-string">&#39;</span><span class="ruby-string">SELECT name FROM users WHERE hugeint_col = ?</span><span class="ruby-string">&#39;</span>
 <span class="ruby-identifier">stmt</span> = <span class="ruby-constant">PreparedStatement</span>.<span class="ruby-identifier">new</span>(<span class="ruby-identifier">con</span>, <span class="ruby-identifier">sql</span>)
 <span class="ruby-identifier">stmt</span>.<span class="ruby-identifier">bind_hugeint_internal</span>(<span class="ruby-value">1</span>, <span class="ruby-value">1_234_567_890_123_456_789_012_345</span>)
 </pre>
@@ -1319,24 +1400,31 @@
 
       <div id="method-i-bind_int16" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-bind_int16" title="Link to this method">
-                <span class="method-name">bind_int16</span>
-                <span class="method-args">(p1, p2)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-bind_int16" title="Link to this method">
+                  <span class="method-name">bind_int16</span>
+                  <span class="method-args">(p1, p2)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="bind_int16-source">
-            <pre class="c" data-language="c">static VALUE prepared_statement_bind_int16(VALUE self, VALUE vidx, VALUE val) {
+          <div class="method-source-code" id="method-i-bind_int16-source">
+            <pre class="c">static VALUE prepared_statement_bind_int16(VALUE self, VALUE vidx, VALUE val) {
     idx_t idx = check_index(vidx);
     int16_t i16val = NUM2INT(val);
 
@@ -1364,24 +1452,31 @@
 
       <div id="method-i-bind_int32" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-bind_int32" title="Link to this method">
-                <span class="method-name">bind_int32</span>
-                <span class="method-args">(p1, p2)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-bind_int32" title="Link to this method">
+                  <span class="method-name">bind_int32</span>
+                  <span class="method-args">(p1, p2)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="bind_int32-source">
-            <pre class="c" data-language="c">static VALUE prepared_statement_bind_int32(VALUE self, VALUE vidx, VALUE val) {
+          <div class="method-source-code" id="method-i-bind_int32-source">
+            <pre class="c">static VALUE prepared_statement_bind_int32(VALUE self, VALUE vidx, VALUE val) {
     idx_t idx = check_index(vidx);
     int32_t i32val = NUM2INT(val);
 
@@ -1409,24 +1504,31 @@
 
       <div id="method-i-bind_int64" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-bind_int64" title="Link to this method">
-                <span class="method-name">bind_int64</span>
-                <span class="method-args">(p1, p2)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-bind_int64" title="Link to this method">
+                  <span class="method-name">bind_int64</span>
+                  <span class="method-args">(p1, p2)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="bind_int64-source">
-            <pre class="c" data-language="c">static VALUE prepared_statement_bind_int64(VALUE self, VALUE vidx, VALUE val) {
+          <div class="method-source-code" id="method-i-bind_int64-source">
+            <pre class="c">static VALUE prepared_statement_bind_int64(VALUE self, VALUE vidx, VALUE val) {
     idx_t idx = check_index(vidx);
     int64_t i64val = NUM2LL(val);
 
@@ -1454,24 +1556,31 @@
 
       <div id="method-i-bind_int8" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-bind_int8" title="Link to this method">
-                <span class="method-name">bind_int8</span>
-                <span class="method-args">(p1, p2)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-bind_int8" title="Link to this method">
+                  <span class="method-name">bind_int8</span>
+                  <span class="method-args">(p1, p2)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="bind_int8-source">
-            <pre class="c" data-language="c">static VALUE prepared_statement_bind_int8(VALUE self, VALUE vidx, VALUE val) {
+          <div class="method-source-code" id="method-i-bind_int8-source">
+            <pre class="c">static VALUE prepared_statement_bind_int8(VALUE self, VALUE vidx, VALUE val) {
     idx_t idx = check_index(vidx);
     int8_t i8val = (int8_t)NUM2INT(val);
 
@@ -1499,25 +1608,32 @@
 
       <div id="method-i-bind_interval" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-bind_interval" title="Link to this method">
-                <span class="method-name">bind_interval</span>
-                <span class="method-args">(index, value)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-bind_interval" title="Link to this method">
+                  <span class="method-name">bind_interval</span>
+                  <span class="method-args">(index, value)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="bind_interval-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/prepared_statement.rb, line 314</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">bind_interval</span>(<span class="ruby-identifier">index</span>, <span class="ruby-identifier">value</span>)
+          <div class="method-source-code" id="method-i-bind_interval-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/prepared_statement.rb, line 314</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">bind_interval</span>(<span class="ruby-identifier">index</span>, <span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">value</span> = <span class="ruby-constant">Interval</span>.<span class="ruby-identifier">to_interval</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">_bind_interval</span>(<span class="ruby-identifier">index</span>, <span class="ruby-identifier">value</span>.<span class="ruby-identifier">interval_months</span>, <span class="ruby-identifier">value</span>.<span class="ruby-identifier">interval_days</span>, <span class="ruby-identifier">value</span>.<span class="ruby-identifier">interval_micros</span>)
 <span class="ruby-keyword">end</span></pre>
@@ -1530,12 +1646,12 @@
 
           <p>binds i-th parameter with SQL prepared statement. The first argument is index of parameter. The index of first parameter is 1 not 0. The second argument value is to expected ISO8601 time interval string.</p>
 
-<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;duckdb&#39;</span>
-<span class="ruby-identifier">db</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Database</span>.<span class="ruby-identifier">open</span>(<span class="ruby-string">&#39;duckdb_database&#39;</span>)
+<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;</span><span class="ruby-string">duckdb</span><span class="ruby-string">&#39;</span>
+<span class="ruby-identifier">db</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Database</span>.<span class="ruby-identifier">open</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">duckdb_database</span><span class="ruby-string">&#39;</span>)
 <span class="ruby-identifier">con</span> = <span class="ruby-identifier">db</span>.<span class="ruby-identifier">connect</span>
-<span class="ruby-identifier">sql</span> =<span class="ruby-string">&#39;SELECT value FROM intervals WHERE interval = ?&#39;</span>
+<span class="ruby-identifier">sql</span> =<span class="ruby-string">&#39;</span><span class="ruby-string">SELECT value FROM intervals WHERE interval = ?</span><span class="ruby-string">&#39;</span>
 <span class="ruby-identifier">stmt</span> = <span class="ruby-constant">PreparedStatement</span>.<span class="ruby-identifier">new</span>(<span class="ruby-identifier">con</span>, <span class="ruby-identifier">sql</span>)
-<span class="ruby-identifier">stmt</span>.<span class="ruby-identifier">bind</span>(<span class="ruby-value">1</span>, <span class="ruby-string">&#39;P1Y2D&#39;</span>)
+<span class="ruby-identifier">stmt</span>.<span class="ruby-identifier">bind</span>(<span class="ruby-value">1</span>, <span class="ruby-string">&#39;</span><span class="ruby-string">P1Y2D</span><span class="ruby-string">&#39;</span>)
 </pre>
 
 
@@ -1550,24 +1666,31 @@
 
       <div id="method-i-bind_null" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-bind_null" title="Link to this method">
-                <span class="method-name">bind_null</span>
-                <span class="method-args">(p1)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-bind_null" title="Link to this method">
+                  <span class="method-name">bind_null</span>
+                  <span class="method-args">(p1)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="bind_null-source">
-            <pre class="c" data-language="c">static VALUE prepared_statement_bind_null(VALUE self, VALUE vidx) {
+          <div class="method-source-code" id="method-i-bind_null-source">
+            <pre class="c">static VALUE prepared_statement_bind_null(VALUE self, VALUE vidx) {
     idx_t idx = check_index(vidx);
 
     raise_if_bind_failed(duckdb_bind_null(prepared_statement_of(self), idx), idx);
@@ -1594,24 +1717,31 @@
 
       <div id="method-i-bind_parameter_index" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-bind_parameter_index" title="Link to this method">
-                <span class="method-name">bind_parameter_index</span>
-                <span class="method-args">(p1)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-bind_parameter_index" title="Link to this method">
+                  <span class="method-name">bind_parameter_index</span>
+                  <span class="method-args">(p1)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="bind_parameter_index-source">
-            <pre class="c" data-language="c">static VALUE prepared_statement_bind_parameter_index(VALUE self, VALUE name) {
+          <div class="method-source-code" id="method-i-bind_parameter_index-source">
+            <pre class="c">static VALUE prepared_statement_bind_parameter_index(VALUE self, VALUE name) {
     rubyDuckDBPreparedStatement *ctx;
     idx_t idx;
 
@@ -1643,25 +1773,32 @@
 
       <div id="method-i-bind_time" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-bind_time" title="Link to this method">
-                <span class="method-name">bind_time</span>
-                <span class="method-args">(index, value)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-bind_time" title="Link to this method">
+                  <span class="method-name">bind_time</span>
+                  <span class="method-args">(index, value)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="bind_time-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/prepared_statement.rb, line 260</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">bind_time</span>(<span class="ruby-identifier">index</span>, <span class="ruby-identifier">value</span>)
+          <div class="method-source-code" id="method-i-bind_time-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/prepared_statement.rb, line 260</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">bind_time</span>(<span class="ruby-identifier">index</span>, <span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">time</span> = <span class="ruby-identifier">_parse_time</span>(<span class="ruby-identifier">value</span>)
 
   <span class="ruby-identifier">_bind_time</span>(<span class="ruby-identifier">index</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">hour</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">min</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">sec</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">usec</span>)
@@ -1675,10 +1812,10 @@
 
           <p>binds i-th parameter with SQL prepared statement. The first argument is index of parameter. The index of first parameter is 1 not 0. The second argument value is to expected time value.</p>
 
-<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;duckdb&#39;</span>
-<span class="ruby-identifier">db</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Database</span>.<span class="ruby-identifier">open</span>(<span class="ruby-string">&#39;duckdb_database&#39;</span>)
+<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;</span><span class="ruby-string">duckdb</span><span class="ruby-string">&#39;</span>
+<span class="ruby-identifier">db</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Database</span>.<span class="ruby-identifier">open</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">duckdb_database</span><span class="ruby-string">&#39;</span>)
 <span class="ruby-identifier">con</span> = <span class="ruby-identifier">db</span>.<span class="ruby-identifier">connect</span>
-<span class="ruby-identifier">sql</span> =<span class="ruby-string">&#39;SELECT name FROM users WHERE birth_time = ?&#39;</span>
+<span class="ruby-identifier">sql</span> =<span class="ruby-string">&#39;</span><span class="ruby-string">SELECT name FROM users WHERE birth_time = ?</span><span class="ruby-string">&#39;</span>
 <span class="ruby-identifier">stmt</span> = <span class="ruby-constant">PreparedStatement</span>.<span class="ruby-identifier">new</span>(<span class="ruby-identifier">con</span>, <span class="ruby-identifier">sql</span>)
 <span class="ruby-identifier">stmt</span>.<span class="ruby-identifier">bind</span>(<span class="ruby-value">1</span>, <span class="ruby-constant">Time</span>.<span class="ruby-identifier">now</span>)
 <span class="ruby-comment">#  or you can specify time string.</span>
@@ -1697,25 +1834,32 @@
 
       <div id="method-i-bind_timestamp" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-bind_timestamp" title="Link to this method">
-                <span class="method-name">bind_timestamp</span>
-                <span class="method-args">(index, value)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-bind_timestamp" title="Link to this method">
+                  <span class="method-name">bind_timestamp</span>
+                  <span class="method-args">(index, value)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="bind_timestamp-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/prepared_statement.rb, line 279</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">bind_timestamp</span>(<span class="ruby-identifier">index</span>, <span class="ruby-identifier">value</span>)
+          <div class="method-source-code" id="method-i-bind_timestamp-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/prepared_statement.rb, line 279</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">bind_timestamp</span>(<span class="ruby-identifier">index</span>, <span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">time</span> = <span class="ruby-identifier">_parse_time</span>(<span class="ruby-identifier">value</span>)
 
   <span class="ruby-identifier">_bind_timestamp</span>(<span class="ruby-identifier">index</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">year</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">month</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">day</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">hour</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">min</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">sec</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">usec</span>)
@@ -1729,10 +1873,10 @@
 
           <p>binds i-th parameter with SQL prepared statement. The first argument is index of parameter. The index of first parameter is 1 not 0. The second argument value is to expected time value.</p>
 
-<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;duckdb&#39;</span>
-<span class="ruby-identifier">db</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Database</span>.<span class="ruby-identifier">open</span>(<span class="ruby-string">&#39;duckdb_database&#39;</span>)
+<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;</span><span class="ruby-string">duckdb</span><span class="ruby-string">&#39;</span>
+<span class="ruby-identifier">db</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Database</span>.<span class="ruby-identifier">open</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">duckdb_database</span><span class="ruby-string">&#39;</span>)
 <span class="ruby-identifier">con</span> = <span class="ruby-identifier">db</span>.<span class="ruby-identifier">connect</span>
-<span class="ruby-identifier">sql</span> =<span class="ruby-string">&#39;SELECT name FROM users WHERE created_at = ?&#39;</span>
+<span class="ruby-identifier">sql</span> =<span class="ruby-string">&#39;</span><span class="ruby-string">SELECT name FROM users WHERE created_at = ?</span><span class="ruby-string">&#39;</span>
 <span class="ruby-identifier">stmt</span> = <span class="ruby-constant">PreparedStatement</span>.<span class="ruby-identifier">new</span>(<span class="ruby-identifier">con</span>, <span class="ruby-identifier">sql</span>)
 <span class="ruby-identifier">stmt</span>.<span class="ruby-identifier">bind</span>(<span class="ruby-value">1</span>, <span class="ruby-constant">Time</span>.<span class="ruby-identifier">now</span>)
 <span class="ruby-comment">#  or you can specify timestamp string.</span>
@@ -1751,25 +1895,32 @@
 
       <div id="method-i-bind_timestamp_tz" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-bind_timestamp_tz" title="Link to this method">
-                <span class="method-name">bind_timestamp_tz</span>
-                <span class="method-args">(index, value)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-bind_timestamp_tz" title="Link to this method">
+                  <span class="method-name">bind_timestamp_tz</span>
+                  <span class="method-args">(index, value)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="bind_timestamp_tz-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/prepared_statement.rb, line 298</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">bind_timestamp_tz</span>(<span class="ruby-identifier">index</span>, <span class="ruby-identifier">value</span>)
+          <div class="method-source-code" id="method-i-bind_timestamp_tz-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/prepared_statement.rb, line 298</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">bind_timestamp_tz</span>(<span class="ruby-identifier">index</span>, <span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">time</span> = <span class="ruby-identifier">_parse_time</span>(<span class="ruby-identifier">value</span>).<span class="ruby-identifier">utc</span>
   <span class="ruby-identifier">_bind_timestamp_tz</span>(<span class="ruby-identifier">index</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">year</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">month</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">day</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">hour</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">min</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">sec</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">usec</span>)
 <span class="ruby-keyword">end</span></pre>
@@ -1782,10 +1933,10 @@
 
           <p>binds i-th parameter of TIMESTAMP WITH TIME ZONE (TIMESTAMPTZ) type with SQL prepared statement. The first argument is index of parameter. The index of first parameter is 1 not 0. The second argument value is to expected time value.</p>
 
-<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;duckdb&#39;</span>
-<span class="ruby-identifier">db</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Database</span>.<span class="ruby-identifier">open</span>(<span class="ruby-string">&#39;duckdb_database&#39;</span>)
+<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;</span><span class="ruby-string">duckdb</span><span class="ruby-string">&#39;</span>
+<span class="ruby-identifier">db</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Database</span>.<span class="ruby-identifier">open</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">duckdb_database</span><span class="ruby-string">&#39;</span>)
 <span class="ruby-identifier">con</span> = <span class="ruby-identifier">db</span>.<span class="ruby-identifier">connect</span>
-<span class="ruby-identifier">sql</span> =<span class="ruby-string">&#39;SELECT name FROM users WHERE created_at = ?&#39;</span>
+<span class="ruby-identifier">sql</span> =<span class="ruby-string">&#39;</span><span class="ruby-string">SELECT name FROM users WHERE created_at = ?</span><span class="ruby-string">&#39;</span>
 <span class="ruby-identifier">stmt</span> = <span class="ruby-constant">PreparedStatement</span>.<span class="ruby-identifier">new</span>(<span class="ruby-identifier">con</span>, <span class="ruby-identifier">sql</span>)
 <span class="ruby-identifier">stmt</span>.<span class="ruby-identifier">bind_timestamp_tz</span>(<span class="ruby-value">1</span>, <span class="ruby-constant">Time</span>.<span class="ruby-identifier">now</span>)
 <span class="ruby-comment">#  or you can specify timestamp string.</span>
@@ -1804,25 +1955,32 @@
 
       <div id="method-i-bind_uhugeint" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-bind_uhugeint" title="Link to this method">
-                <span class="method-name">bind_uhugeint</span>
-                <span class="method-args">(index, value)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-bind_uhugeint" title="Link to this method">
+                  <span class="method-name">bind_uhugeint</span>
+                  <span class="method-args">(index, value)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="bind_uhugeint-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/prepared_statement.rb, line 206</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">bind_uhugeint</span>(<span class="ruby-identifier">index</span>, <span class="ruby-identifier">value</span>)
+          <div class="method-source-code" id="method-i-bind_uhugeint-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/prepared_statement.rb, line 206</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">bind_uhugeint</span>(<span class="ruby-identifier">index</span>, <span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">lower</span>, <span class="ruby-identifier">upper</span> = <span class="ruby-identifier">integer_to_hugeint</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">_bind_uhugeint</span>(<span class="ruby-identifier">index</span>, <span class="ruby-identifier">lower</span>, <span class="ruby-identifier">upper</span>)
 <span class="ruby-keyword">end</span></pre>
@@ -1835,10 +1993,10 @@
 
           <p>binds i-th parameter with SQL prepared statement. The first argument is index of parameter. The index of first parameter is 1 not 0. The second argument value must be Integer value. This method uses duckdb_bind_uhugeint internally.</p>
 
-<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;duckdb&#39;</span>
-<span class="ruby-identifier">db</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Database</span>.<span class="ruby-identifier">open</span>(<span class="ruby-string">&#39;duckdb_database&#39;</span>)
+<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;</span><span class="ruby-string">duckdb</span><span class="ruby-string">&#39;</span>
+<span class="ruby-identifier">db</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Database</span>.<span class="ruby-identifier">open</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">duckdb_database</span><span class="ruby-string">&#39;</span>)
 <span class="ruby-identifier">con</span> = <span class="ruby-identifier">db</span>.<span class="ruby-identifier">connect</span>
-<span class="ruby-identifier">sql</span> =<span class="ruby-string">&#39;SELECT name FROM users WHERE uhugeint_col = ?&#39;</span>
+<span class="ruby-identifier">sql</span> =<span class="ruby-string">&#39;</span><span class="ruby-string">SELECT name FROM users WHERE uhugeint_col = ?</span><span class="ruby-string">&#39;</span>
 <span class="ruby-identifier">stmt</span> = <span class="ruby-constant">PreparedStatement</span>.<span class="ruby-identifier">new</span>(<span class="ruby-identifier">con</span>, <span class="ruby-identifier">sql</span>)
 <span class="ruby-identifier">stmt</span>.<span class="ruby-identifier">bind_uhugeint</span>(<span class="ruby-value">1</span>, (<span class="ruby-value">2</span><span class="ruby-operator">**</span><span class="ruby-value">128</span>) <span class="ruby-operator">-</span> <span class="ruby-value">1</span>)
 </pre>
@@ -1855,28 +2013,35 @@
 
       <div id="method-i-bind_uint16" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-bind_uint16" title="Link to this method">
-                <span class="method-name">bind_uint16</span>
-                <span class="method-args">(index, val)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-bind_uint16" title="Link to this method">
+                  <span class="method-name">bind_uint16</span>
+                  <span class="method-args">(index, val)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="bind_uint16-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/prepared_statement.rb, line 129</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">bind_uint16</span>(<span class="ruby-identifier">index</span>, <span class="ruby-identifier">val</span>)
+          <div class="method-source-code" id="method-i-bind_uint16-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/prepared_statement.rb, line 129</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">bind_uint16</span>(<span class="ruby-identifier">index</span>, <span class="ruby-identifier">val</span>)
   <span class="ruby-keyword">return</span> <span class="ruby-identifier">_bind_uint16</span>(<span class="ruby-identifier">index</span>, <span class="ruby-identifier">val</span>) <span class="ruby-keyword">if</span> <span class="ruby-identifier">val</span>.<span class="ruby-identifier">between?</span>(<span class="ruby-value">0</span>, <span class="ruby-value">65_535</span>)
 
-  <span class="ruby-identifier">raise</span> <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Error</span>, <span class="ruby-node">&quot;can&#39;t bind uint16(bind_uint16) to `#{val}`. The `#{val}` is out of range 0..65535.&quot;</span>
+  <span class="ruby-identifier">raise</span> <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Error</span>, <span class="ruby-string">&quot;</span><span class="ruby-string">can&#39;t bind uint16(bind_uint16) to `</span><span class="ruby-string">#{</span><span class="ruby-identifier">val</span><span class="ruby-string">}</span><span class="ruby-string">`. The `</span><span class="ruby-string">#{</span><span class="ruby-identifier">val</span><span class="ruby-string">}</span><span class="ruby-string">` is out of range 0..65535.</span><span class="ruby-string">&quot;</span>
 <span class="ruby-keyword">end</span></pre>
           </div>
 
@@ -1899,28 +2064,35 @@
 
       <div id="method-i-bind_uint32" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-bind_uint32" title="Link to this method">
-                <span class="method-name">bind_uint32</span>
-                <span class="method-args">(index, val)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-bind_uint32" title="Link to this method">
+                  <span class="method-name">bind_uint32</span>
+                  <span class="method-args">(index, val)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="bind_uint32-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/prepared_statement.rb, line 139</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">bind_uint32</span>(<span class="ruby-identifier">index</span>, <span class="ruby-identifier">val</span>)
+          <div class="method-source-code" id="method-i-bind_uint32-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/prepared_statement.rb, line 139</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">bind_uint32</span>(<span class="ruby-identifier">index</span>, <span class="ruby-identifier">val</span>)
   <span class="ruby-keyword">return</span> <span class="ruby-identifier">_bind_uint32</span>(<span class="ruby-identifier">index</span>, <span class="ruby-identifier">val</span>) <span class="ruby-keyword">if</span> <span class="ruby-identifier">val</span>.<span class="ruby-identifier">between?</span>(<span class="ruby-value">0</span>, <span class="ruby-value">4_294_967_295</span>)
 
-  <span class="ruby-identifier">raise</span> <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Error</span>, <span class="ruby-node">&quot;can&#39;t bind uint32(bind_uint32) to `#{val}`. The `#{val}` is out of range 0..4294967295.&quot;</span>
+  <span class="ruby-identifier">raise</span> <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Error</span>, <span class="ruby-string">&quot;</span><span class="ruby-string">can&#39;t bind uint32(bind_uint32) to `</span><span class="ruby-string">#{</span><span class="ruby-identifier">val</span><span class="ruby-string">}</span><span class="ruby-string">`. The `</span><span class="ruby-string">#{</span><span class="ruby-identifier">val</span><span class="ruby-string">}</span><span class="ruby-string">` is out of range 0..4294967295.</span><span class="ruby-string">&quot;</span>
 <span class="ruby-keyword">end</span></pre>
           </div>
 
@@ -1943,29 +2115,36 @@
 
       <div id="method-i-bind_uint64" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-bind_uint64" title="Link to this method">
-                <span class="method-name">bind_uint64</span>
-                <span class="method-args">(index, val)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-bind_uint64" title="Link to this method">
+                  <span class="method-name">bind_uint64</span>
+                  <span class="method-args">(index, val)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="bind_uint64-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/prepared_statement.rb, line 149</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">bind_uint64</span>(<span class="ruby-identifier">index</span>, <span class="ruby-identifier">val</span>)
+          <div class="method-source-code" id="method-i-bind_uint64-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/prepared_statement.rb, line 149</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">bind_uint64</span>(<span class="ruby-identifier">index</span>, <span class="ruby-identifier">val</span>)
   <span class="ruby-keyword">return</span> <span class="ruby-identifier">_bind_uint64</span>(<span class="ruby-identifier">index</span>, <span class="ruby-identifier">val</span>) <span class="ruby-keyword">if</span> <span class="ruby-identifier">val</span>.<span class="ruby-identifier">between?</span>(<span class="ruby-value">0</span>, <span class="ruby-value">18_446_744_073_709_551_615</span>)
 
   <span class="ruby-identifier">raise</span> <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Error</span>,
-        <span class="ruby-node">&quot;can&#39;t bind uint64(bind_uint64) to `#{val}`. The `#{val}` is out of range 0..18446744073709551615.&quot;</span>
+        <span class="ruby-string">&quot;</span><span class="ruby-string">can&#39;t bind uint64(bind_uint64) to `</span><span class="ruby-string">#{</span><span class="ruby-identifier">val</span><span class="ruby-string">}</span><span class="ruby-string">`. The `</span><span class="ruby-string">#{</span><span class="ruby-identifier">val</span><span class="ruby-string">}</span><span class="ruby-string">` is out of range 0..18446744073709551615.</span><span class="ruby-string">&quot;</span>
 <span class="ruby-keyword">end</span></pre>
           </div>
 
@@ -1988,28 +2167,35 @@
 
       <div id="method-i-bind_uint8" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-bind_uint8" title="Link to this method">
-                <span class="method-name">bind_uint8</span>
-                <span class="method-args">(index, val)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-bind_uint8" title="Link to this method">
+                  <span class="method-name">bind_uint8</span>
+                  <span class="method-args">(index, val)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="bind_uint8-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/prepared_statement.rb, line 119</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">bind_uint8</span>(<span class="ruby-identifier">index</span>, <span class="ruby-identifier">val</span>)
+          <div class="method-source-code" id="method-i-bind_uint8-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/prepared_statement.rb, line 119</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">bind_uint8</span>(<span class="ruby-identifier">index</span>, <span class="ruby-identifier">val</span>)
   <span class="ruby-keyword">return</span> <span class="ruby-identifier">_bind_uint8</span>(<span class="ruby-identifier">index</span>, <span class="ruby-identifier">val</span>) <span class="ruby-keyword">if</span> <span class="ruby-identifier">val</span>.<span class="ruby-identifier">between?</span>(<span class="ruby-value">0</span>, <span class="ruby-value">255</span>)
 
-  <span class="ruby-identifier">raise</span> <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Error</span>, <span class="ruby-node">&quot;can&#39;t bind uint8(bind_uint8) to `#{val}`. The `#{val}` is out of range 0..255.&quot;</span>
+  <span class="ruby-identifier">raise</span> <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Error</span>, <span class="ruby-string">&quot;</span><span class="ruby-string">can&#39;t bind uint8(bind_uint8) to `</span><span class="ruby-string">#{</span><span class="ruby-identifier">val</span><span class="ruby-string">}</span><span class="ruby-string">`. The `</span><span class="ruby-string">#{</span><span class="ruby-identifier">val</span><span class="ruby-string">}</span><span class="ruby-string">` is out of range 0..255.</span><span class="ruby-string">&quot;</span>
 <span class="ruby-keyword">end</span></pre>
           </div>
 
@@ -2032,25 +2218,32 @@
 
       <div id="method-i-bind_uuid" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-bind_uuid" title="Link to this method">
-                <span class="method-name">bind_uuid</span>
-                <span class="method-args">(index, value)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-bind_uuid" title="Link to this method">
+                  <span class="method-name">bind_uuid</span>
+                  <span class="method-args">(index, value)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="bind_uuid-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/prepared_statement.rb, line 224</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">bind_uuid</span>(<span class="ruby-identifier">index</span>, <span class="ruby-identifier">value</span>)
+          <div class="method-source-code" id="method-i-bind_uuid-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/prepared_statement.rb, line 224</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">bind_uuid</span>(<span class="ruby-identifier">index</span>, <span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">_bind_uuid</span>(<span class="ruby-identifier">index</span>, <span class="ruby-identifier">value</span>)
 <span class="ruby-keyword">end</span></pre>
           </div>
@@ -2062,12 +2255,12 @@
 
           <p>binds i-th parameter with a UUID value. The first argument is the index of the parameter (1-based). The second argument must be a String in canonical UUID format (<code>xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx</code>). Raises ArgumentError if the value is not a valid UUID string.</p>
 
-<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;duckdb&#39;</span>
+<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;</span><span class="ruby-string">duckdb</span><span class="ruby-string">&#39;</span>
 <span class="ruby-identifier">db</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Database</span>.<span class="ruby-identifier">open</span>
 <span class="ruby-identifier">con</span> = <span class="ruby-identifier">db</span>.<span class="ruby-identifier">connect</span>
-<span class="ruby-identifier">con</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&#39;CREATE TABLE uuids (id UUID)&#39;</span>)
-<span class="ruby-identifier">stmt</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">PreparedStatement</span>.<span class="ruby-identifier">new</span>(<span class="ruby-identifier">con</span>, <span class="ruby-string">&#39;INSERT INTO uuids(id) VALUES ($1)&#39;</span>)
-<span class="ruby-identifier">stmt</span>.<span class="ruby-identifier">bind_uuid</span>(<span class="ruby-value">1</span>, <span class="ruby-string">&#39;550e8400-e29b-41d4-a716-446655440000&#39;</span>)
+<span class="ruby-identifier">con</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">CREATE TABLE uuids (id UUID)</span><span class="ruby-string">&#39;</span>)
+<span class="ruby-identifier">stmt</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">PreparedStatement</span>.<span class="ruby-identifier">new</span>(<span class="ruby-identifier">con</span>, <span class="ruby-string">&#39;</span><span class="ruby-string">INSERT INTO uuids(id) VALUES ($1)</span><span class="ruby-string">&#39;</span>)
+<span class="ruby-identifier">stmt</span>.<span class="ruby-identifier">bind_uuid</span>(<span class="ruby-value">1</span>, <span class="ruby-string">&#39;</span><span class="ruby-string">550e8400-e29b-41d4-a716-446655440000</span><span class="ruby-string">&#39;</span>)
 <span class="ruby-identifier">stmt</span>.<span class="ruby-identifier">execute</span>
 </pre>
 
@@ -2083,26 +2276,33 @@
 
       <div id="method-i-bind_value" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-bind_value" title="Link to this method">
-                <span class="method-name">bind_value</span>
-                <span class="method-args">(index, value)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-bind_value" title="Link to this method">
+                  <span class="method-name">bind_value</span>
+                  <span class="method-args">(index, value)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="bind_value-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/prepared_statement.rb, line 354</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">bind_value</span>(<span class="ruby-identifier">index</span>, <span class="ruby-identifier">value</span>)
-  <span class="ruby-identifier">raise</span> <span class="ruby-constant">ArgumentError</span>, <span class="ruby-string">&#39;2nd argument must be DuckDB::Value&#39;</span> <span class="ruby-keyword">unless</span> <span class="ruby-identifier">value</span>.<span class="ruby-identifier">is_a?</span>(<span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>)
+          <div class="method-source-code" id="method-i-bind_value-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/prepared_statement.rb, line 354</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">bind_value</span>(<span class="ruby-identifier">index</span>, <span class="ruby-identifier">value</span>)
+  <span class="ruby-identifier">raise</span> <span class="ruby-constant">ArgumentError</span>, <span class="ruby-string">&#39;</span><span class="ruby-string">2nd argument must be DuckDB::Value</span><span class="ruby-string">&#39;</span> <span class="ruby-keyword">unless</span> <span class="ruby-identifier">value</span>.<span class="ruby-identifier">is_a?</span>(<span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>)
 
   <span class="ruby-identifier">_bind_value</span>(<span class="ruby-identifier">index</span>, <span class="ruby-identifier">value</span>)
   <span class="ruby-keyword">self</span>
@@ -2116,10 +2316,10 @@
 
           <p>binds i-th parameter with SQL prepared statement. The first argument is index of parameter. The index of first parameter is 1 not 0. The second argument value must be a <a href="Value.html"><code>DuckDB::Value</code></a> instance.</p>
 
-<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;duckdb&#39;</span>
-<span class="ruby-identifier">db</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Database</span>.<span class="ruby-identifier">open</span>(<span class="ruby-string">&#39;duckdb_database&#39;</span>)
+<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;</span><span class="ruby-string">duckdb</span><span class="ruby-string">&#39;</span>
+<span class="ruby-identifier">db</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Database</span>.<span class="ruby-identifier">open</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">duckdb_database</span><span class="ruby-string">&#39;</span>)
 <span class="ruby-identifier">con</span> = <span class="ruby-identifier">db</span>.<span class="ruby-identifier">connect</span>
-<span class="ruby-identifier">sql</span> =<span class="ruby-string">&#39;SELECT col_boolean FROM booleans WHERE col_boolean = ?&#39;</span>
+<span class="ruby-identifier">sql</span> =<span class="ruby-string">&#39;</span><span class="ruby-string">SELECT col_boolean FROM booleans WHERE col_boolean = ?</span><span class="ruby-string">&#39;</span>
 <span class="ruby-identifier">stmt</span> = <span class="ruby-constant">PreparedStatement</span>.<span class="ruby-identifier">new</span>(<span class="ruby-identifier">con</span>, <span class="ruby-identifier">sql</span>)
 <span class="ruby-identifier">stmt</span>.<span class="ruby-identifier">bind_value</span>(<span class="ruby-value">1</span>, <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>.<span class="ruby-identifier">create_bool</span>(<span class="ruby-keyword">true</span>))
 </pre>
@@ -2136,24 +2336,31 @@
 
       <div id="method-i-bind_varchar" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-bind_varchar" title="Link to this method">
-                <span class="method-name">bind_varchar</span>
-                <span class="method-args">(p1, p2)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-bind_varchar" title="Link to this method">
+                  <span class="method-name">bind_varchar</span>
+                  <span class="method-args">(p1, p2)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="bind_varchar-source">
-            <pre class="c" data-language="c">static VALUE prepared_statement_bind_varchar(VALUE self, VALUE vidx, VALUE str) {
+          <div class="method-source-code" id="method-i-bind_varchar-source">
+            <pre class="c">static VALUE prepared_statement_bind_varchar(VALUE self, VALUE vidx, VALUE str) {
     idx_t idx = check_index(vidx);
     const char *pstr;
     long len;
@@ -2187,27 +2394,34 @@
 
       <div id="method-i-clear_bindings" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-i-clear_bindings" title="Link to this method">
-                  <span class="method-callseq">
-                    clear_bindings &rarr; DuckDB::PreparedStatement
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-i-clear_bindings" title="Link to this method">
+                    <span class="method-callseq">
+                      clear_bindings &rarr; DuckDB::PreparedStatement
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="clear_bindings-source">
-            <pre class="c" data-language="c">static VALUE prepared_statement_clear_bindings(VALUE self) {
+          <div class="method-source-code" id="method-i-clear_bindings-source">
+            <pre class="c">static VALUE prepared_statement_clear_bindings(VALUE self) {
     rubyDuckDBPreparedStatement *ctx;
     TypedData_Get_Struct(self, rubyDuckDBPreparedStatement, &amp;prepared_statement_data_type, ctx);
 
@@ -2238,27 +2452,34 @@
 
       <div id="method-i-column_count" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-i-column_count" title="Link to this method">
-                  <span class="method-callseq">
-                    column_count &rarr; Integer
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-i-column_count" title="Link to this method">
+                    <span class="method-callseq">
+                      column_count &rarr; Integer
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="column_count-source">
-            <pre class="c" data-language="c">static VALUE prepared_statement_column_count(VALUE self) {
+          <div class="method-source-code" id="method-i-column_count-source">
+            <pre class="c">static VALUE prepared_statement_column_count(VALUE self) {
     rubyDuckDBPreparedStatement *ctx;
     TypedData_Get_Struct(self, rubyDuckDBPreparedStatement, &amp;prepared_statement_data_type, ctx);
     return ULL2NUM(duckdb_prepared_statement_column_count(ctx-&gt;prepared_statement));
@@ -2272,10 +2493,10 @@
 
           <p>Returns the number of columns in the result set of the prepared statement without executing it.</p>
 
-<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;duckdb&#39;</span>
+<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;</span><span class="ruby-string">duckdb</span><span class="ruby-string">&#39;</span>
 <span class="ruby-identifier">db</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Database</span>.<span class="ruby-identifier">open</span>
 <span class="ruby-identifier">con</span> = <span class="ruby-identifier">db</span>.<span class="ruby-identifier">connect</span>
-<span class="ruby-identifier">stmt</span> = <span class="ruby-identifier">con</span>.<span class="ruby-identifier">prepared_statement</span>(<span class="ruby-string">&#39;SELECT 1 AS a, 2 AS b&#39;</span>)
+<span class="ruby-identifier">stmt</span> = <span class="ruby-identifier">con</span>.<span class="ruby-identifier">prepared_statement</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">SELECT 1 AS a, 2 AS b</span><span class="ruby-string">&#39;</span>)
 <span class="ruby-identifier">stmt</span>.<span class="ruby-identifier">column_count</span> <span class="ruby-comment"># =&gt; 2</span>
 </pre>
 
@@ -2291,27 +2512,34 @@
 
       <div id="method-i-column_logical_type" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-i-column_logical_type" title="Link to this method">
-                  <span class="method-callseq">
-                    column_logical_type(col_index) &rarr; DuckDB::LogicalType
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-i-column_logical_type" title="Link to this method">
+                    <span class="method-callseq">
+                      column_logical_type(col_index) &rarr; DuckDB::LogicalType
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="column_logical_type-source">
-            <pre class="c" data-language="c">static VALUE prepared_statement_column_logical_type(VALUE self, VALUE vidx) {
+          <div class="method-source-code" id="method-i-column_logical_type-source">
+            <pre class="c">static VALUE prepared_statement_column_logical_type(VALUE self, VALUE vidx) {
     rubyDuckDBPreparedStatement *ctx;
     duckdb_logical_type logical_type;
     idx_t idx = NUM2ULL(vidx);
@@ -2333,10 +2561,10 @@
 
           <p>Returns the logical type of the column at the specified index (0-based) of the result set of the prepared statement without executing it. Raises <a href="Error.html"><code>DuckDB::Error</code></a> if the column index is out of range.</p>
 
-<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;duckdb&#39;</span>
+<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;</span><span class="ruby-string">duckdb</span><span class="ruby-string">&#39;</span>
 <span class="ruby-identifier">db</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Database</span>.<span class="ruby-identifier">open</span>
 <span class="ruby-identifier">con</span> = <span class="ruby-identifier">db</span>.<span class="ruby-identifier">connect</span>
-<span class="ruby-identifier">stmt</span> = <span class="ruby-identifier">con</span>.<span class="ruby-identifier">prepared_statement</span>(<span class="ruby-string">&#39;SELECT 1.5::DECIMAL(9, 4) AS a&#39;</span>)
+<span class="ruby-identifier">stmt</span> = <span class="ruby-identifier">con</span>.<span class="ruby-identifier">prepared_statement</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">SELECT 1.5::DECIMAL(9, 4) AS a</span><span class="ruby-string">&#39;</span>)
 <span class="ruby-identifier">stmt</span>.<span class="ruby-identifier">column_logical_type</span>(<span class="ruby-value">0</span>).<span class="ruby-identifier">type</span> <span class="ruby-comment"># =&gt; :decimal</span>
 </pre>
 
@@ -2352,27 +2580,34 @@
 
       <div id="method-i-column_name" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-i-column_name" title="Link to this method">
-                  <span class="method-callseq">
-                    column_name(col_index) &rarr; String
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-i-column_name" title="Link to this method">
+                    <span class="method-callseq">
+                      column_name(col_index) &rarr; String
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="column_name-source">
-            <pre class="c" data-language="c">static VALUE prepared_statement_column_name(VALUE self, VALUE vidx) {
+          <div class="method-source-code" id="method-i-column_name-source">
+            <pre class="c">static VALUE prepared_statement_column_name(VALUE self, VALUE vidx) {
     rubyDuckDBPreparedStatement *ctx;
     VALUE vname;
     const char *name;
@@ -2397,10 +2632,10 @@
 
           <p>Returns the name of the column at the specified index (0-based) of the result set of the prepared statement without executing it. Raises <a href="Error.html"><code>DuckDB::Error</code></a> if the column index is out of range.</p>
 
-<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;duckdb&#39;</span>
+<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;</span><span class="ruby-string">duckdb</span><span class="ruby-string">&#39;</span>
 <span class="ruby-identifier">db</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Database</span>.<span class="ruby-identifier">open</span>
 <span class="ruby-identifier">con</span> = <span class="ruby-identifier">db</span>.<span class="ruby-identifier">connect</span>
-<span class="ruby-identifier">stmt</span> = <span class="ruby-identifier">con</span>.<span class="ruby-identifier">prepared_statement</span>(<span class="ruby-string">&#39;SELECT 1 AS a, 2 AS b&#39;</span>)
+<span class="ruby-identifier">stmt</span> = <span class="ruby-identifier">con</span>.<span class="ruby-identifier">prepared_statement</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">SELECT 1 AS a, 2 AS b</span><span class="ruby-string">&#39;</span>)
 <span class="ruby-identifier">stmt</span>.<span class="ruby-identifier">column_name</span>(<span class="ruby-value">1</span>) <span class="ruby-comment"># =&gt; &#39;b&#39;</span>
 </pre>
 
@@ -2416,25 +2651,32 @@
 
       <div id="method-i-column_type" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-column_type" title="Link to this method">
-                <span class="method-name">column_type</span>
-                <span class="method-args">(index)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-column_type" title="Link to this method">
+                  <span class="method-name">column_type</span>
+                  <span class="method-args">(index)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="column_type-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/prepared_statement.rb, line 89</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">column_type</span>(<span class="ruby-identifier">index</span>)
+          <div class="method-source-code" id="method-i-column_type-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/prepared_statement.rb, line 89</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">column_type</span>(<span class="ruby-identifier">index</span>)
   <span class="ruby-identifier">i</span> = <span class="ruby-identifier">_column_type</span>(<span class="ruby-identifier">index</span>)
   <span class="ruby-constant">Converter</span><span class="ruby-operator">::</span><span class="ruby-constant">IntToSym</span>.<span class="ruby-identifier">type_to_sym</span>(<span class="ruby-identifier">i</span>)
 <span class="ruby-keyword">end</span></pre>
@@ -2447,11 +2689,11 @@
 
           <p>returns the column type of the result set of the prepared statement without executing it. The argument is the column index (0-based). Returns :invalid if the column index is out of range.</p>
 
-<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;duckdb&#39;</span>
+<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;</span><span class="ruby-string">duckdb</span><span class="ruby-string">&#39;</span>
 <span class="ruby-identifier">db</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Database</span>.<span class="ruby-identifier">open</span>
 <span class="ruby-identifier">con</span> = <span class="ruby-identifier">db</span>.<span class="ruby-identifier">connect</span>
-<span class="ruby-identifier">con</span>.<span class="ruby-identifier">execute</span>(<span class="ruby-string">&#39;CREATE TABLE users (id INTEGER, name VARCHAR(255))&#39;</span>)
-<span class="ruby-identifier">stmt</span> = <span class="ruby-identifier">con</span>.<span class="ruby-identifier">prepared_statement</span>(<span class="ruby-string">&#39;SELECT * FROM users&#39;</span>)
+<span class="ruby-identifier">con</span>.<span class="ruby-identifier">execute</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">CREATE TABLE users (id INTEGER, name VARCHAR(255))</span><span class="ruby-string">&#39;</span>)
+<span class="ruby-identifier">stmt</span> = <span class="ruby-identifier">con</span>.<span class="ruby-identifier">prepared_statement</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">SELECT * FROM users</span><span class="ruby-string">&#39;</span>)
 <span class="ruby-identifier">stmt</span>.<span class="ruby-identifier">column_type</span>(<span class="ruby-value">0</span>) <span class="ruby-comment"># =&gt; :integer</span>
 </pre>
 
@@ -2467,24 +2709,31 @@
 
       <div id="method-i-execute" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-execute" title="Link to this method">
-                <span class="method-name">execute</span>
-                <span class="method-args">()</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-execute" title="Link to this method">
+                  <span class="method-name">execute</span>
+                  <span class="method-args">()</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="execute-source">
-            <pre class="c" data-language="c">static VALUE prepared_statement_execute(VALUE self) {
+          <div class="method-source-code" id="method-i-execute-source">
+            <pre class="c">static VALUE prepared_statement_execute(VALUE self) {
     rubyDuckDBPreparedStatement *ctx;
     rubyDuckDBResult *ctxr;
     const char *error;
@@ -2534,24 +2783,31 @@
 
       <div id="method-i-nparams" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-nparams" title="Link to this method">
-                <span class="method-name">nparams</span>
-                <span class="method-args">()</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-nparams" title="Link to this method">
+                  <span class="method-name">nparams</span>
+                  <span class="method-args">()</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="nparams-source">
-            <pre class="c" data-language="c">static VALUE prepared_statement_nparams(VALUE self) {
+          <div class="method-source-code" id="method-i-nparams-source">
+            <pre class="c">static VALUE prepared_statement_nparams(VALUE self) {
     rubyDuckDBPreparedStatement *ctx;
     TypedData_Get_Struct(self, rubyDuckDBPreparedStatement, &amp;prepared_statement_data_type, ctx);
     return ULL2NUM(duckdb_nparams(ctx-&gt;prepared_statement));
@@ -2577,27 +2833,34 @@
 
       <div id="method-i-param_logical_type" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-i-param_logical_type" title="Link to this method">
-                  <span class="method-callseq">
-                    param_logical_type(param_index) &rarr; DuckDB::LogicalType
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-i-param_logical_type" title="Link to this method">
+                    <span class="method-callseq">
+                      param_logical_type(param_index) &rarr; DuckDB::LogicalType
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="param_logical_type-source">
-            <pre class="c" data-language="c">static VALUE prepared_statement_param_logical_type(VALUE self, VALUE vidx) {
+          <div class="method-source-code" id="method-i-param_logical_type-source">
+            <pre class="c">static VALUE prepared_statement_param_logical_type(VALUE self, VALUE vidx) {
     rubyDuckDBPreparedStatement *ctx;
     duckdb_logical_type logical_type;
     idx_t idx = check_index(vidx);
@@ -2631,25 +2894,32 @@
 
       <div id="method-i-param_type" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-param_type" title="Link to this method">
-                <span class="method-name">param_type</span>
-                <span class="method-args">(index)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-param_type" title="Link to this method">
+                  <span class="method-name">param_type</span>
+                  <span class="method-args">(index)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="param_type-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/prepared_statement.rb, line 74</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">param_type</span>(<span class="ruby-identifier">index</span>)
+          <div class="method-source-code" id="method-i-param_type-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/prepared_statement.rb, line 74</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">param_type</span>(<span class="ruby-identifier">index</span>)
   <span class="ruby-identifier">i</span> = <span class="ruby-identifier">_param_type</span>(<span class="ruby-identifier">index</span>)
   <span class="ruby-constant">Converter</span><span class="ruby-operator">::</span><span class="ruby-constant">IntToSym</span>.<span class="ruby-identifier">type_to_sym</span>(<span class="ruby-identifier">i</span>)
 <span class="ruby-keyword">end</span></pre>
@@ -2662,11 +2932,11 @@
 
           <p>returns parameter type. The argument must be index of parameter.</p>
 
-<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;duckdb&#39;</span>
+<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;</span><span class="ruby-string">duckdb</span><span class="ruby-string">&#39;</span>
 <span class="ruby-identifier">db</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Database</span>.<span class="ruby-identifier">open</span>
 <span class="ruby-identifier">con</span> = <span class="ruby-identifier">db</span>.<span class="ruby-identifier">connect</span>
-<span class="ruby-identifier">con</span>.<span class="ruby-identifier">execute</span>(<span class="ruby-string">&#39;CREATE TABLE users (id INTEGER, name VARCHAR(255))&#39;</span>)
-<span class="ruby-identifier">stmt</span> = <span class="ruby-identifier">con</span>.<span class="ruby-identifier">prepared_statement</span>(<span class="ruby-string">&#39;SELECT * FROM users WHERE id = ?&#39;</span>)
+<span class="ruby-identifier">con</span>.<span class="ruby-identifier">execute</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">CREATE TABLE users (id INTEGER, name VARCHAR(255))</span><span class="ruby-string">&#39;</span>)
+<span class="ruby-identifier">stmt</span> = <span class="ruby-identifier">con</span>.<span class="ruby-identifier">prepared_statement</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">SELECT * FROM users WHERE id = ?</span><span class="ruby-string">&#39;</span>)
 <span class="ruby-identifier">stmt</span>.<span class="ruby-identifier">param_type</span>(<span class="ruby-value">1</span>) <span class="ruby-comment"># =&gt; :integer</span>
 </pre>
 
@@ -2682,24 +2952,31 @@
 
       <div id="method-i-parameter_name" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-parameter_name" title="Link to this method">
-                <span class="method-name">parameter_name</span>
-                <span class="method-args">(p1)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-parameter_name" title="Link to this method">
+                  <span class="method-name">parameter_name</span>
+                  <span class="method-args">(p1)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="parameter_name-source">
-            <pre class="c" data-language="c">static VALUE prepared_statement_parameter_name(VALUE self, VALUE vidx) {
+          <div class="method-source-code" id="method-i-parameter_name-source">
+            <pre class="c">static VALUE prepared_statement_parameter_name(VALUE self, VALUE vidx) {
     rubyDuckDBPreparedStatement *ctx;
     VALUE vname;
     const char *name;
@@ -2736,25 +3013,32 @@
 
       <div id="method-i-pending_prepared" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-pending_prepared" title="Link to this method">
-                <span class="method-name">pending_prepared</span>
-                <span class="method-args">()</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-pending_prepared" title="Link to this method">
+                  <span class="method-name">pending_prepared</span>
+                  <span class="method-args">()</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="pending_prepared-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/prepared_statement.rb, line 46</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">pending_prepared</span>
+          <div class="method-source-code" id="method-i-pending_prepared-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/prepared_statement.rb, line 46</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">pending_prepared</span>
   <span class="ruby-constant">PendingResult</span>.<span class="ruby-identifier">new</span>(<span class="ruby-keyword">self</span>)
 <span class="ruby-keyword">end</span></pre>
           </div>
@@ -2778,25 +3062,32 @@
 
       <div id="method-i-statement_type" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-statement_type" title="Link to this method">
-                <span class="method-name">statement_type</span>
-                <span class="method-args">()</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-statement_type" title="Link to this method">
+                  <span class="method-name">statement_type</span>
+                  <span class="method-args">()</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="statement_type-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/prepared_statement.rb, line 61</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">statement_type</span>
+          <div class="method-source-code" id="method-i-statement_type-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/prepared_statement.rb, line 61</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">statement_type</span>
   <span class="ruby-identifier">i</span> = <span class="ruby-identifier">_statement_type</span>
   <span class="ruby-constant">Converter</span><span class="ruby-operator">::</span><span class="ruby-constant">IntToSym</span>.<span class="ruby-identifier">statement_type_to_sym</span>(<span class="ruby-identifier">i</span>)
 <span class="ruby-keyword">end</span></pre>
@@ -2839,7 +3130,7 @@
 
 </main>
 
-<aside class="table-of-contents" role="complementary" aria-label="Table of Contents">
+<aside id="table-of-contents" class="table-of-contents" role="complementary" aria-label="Table of Contents">
   <div class="toc-sticky">
     <h3 class="toc-heading">On This Page</h3>
     <nav class="toc-nav" id="toc-nav" aria-label="Page sections">
@@ -2854,7 +3145,7 @@
 
   <div class="footer-bottom">
     <p>
-      Generated by <a href="https://ruby.github.io/rdoc/">RDoc 7.0.4</a>
+      Generated by <a href="https://ruby.github.io/rdoc/">RDoc 8.2.0</a>
       using the Aliki theme by <a href="http://st0012.dev">Stan Lo</a>
     </p>
   </div>

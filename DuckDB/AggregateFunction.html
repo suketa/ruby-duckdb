@@ -50,41 +50,51 @@
 </script>
 
 <script
-  src="../js/theme-toggle.js?v=7.0.4"
+  src="../js/theme-toggle.js?v=8.2.0"
 ></script>
 
 <script
-  src="../js/search_navigation.js?v=7.0.4"
+  src="../js/search_navigation.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="../js/search_data.js?v=7.0.4"
+  src="../js/search_data.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="../js/search_ranker.js?v=7.0.4"
+  src="../js/navigation.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="../js/search_controller.js?v=7.0.4"
+  src="../js/search_ranker.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="../js/c_highlighter.js?v=7.0.4"
+  src="../js/search_controller.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="../js/aliki.js?v=7.0.4"
+  src="../js/c_highlighter.js?v=8.2.0"
+  defer
+></script>
+
+<script
+  src="../js/bash_highlighter.js?v=8.2.0"
+  defer
+></script>
+
+<script
+  src="../js/aliki.js?v=8.2.0"
   defer
 ></script>
 
 <link
-  href="../css/rdoc.css?v=7.0.4"
+  href="../css/rdoc.css?v=8.2.0"
   rel="stylesheet"
 >
 
@@ -306,24 +316,36 @@
     RDoc Documentation
   </a>
 
-  <!-- Desktop search bar -->
-  <div class="navbar-search navbar-search-desktop" role="search">
-    <form action="#" method="get" accept-charset="utf-8">
-      <input id="search-field" role="combobox" aria-label="Search"
-             aria-autocomplete="list" aria-controls="search-results-desktop"
-             type="text" name="search" placeholder="Search (/) for a class, method..."
-             spellcheck="false" autocomplete="off"
-             title="Type to search, Up and Down to navigate, Enter to load">
-      <ul id="search-results-desktop" aria-label="Search Results"
-          aria-busy="false" aria-expanded="false"
-          aria-atomic="false" class="initially-hidden search-results"></ul>
-    </form>
-  </div>
+  <div class="navbar-search" data-search-container>
+    <button id="search-toggle" class="navbar-search-mobile" aria-label="Open search"
+            aria-controls="search-surface" aria-expanded="false" type="button">
+      <span aria-hidden="true">🔍</span>
+    </button>
 
-  <!-- Mobile search icon button -->
-  <button id="search-toggle" class="navbar-search-mobile" aria-label="Open search" type="button">
-    <span aria-hidden="true">🔍</span>
-  </button>
+    <div class="search-backdrop" data-search-close></div>
+    <div id="search-surface" class="search-surface">
+      <form class="search-form" role="search" action="#" method="get" accept-charset="utf-8">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input id="search-field" role="combobox" aria-label="Search"
+               aria-autocomplete="list" aria-controls="search-results"
+               type="text" name="search" placeholder="Search (/) for a class, method..."
+               spellcheck="false" autocomplete="off"
+               title="Type to search, Up and Down to navigate, Enter to load">
+        <button type="button" class="search-close" aria-label="Close search" data-search-close>
+          <span aria-hidden="true">esc</span>
+        </button>
+      </form>
+
+      <div class="search-body">
+        <ul id="search-results" aria-label="Search Results"
+            aria-busy="false" aria-expanded="false"
+            aria-atomic="false" class="initially-hidden search-results"></ul>
+        <div class="search-empty">
+          <p>No recent searches</p>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Theme toggle button -->
   <button id="theme-toggle" class="theme-toggle" aria-label="Switch to dark mode" type="button">
@@ -331,39 +353,12 @@
   </button>
 </header>
 
-<!-- Search Modal (Mobile) -->
-<div id="search-modal" class="search-modal" hidden aria-modal="true" role="dialog" aria-label="Search">
-  <div class="search-modal-backdrop"></div>
-  <div class="search-modal-content">
-    <div class="search-modal-header">
-      <form class="search-modal-form" action="#" method="get" accept-charset="utf-8">
-        <span class="search-modal-icon" aria-hidden="true">🔍</span>
-        <input id="search-field-mobile" role="combobox" aria-label="Search"
-               aria-autocomplete="list" aria-controls="search-results-mobile"
-               type="text" name="search" placeholder="Search documentation"
-               spellcheck="false" autocomplete="off">
-        <button type="button" class="search-modal-close" aria-label="Close search" id="search-modal-close">
-          <span aria-hidden="true">esc</span>
-        </button>
-      </form>
-    </div>
-    <div class="search-modal-body">
-      <ul id="search-results-mobile" aria-label="Search Results"
-          aria-busy="false" aria-expanded="false"
-          aria-atomic="false" class="search-results search-modal-results initially-hidden"></ul>
-      <div class="search-modal-empty">
-        <p>No recent searches</p>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div id="navigation-toggle" role="button" tabindex="0" aria-label="Toggle sidebar" aria-expanded="true" aria-controls="navigation">
+<div id="sidebar-navigation-toggle" role="button" tabindex="0" aria-label="Toggle sidebar" aria-expanded="false" aria-controls="sidebar-navigation">
   <span aria-hidden="true">&#9776;</span>
 </div>
 
 
-<nav id="navigation" role="navigation" hidden>
+<nav id="sidebar-navigation" role="navigation" hidden>
   
 
 
@@ -433,15 +428,6 @@
             <li>
               <a href="../LICENSE.html">
                 LICENSE
-              </a>
-            </li>
-
-
-
-
-            <li>
-              <a href="../README_md.html">
-                README
               </a>
             </li>
 
@@ -569,13 +555,13 @@
       </span>
     </summary>
 
-    <ul class="link-list nav-list"><li><code><a href="../CSVTableAdapter.html">CSVTableAdapter</a></code></li><li><details><summary><code><a href="../DuckDB.html">DuckDB</a></code></summary><ul class="link-list nav-list"><li><code><a href="../DuckDB/AggregateFunction.html">AggregateFunction</a></code></li><li><code><a href="../DuckDB/AggregateFunctionSet.html">AggregateFunctionSet</a></code></li><li><code><a href="../DuckDB/Appender.html">Appender</a></code></li><li><code><a href="../DuckDB/ArrowArrayStream.html">ArrowArrayStream</a></code></li><li><code><a href="../DuckDB/ArrowConvertedSchema.html">ArrowConvertedSchema</a></code></li><li><code><a href="../DuckDB/Blob.html">Blob</a></code></li><li><code><a href="../DuckDB/Casting.html">Casting</a></code></li><li><code><a href="../DuckDB/ClientContext.html">ClientContext</a></code></li><li><code><a href="../DuckDB/Column.html">Column</a></code></li><li><code><a href="../DuckDB/Config.html">Config</a></code></li><li><code><a href="../DuckDB/Connection.html">Connection</a></code></li><li><code><a href="../DuckDB/DataChunk.html">DataChunk</a></code></li><li><code><a href="../DuckDB/Database.html">Database</a></code></li><li><code><a href="../DuckDB/Error.html">Error</a></code></li><li><code><a href="../DuckDB/Expression.html">Expression</a></code></li><li><code><a href="../DuckDB/ExtractedStatements.html">ExtractedStatements</a></code></li><li><code><a href="../DuckDB/FunctionTypeValidation.html">FunctionTypeValidation</a></code></li><li><code><a href="../DuckDB/Infinity.html">Infinity</a></code></li><li><code><a href="../DuckDB/InstanceCache.html">InstanceCache</a></code></li><li><code><a href="../DuckDB/Interval.html">Interval</a></code></li><li><code><a href="../DuckDB/LogicalType.html">LogicalType</a></code></li><li><code><a href="../DuckDB/MemoryHelper.html">MemoryHelper</a></code></li><li><code><a href="../DuckDB/PendingResult.html">PendingResult</a></code></li><li><code><a href="../DuckDB/PreparedStatement.html">PreparedStatement</a></code></li><li><code><a href="../DuckDB/Result.html">Result</a></code></li><li><code><a href="../DuckDB/ScalarFunction.html">ScalarFunction</a></code></li><li><code><a href="../DuckDB/ScalarFunctionSet.html">ScalarFunctionSet</a></code></li><li><code><a href="../DuckDB/TableDescription.html">TableDescription</a></code></li><li><details><summary><code><a href="../DuckDB/TableFunction.html">TableFunction</a></code></summary><ul class="link-list nav-list"><li><code><a href="../DuckDB/TableFunction/FunctionInfo.html">FunctionInfo</a></code></li><li><code><a href="../DuckDB/TableFunction/InitInfo.html">InitInfo</a></code></li></ul></details></li><li><code><a href="../DuckDB/TableNameParser.html">TableNameParser</a></code></li><li><code><a href="../DuckDB/Value.html">Value</a></code></li><li><code><a href="../DuckDB/Vector.html">Vector</a></code></li></ul></details></li><li><code><a href="../Object.html">Object</a></code></li><li><code><a href="../PolarsDataFrameBatchTableAdapter.html">PolarsDataFrameBatchTableAdapter</a></code></li><li><code><a href="../PolarsDataFrameOptimizedTableAdapter.html">PolarsDataFrameOptimizedTableAdapter</a></code></li><li><code><a href="../PolarsDataFrameTableAdapter.html">PolarsDataFrameTableAdapter</a></code></li></ul>
+    <ul id="namespace-navigation" class="link-list nav-list"></ul>
   </details>
 </div>
 
 </nav>
 
-<main role="main" aria-labelledby="class-DuckDB::AggregateFunction">
+<main role="main" aria-labelledby="class-duckdb-aggregatefunction">
   
   
     <ol role="navigation" aria-label="Breadcrumb navigation" class="breadcrumb">
@@ -595,8 +581,12 @@
     </ol>
   
 
-  <h1 id="class-DuckDB::AggregateFunction" class="anchor-link class">
-    class DuckDB::AggregateFunction
+
+  <span id="class-DuckDB::AggregateFunction" class="legacy-anchor"></span>
+
+  <h1 id="class-duckdb-aggregatefunction" class="anchor-link class page-title">
+    <span class="page-title-kind">class</span>
+    <span class="page-title-name">DuckDB::AggregateFunction</span>
   </h1>
 
   <section class="description">
@@ -635,10 +625,11 @@ execution. If DuckDB runs the aggregate in parallel it will produce
 wrong results. Always supply an explicit +set_combine+ when the
 aggregate must be parallel-safe.</pre>
 
-<h2 id="class-DuckDB::AggregateFunction-label-Basic+example-3A+custom+SUM"><a href="#class-DuckDB::AggregateFunction-label-Basic+example-3A+custom+SUM">Basic example: custom SUM</a></h2>
+<span id="class-DuckDB::AggregateFunction-label-Basic+example-3A+custom+SUM" class="legacy-anchor"></span>
+<h2 id="class-duckdb-aggregatefunction-basic-example-custom-sum"><a href="#class-duckdb-aggregatefunction-basic-example-custom-sum">Basic example: custom SUM</a></h2>
 
 <pre class="ruby"><span class="ruby-identifier">af</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">AggregateFunction</span>.<span class="ruby-identifier">new</span>
-<span class="ruby-identifier">af</span>.<span class="ruby-identifier">name</span>        = <span class="ruby-string">&#39;my_sum&#39;</span>
+<span class="ruby-identifier">af</span>.<span class="ruby-identifier">name</span>        = <span class="ruby-string">&#39;</span><span class="ruby-string">my_sum</span><span class="ruby-string">&#39;</span>
 <span class="ruby-identifier">af</span>.<span class="ruby-identifier">return_type</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">LogicalType</span><span class="ruby-operator">::</span><span class="ruby-constant">BIGINT</span>
 <span class="ruby-identifier">af</span>.<span class="ruby-identifier">add_parameter</span>(<span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">LogicalType</span><span class="ruby-operator">::</span><span class="ruby-constant">BIGINT</span>)
 
@@ -647,21 +638,22 @@ aggregate must be parallel-safe.</pre>
 <span class="ruby-identifier">af</span>.<span class="ruby-identifier">set_combine</span> { <span class="ruby-operator">|</span><span class="ruby-identifier">s1</span>, <span class="ruby-identifier">s2</span><span class="ruby-operator">|</span> <span class="ruby-identifier">s1</span> <span class="ruby-operator">+</span> <span class="ruby-identifier">s2</span> }
 
 <span class="ruby-identifier">con</span>.<span class="ruby-identifier">register_aggregate_function</span>(<span class="ruby-identifier">af</span>)
-<span class="ruby-identifier">con</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&#39;SELECT my_sum(i) FROM range(100) t(i)&#39;</span>).<span class="ruby-identifier">first</span>.<span class="ruby-identifier">first</span>  <span class="ruby-comment"># =&gt; 4950</span>
+<span class="ruby-identifier">con</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">SELECT my_sum(i) FROM range(100) t(i)</span><span class="ruby-string">&#39;</span>).<span class="ruby-identifier">first</span>.<span class="ruby-identifier">first</span>  <span class="ruby-comment"># =&gt; 4950</span>
 </pre>
 
-<h2 id="class-DuckDB::AggregateFunction-label-Example-3A+weighted+average+with+Hash+state"><a href="#class-DuckDB::AggregateFunction-label-Example-3A+weighted+average+with+Hash+state">Example: weighted average with Hash state</a></h2>
+<span id="class-DuckDB::AggregateFunction-label-Example-3A+weighted+average+with+Hash+state" class="legacy-anchor"></span>
+<h2 id="class-duckdb-aggregatefunction-example-weighted-average-with-hash-state"><a href="#class-duckdb-aggregatefunction-example-weighted-average-with-hash-state">Example: weighted average with Hash state</a></h2>
 
 <pre class="ruby"><span class="ruby-identifier">af</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">AggregateFunction</span>.<span class="ruby-identifier">new</span>
-<span class="ruby-identifier">af</span>.<span class="ruby-identifier">name</span>        = <span class="ruby-string">&#39;weighted_avg&#39;</span>
+<span class="ruby-identifier">af</span>.<span class="ruby-identifier">name</span>        = <span class="ruby-string">&#39;</span><span class="ruby-string">weighted_avg</span><span class="ruby-string">&#39;</span>
 <span class="ruby-identifier">af</span>.<span class="ruby-identifier">return_type</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">LogicalType</span><span class="ruby-operator">::</span><span class="ruby-constant">DOUBLE</span>
 <span class="ruby-identifier">af</span>.<span class="ruby-identifier">add_parameter</span>(<span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">LogicalType</span><span class="ruby-operator">::</span><span class="ruby-constant">DOUBLE</span>)  <span class="ruby-comment"># value</span>
 <span class="ruby-identifier">af</span>.<span class="ruby-identifier">add_parameter</span>(<span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">LogicalType</span><span class="ruby-operator">::</span><span class="ruby-constant">DOUBLE</span>)  <span class="ruby-comment"># weight</span>
 
-<span class="ruby-identifier">af</span>.<span class="ruby-identifier">set_init</span>    { { <span class="ruby-value">sum:</span> <span class="ruby-value">0.0</span>, <span class="ruby-value">weight:</span> <span class="ruby-value">0.0</span> } }
-<span class="ruby-identifier">af</span>.<span class="ruby-identifier">set_update</span>  { <span class="ruby-operator">|</span><span class="ruby-identifier">state</span>, <span class="ruby-identifier">value</span>, <span class="ruby-identifier">weight</span><span class="ruby-operator">|</span> { <span class="ruby-value">sum:</span> <span class="ruby-identifier">state</span>[<span class="ruby-value">:sum</span>] <span class="ruby-operator">+</span> <span class="ruby-identifier">value</span> <span class="ruby-operator">*</span> <span class="ruby-identifier">weight</span>, <span class="ruby-value">weight:</span> <span class="ruby-identifier">state</span>[<span class="ruby-value">:weight</span>] <span class="ruby-operator">+</span> <span class="ruby-identifier">weight</span> } }
-<span class="ruby-identifier">af</span>.<span class="ruby-identifier">set_combine</span> { <span class="ruby-operator">|</span><span class="ruby-identifier">s1</span>, <span class="ruby-identifier">s2</span><span class="ruby-operator">|</span> { <span class="ruby-value">sum:</span> <span class="ruby-identifier">s1</span>[<span class="ruby-value">:sum</span>] <span class="ruby-operator">+</span> <span class="ruby-identifier">s2</span>[<span class="ruby-value">:sum</span>], <span class="ruby-value">weight:</span> <span class="ruby-identifier">s1</span>[<span class="ruby-value">:weight</span>] <span class="ruby-operator">+</span> <span class="ruby-identifier">s2</span>[<span class="ruby-value">:weight</span>] } }
-<span class="ruby-identifier">af</span>.<span class="ruby-identifier">set_finalize</span> { <span class="ruby-operator">|</span><span class="ruby-identifier">state</span><span class="ruby-operator">|</span> <span class="ruby-identifier">state</span>[<span class="ruby-value">:weight</span>].<span class="ruby-identifier">zero?</span> <span class="ruby-operator">?</span> <span class="ruby-keyword">nil</span> <span class="ruby-operator">:</span> <span class="ruby-identifier">state</span>[<span class="ruby-value">:sum</span>] <span class="ruby-operator">/</span> <span class="ruby-identifier">state</span>[<span class="ruby-value">:weight</span>] }
+<span class="ruby-identifier">af</span>.<span class="ruby-identifier">set_init</span>    { { <span class="ruby-value">sum</span><span class="ruby-value">:</span> <span class="ruby-value">0.0</span>, <span class="ruby-value">weight</span><span class="ruby-value">:</span> <span class="ruby-value">0.0</span> } }
+<span class="ruby-identifier">af</span>.<span class="ruby-identifier">set_update</span>  { <span class="ruby-operator">|</span><span class="ruby-identifier">state</span>, <span class="ruby-identifier">value</span>, <span class="ruby-identifier">weight</span><span class="ruby-operator">|</span> { <span class="ruby-value">sum</span><span class="ruby-value">:</span> <span class="ruby-identifier">state</span>[<span class="ruby-value">:</span><span class="ruby-value">sum</span>] <span class="ruby-operator">+</span> <span class="ruby-identifier">value</span> <span class="ruby-operator">*</span> <span class="ruby-identifier">weight</span>, <span class="ruby-value">weight</span><span class="ruby-value">:</span> <span class="ruby-identifier">state</span>[<span class="ruby-value">:</span><span class="ruby-value">weight</span>] <span class="ruby-operator">+</span> <span class="ruby-identifier">weight</span> } }
+<span class="ruby-identifier">af</span>.<span class="ruby-identifier">set_combine</span> { <span class="ruby-operator">|</span><span class="ruby-identifier">s1</span>, <span class="ruby-identifier">s2</span><span class="ruby-operator">|</span> { <span class="ruby-value">sum</span><span class="ruby-value">:</span> <span class="ruby-identifier">s1</span>[<span class="ruby-value">:</span><span class="ruby-value">sum</span>] <span class="ruby-operator">+</span> <span class="ruby-identifier">s2</span>[<span class="ruby-value">:</span><span class="ruby-value">sum</span>], <span class="ruby-value">weight</span><span class="ruby-value">:</span> <span class="ruby-identifier">s1</span>[<span class="ruby-value">:</span><span class="ruby-value">weight</span>] <span class="ruby-operator">+</span> <span class="ruby-identifier">s2</span>[<span class="ruby-value">:</span><span class="ruby-value">weight</span>] } }
+<span class="ruby-identifier">af</span>.<span class="ruby-identifier">set_finalize</span> { <span class="ruby-operator">|</span><span class="ruby-identifier">state</span><span class="ruby-operator">|</span> <span class="ruby-identifier">state</span>[<span class="ruby-value">:</span><span class="ruby-value">weight</span>].<span class="ruby-identifier">zero?</span> <span class="ruby-operator">?</span> <span class="ruby-keyword">nil</span> <span class="ruby-operator">:</span> <span class="ruby-identifier">state</span>[<span class="ruby-value">:</span><span class="ruby-value">sum</span>] <span class="ruby-operator">/</span> <span class="ruby-identifier">state</span>[<span class="ruby-value">:</span><span class="ruby-value">weight</span>] }
 
 <span class="ruby-identifier">con</span>.<span class="ruby-identifier">register_aggregate_function</span>(<span class="ruby-identifier">af</span>)
 </pre>
@@ -669,7 +661,10 @@ aggregate must be parallel-safe.</pre>
   </section>
 
 
-  <section id="5Buntitled-5D" class="documentation-section anchor-link">
+
+  <span id="5Buntitled-5D" class="legacy-anchor"></span>
+
+  <section class="documentation-section anchor-link">
 
 
 
@@ -682,32 +677,41 @@ aggregate must be parallel-safe.</pre>
 
 
 
-     <section id="public-class-5Buntitled-5D-method-details" class="method-section anchor-link">
+     <section id="public-class-untitled-method-details" class="method-section anchor-link">
        <header>
-         <h3 id="public-class-methods"><a href="#public-class-methods">Public Class Methods</a></h3>
+
+         <h2 id="public-class-untitled-methods"><a href="#public-class-untitled-methods">Public Class Methods</a></h2>
+
        </header>
 
 
       <div id="method-c-_state_registry_size" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-c-_state_registry_size" title="Link to this method">
-                <span class="method-name">_state_registry_size</span>
-                <span class="method-args">()</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-c-_state_registry_size" title="Link to this method">
+                  <span class="method-name">_state_registry_size</span>
+                  <span class="method-args">()</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="_state_registry_size-source">
-            <pre class="c" data-language="c">static VALUE aggregate_function_s__state_registry_size(VALUE klass) {
+          <div class="method-source-code" id="method-c-_state_registry_size-source">
+            <pre class="c">static VALUE aggregate_function_s__state_registry_size(VALUE klass) {
     (void)klass;
     return LONG2NUM((long)RHASH_SIZE(g_aggregate_state_registry));
 }</pre>
@@ -732,25 +736,32 @@ aggregate must be parallel-safe.</pre>
 
       <div id="method-c-create" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-c-create" title="Link to this method">
-                <span class="method-name">create</span>
-                <span class="method-args">( name:, return_type:, params: [], init:, update: -&gt;(state, *_inputs) { state }</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-c-create" title="Link to this method">
+                  <span class="method-name">create</span>
+                  <span class="method-args">(name:, return_type:, params: [], init:, update: -&gt;(state, *_inputs) { state }, combine: -&gt;(state, _other_state) { state }, finalize: -&gt;(state) { state }, null_handling: false)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="create-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/aggregate_function.rb, line 121</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">create</span>( <span class="ruby-comment"># rubocop:disable Metrics/MethodLength, Metrics/ParameterLists, Metrics/AbcSize</span>
+          <div class="method-source-code" id="method-c-create-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/aggregate_function.rb, line 121</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">create</span>( <span class="ruby-comment"># rubocop:disable Metrics/MethodLength, Metrics/ParameterLists, Metrics/AbcSize</span>
   <span class="ruby-value">name:</span>,
   <span class="ruby-value">return_type:</span>,
   <span class="ruby-value">params:</span> [], <span class="ruby-comment"># rubocop:disable Style/KeywordParametersOrder</span>
@@ -760,10 +771,10 @@ aggregate must be parallel-safe.</pre>
   <span class="ruby-value">finalize:</span> <span class="ruby-operator">-&gt;</span>(<span class="ruby-identifier">state</span>) { <span class="ruby-identifier">state</span> },
   <span class="ruby-value">null_handling:</span> <span class="ruby-keyword">false</span>
 )
-  <span class="ruby-identifier">callable!</span>(<span class="ruby-value">:init</span>, <span class="ruby-identifier">init</span>)
-  <span class="ruby-identifier">callable!</span>(<span class="ruby-value">:update</span>, <span class="ruby-identifier">update</span>)
-  <span class="ruby-identifier">callable!</span>(<span class="ruby-value">:combine</span>, <span class="ruby-identifier">combine</span>)
-  <span class="ruby-identifier">callable!</span>(<span class="ruby-value">:finalize</span>, <span class="ruby-identifier">finalize</span>)
+  <span class="ruby-identifier">callable!</span>(<span class="ruby-value">:</span><span class="ruby-value">init</span>, <span class="ruby-identifier">init</span>)
+  <span class="ruby-identifier">callable!</span>(<span class="ruby-value">:</span><span class="ruby-value">update</span>, <span class="ruby-identifier">update</span>)
+  <span class="ruby-identifier">callable!</span>(<span class="ruby-value">:</span><span class="ruby-value">combine</span>, <span class="ruby-identifier">combine</span>)
+  <span class="ruby-identifier">callable!</span>(<span class="ruby-value">:</span><span class="ruby-value">finalize</span>, <span class="ruby-identifier">finalize</span>)
 
   <span class="ruby-identifier">af</span> = <span class="ruby-constant">AggregateFunction</span>.<span class="ruby-identifier">new</span>
   <span class="ruby-identifier">af</span>.<span class="ruby-identifier">name</span> = <span class="ruby-identifier">name</span>
@@ -824,30 +835,32 @@ Default: +-&gt;(state) { state }+ (return state as-is)</pre>
 
 <pre>+finalize+ does not respond to +call+</pre>
 
-<h2 id="method-c-create-label-Example-3A+custom+SUM"><a href="#method-c-create-label-Example-3A+custom+SUM">Example: custom SUM</a></h2>
+<span id="method-c-create-label-Example-3A+custom+SUM" class="legacy-anchor"></span>
+<h2 id="method-c-create-example-custom-sum"><a href="#method-c-create-example-custom-sum">Example: custom SUM</a></h2>
 
 <pre class="ruby"><span class="ruby-identifier">af</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">AggregateFunction</span>.<span class="ruby-identifier">create</span>(
-  <span class="ruby-value">name:</span>        <span class="ruby-string">&#39;my_sum&#39;</span>,
-  <span class="ruby-value">return_type:</span> <span class="ruby-value">:bigint</span>,
-  <span class="ruby-value">params:</span>      [<span class="ruby-value">:bigint</span>],
-  <span class="ruby-value">init:</span>        <span class="ruby-operator">-&gt;</span> { <span class="ruby-value">0</span> },
-  <span class="ruby-value">update:</span>      <span class="ruby-operator">-&gt;</span>(<span class="ruby-identifier">state</span>, <span class="ruby-identifier">value</span>) { <span class="ruby-identifier">state</span> <span class="ruby-operator">+</span> <span class="ruby-identifier">value</span> },
-  <span class="ruby-value">combine:</span>     <span class="ruby-operator">-&gt;</span>(<span class="ruby-identifier">state</span>, <span class="ruby-identifier">other</span>) { <span class="ruby-identifier">state</span> <span class="ruby-operator">+</span> <span class="ruby-identifier">other</span> }
+  <span class="ruby-value">name</span><span class="ruby-value">:</span>        <span class="ruby-string">&#39;</span><span class="ruby-string">my_sum</span><span class="ruby-string">&#39;</span>,
+  <span class="ruby-value">return_type</span><span class="ruby-value">:</span> <span class="ruby-value">:</span><span class="ruby-value">bigint</span>,
+  <span class="ruby-value">params</span><span class="ruby-value">:</span>      [<span class="ruby-value">:</span><span class="ruby-value">bigint</span>],
+  <span class="ruby-value">init</span><span class="ruby-value">:</span>        <span class="ruby-operator">-&gt;</span> { <span class="ruby-value">0</span> },
+  <span class="ruby-value">update</span><span class="ruby-value">:</span>      <span class="ruby-operator">-&gt;</span>(<span class="ruby-identifier">state</span>, <span class="ruby-identifier">value</span>) { <span class="ruby-identifier">state</span> <span class="ruby-operator">+</span> <span class="ruby-identifier">value</span> },
+  <span class="ruby-value">combine</span><span class="ruby-value">:</span>     <span class="ruby-operator">-&gt;</span>(<span class="ruby-identifier">state</span>, <span class="ruby-identifier">other</span>) { <span class="ruby-identifier">state</span> <span class="ruby-operator">+</span> <span class="ruby-identifier">other</span> }
 )
 <span class="ruby-identifier">con</span>.<span class="ruby-identifier">register_aggregate_function</span>(<span class="ruby-identifier">af</span>)
-<span class="ruby-identifier">con</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&#39;SELECT my_sum(i) FROM range(100) t(i)&#39;</span>).<span class="ruby-identifier">first</span>.<span class="ruby-identifier">first</span>  <span class="ruby-comment"># =&gt; 4950</span>
+<span class="ruby-identifier">con</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">SELECT my_sum(i) FROM range(100) t(i)</span><span class="ruby-string">&#39;</span>).<span class="ruby-identifier">first</span>.<span class="ruby-identifier">first</span>  <span class="ruby-comment"># =&gt; 4950</span>
 </pre>
 
-<h2 id="method-c-create-label-Example-3A+count+including+NULL+values"><a href="#method-c-create-label-Example-3A+count+including+NULL+values">Example: count including NULL values</a></h2>
+<span id="method-c-create-label-Example-3A+count+including+NULL+values" class="legacy-anchor"></span>
+<h2 id="method-c-create-example-count-including-null-values"><a href="#method-c-create-example-count-including-null-values">Example: count including NULL values</a></h2>
 
 <pre class="ruby"><span class="ruby-identifier">af</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">AggregateFunction</span>.<span class="ruby-identifier">create</span>(
-  <span class="ruby-value">name:</span>         <span class="ruby-string">&#39;count_with_nulls&#39;</span>,
-  <span class="ruby-value">return_type:</span>  <span class="ruby-value">:bigint</span>,
-  <span class="ruby-value">params:</span>       [<span class="ruby-value">:bigint</span>],
-  <span class="ruby-value">init:</span>         <span class="ruby-operator">-&gt;</span> { <span class="ruby-value">0</span> },
-  <span class="ruby-value">update:</span>       <span class="ruby-operator">-&gt;</span>(<span class="ruby-identifier">state</span>, <span class="ruby-identifier">_value</span>) { <span class="ruby-identifier">state</span> <span class="ruby-operator">+</span> <span class="ruby-value">1</span> },
-  <span class="ruby-value">combine:</span>      <span class="ruby-operator">-&gt;</span>(<span class="ruby-identifier">state</span>, <span class="ruby-identifier">other</span>) { <span class="ruby-identifier">state</span> <span class="ruby-operator">+</span> <span class="ruby-identifier">other</span> },
-  <span class="ruby-value">null_handling:</span> <span class="ruby-keyword">true</span>
+  <span class="ruby-value">name</span><span class="ruby-value">:</span>         <span class="ruby-string">&#39;</span><span class="ruby-string">count_with_nulls</span><span class="ruby-string">&#39;</span>,
+  <span class="ruby-value">return_type</span><span class="ruby-value">:</span>  <span class="ruby-value">:</span><span class="ruby-value">bigint</span>,
+  <span class="ruby-value">params</span><span class="ruby-value">:</span>       [<span class="ruby-value">:</span><span class="ruby-value">bigint</span>],
+  <span class="ruby-value">init</span><span class="ruby-value">:</span>         <span class="ruby-operator">-&gt;</span> { <span class="ruby-value">0</span> },
+  <span class="ruby-value">update</span><span class="ruby-value">:</span>       <span class="ruby-operator">-&gt;</span>(<span class="ruby-identifier">state</span>, <span class="ruby-identifier">_value</span>) { <span class="ruby-identifier">state</span> <span class="ruby-operator">+</span> <span class="ruby-value">1</span> },
+  <span class="ruby-value">combine</span><span class="ruby-value">:</span>      <span class="ruby-operator">-&gt;</span>(<span class="ruby-identifier">state</span>, <span class="ruby-identifier">other</span>) { <span class="ruby-identifier">state</span> <span class="ruby-operator">+</span> <span class="ruby-identifier">other</span> },
+  <span class="ruby-value">null_handling</span><span class="ruby-value">:</span> <span class="ruby-keyword">true</span>
 )
 </pre>
 
@@ -863,24 +876,31 @@ Default: +-&gt;(state) { state }+ (return state as-is)</pre>
 
       <div id="method-c-new" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-c-new" title="Link to this method">
-                <span class="method-name">new</span>
-                <span class="method-args">()</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-c-new" title="Link to this method">
+                  <span class="method-name">new</span>
+                  <span class="method-args">()</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="new-source">
-            <pre class="c" data-language="c">static VALUE aggregate_function_initialize(VALUE self) {
+          <div class="method-source-code" id="method-c-new-source">
+            <pre class="c">static VALUE aggregate_function_initialize(VALUE self) {
     rubyDuckDBAggregateFunction *p;
     TypedData_Get_Struct(self, rubyDuckDBAggregateFunction, &amp;aggregate_function_data_type, p);
     p-&gt;aggregate_function = duckdb_create_aggregate_function();
@@ -918,33 +938,42 @@ Default: +-&gt;(state) { state }+ (return state as-is)</pre>
 
 
 
-     <section id="public-instance-5Buntitled-5D-method-details" class="method-section anchor-link">
+     <section id="public-instance-untitled-method-details" class="method-section anchor-link">
        <header>
-         <h3 id="public-instance-methods"><a href="#public-instance-methods">Public Instance Methods</a></h3>
+
+         <h2 id="public-instance-untitled-methods"><a href="#public-instance-untitled-methods">Public Instance Methods</a></h2>
+
        </header>
 
 
       <div id="method-i-add_parameter" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-add_parameter" title="Link to this method">
-                <span class="method-name">add_parameter</span>
-                <span class="method-args">(logical_type)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-add_parameter" title="Link to this method">
+                  <span class="method-name">add_parameter</span>
+                  <span class="method-args">(logical_type)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="add_parameter-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/aggregate_function.rb, line 173</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">add_parameter</span>(<span class="ruby-identifier">logical_type</span>)
+          <div class="method-source-code" id="method-i-add_parameter-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/aggregate_function.rb, line 173</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">add_parameter</span>(<span class="ruby-identifier">logical_type</span>)
   <span class="ruby-identifier">logical_type</span> = <span class="ruby-identifier">check_supported_type!</span>(<span class="ruby-identifier">logical_type</span>)
 
   <span class="ruby-identifier">_add_parameter</span>(<span class="ruby-identifier">logical_type</span>)
@@ -958,7 +987,7 @@ Default: +-&gt;(state) { state }+ (return state as-is)</pre>
 
           <p>Adds a parameter to the aggregate function.</p>
 
-<p>@param <a href="../lib/duckdb/logical_type_rb.html">logical_type</a> [DuckDB::LogicalType | :logical_type_symbol] the parameter type @return [DuckDB::AggregateFunction] self @raise [DuckDB::Error] if the type is not supported</p>
+<p>@param logical_type [DuckDB::LogicalType | :logical_type_symbol] the parameter type @return [DuckDB::AggregateFunction] self @raise [DuckDB::Error] if the type is not supported</p>
 
 
         </div>
@@ -972,25 +1001,32 @@ Default: +-&gt;(state) { state }+ (return state as-is)</pre>
 
       <div id="method-i-name-3D" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-name-3D" title="Link to this method">
-                <span class="method-name">name=</span>
-                <span class="method-args">(value)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-name-3D" title="Link to this method">
+                  <span class="method-name">name=</span>
+                  <span class="method-args">(value)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="name-3D-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/aggregate_function.rb, line 60</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">name=</span>(<span class="ruby-identifier">value</span>)
+          <div class="method-source-code" id="method-i-name-3D-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/aggregate_function.rb, line 60</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">name=</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">set_name</span>(<span class="ruby-identifier">value</span>.<span class="ruby-identifier">to_s</span>)
 <span class="ruby-keyword">end</span></pre>
           </div>
@@ -1014,25 +1050,32 @@ Default: +-&gt;(state) { state }+ (return state as-is)</pre>
 
       <div id="method-i-return_type-3D" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-return_type-3D" title="Link to this method">
-                <span class="method-name">return_type=</span>
-                <span class="method-args">(logical_type)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-return_type-3D" title="Link to this method">
+                  <span class="method-name">return_type=</span>
+                  <span class="method-args">(logical_type)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="return_type-3D-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/aggregate_function.rb, line 162</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">return_type=</span>(<span class="ruby-identifier">logical_type</span>)
+          <div class="method-source-code" id="method-i-return_type-3D-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/aggregate_function.rb, line 162</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">return_type=</span>(<span class="ruby-identifier">logical_type</span>)
   <span class="ruby-identifier">logical_type</span> = <span class="ruby-identifier">check_supported_type!</span>(<span class="ruby-identifier">logical_type</span>)
 
   <span class="ruby-identifier">_set_return_type</span>(<span class="ruby-identifier">logical_type</span>)
@@ -1046,7 +1089,7 @@ Default: +-&gt;(state) { state }+ (return state as-is)</pre>
 
           <p>Sets the return type for the aggregate function.</p>
 
-<p>@param <a href="../lib/duckdb/logical_type_rb.html">logical_type</a> [DuckDB::LogicalType | :logical_type_symbol] the return type @return [DuckDB::AggregateFunction] self @raise [DuckDB::Error] if the type is not supported</p>
+<p>@param logical_type [DuckDB::LogicalType | :logical_type_symbol] the return type @return [DuckDB::AggregateFunction] self @raise [DuckDB::Error] if the type is not supported</p>
 
 
         </div>
@@ -1060,25 +1103,32 @@ Default: +-&gt;(state) { state }+ (return state as-is)</pre>
 
       <div id="method-i-set_combine" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-set_combine" title="Link to this method">
-                <span class="method-name">set_combine</span>
-                <span class="method-args">(&amp;)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-set_combine" title="Link to this method">
+                  <span class="method-name">set_combine</span>
+                  <span class="method-args">(&amp;)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="set_combine-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/aggregate_function.rb, line 221</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">set_combine</span>(<span class="ruby-operator">&amp;</span>)
+          <div class="method-source-code" id="method-i-set_combine-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/aggregate_function.rb, line 221</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">set_combine</span>(<span class="ruby-operator">&amp;</span>)
   <span class="ruby-ivar">@combine_set</span> = <span class="ruby-keyword">true</span>
   <span class="ruby-identifier">_set_combine</span>(<span class="ruby-operator">&amp;</span>)
 <span class="ruby-keyword">end</span></pre>
@@ -1109,25 +1159,32 @@ Default: +-&gt;(state) { state }+ (return state as-is)</pre>
 
       <div id="method-i-set_finalize" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-set_finalize" title="Link to this method">
-                <span class="method-name">set_finalize</span>
-                <span class="method-args">(&amp;)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-set_finalize" title="Link to this method">
+                  <span class="method-name">set_finalize</span>
+                  <span class="method-args">(&amp;)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="set_finalize-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/aggregate_function.rb, line 233</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">set_finalize</span>(<span class="ruby-operator">&amp;</span>)
+          <div class="method-source-code" id="method-i-set_finalize-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/aggregate_function.rb, line 233</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">set_finalize</span>(<span class="ruby-operator">&amp;</span>)
   <span class="ruby-ivar">@finalize_set</span> = <span class="ruby-keyword">true</span>
   <span class="ruby-identifier">_set_finalize</span>(<span class="ruby-operator">&amp;</span>)
 <span class="ruby-keyword">end</span></pre>
@@ -1154,25 +1211,32 @@ Default: +-&gt;(state) { state }+ (return state as-is)</pre>
 
       <div id="method-i-set_init" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-set_init" title="Link to this method">
-                <span class="method-name">set_init</span>
-                <span class="method-args">(&amp;)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-set_init" title="Link to this method">
+                  <span class="method-name">set_init</span>
+                  <span class="method-args">(&amp;)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="set_init-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/aggregate_function.rb, line 190</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">set_init</span>(<span class="ruby-operator">&amp;</span>)
+          <div class="method-source-code" id="method-i-set_init-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/aggregate_function.rb, line 190</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">set_init</span>(<span class="ruby-operator">&amp;</span>)
   <span class="ruby-keyword">unless</span> <span class="ruby-ivar">@init_set</span>
     <span class="ruby-identifier">_set_update</span> { <span class="ruby-operator">|</span><span class="ruby-identifier">state</span>, <span class="ruby-operator">*</span><span class="ruby-operator">|</span> <span class="ruby-identifier">state</span> } <span class="ruby-keyword">unless</span> <span class="ruby-ivar">@update_set</span>
     <span class="ruby-identifier">_set_combine</span> { <span class="ruby-operator">|</span><span class="ruby-identifier">s1</span>, <span class="ruby-identifier">_s2</span><span class="ruby-operator">|</span> <span class="ruby-identifier">s1</span> } <span class="ruby-keyword">unless</span> <span class="ruby-ivar">@combine_set</span>
@@ -1209,25 +1273,32 @@ explicitly when the aggregate must be parallel-safe.</pre>
 
       <div id="method-i-set_special_handling" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-set_special_handling" title="Link to this method">
-                <span class="method-name">set_special_handling</span>
-                <span class="method-args">()</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-set_special_handling" title="Link to this method">
+                  <span class="method-name">set_special_handling</span>
+                  <span class="method-args">()</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="set_special_handling-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/aggregate_function.rb, line 248</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">set_special_handling</span>
+          <div class="method-source-code" id="method-i-set_special_handling-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/aggregate_function.rb, line 248</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">set_special_handling</span>
   <span class="ruby-identifier">_set_special_handling</span>
 <span class="ruby-keyword">end</span></pre>
           </div>
@@ -1255,25 +1326,32 @@ explicitly when the aggregate must be parallel-safe.</pre>
 
       <div id="method-i-set_update" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-i-set_update" title="Link to this method">
-                <span class="method-name">set_update</span>
-                <span class="method-args">(&amp;)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-i-set_update" title="Link to this method">
+                  <span class="method-name">set_update</span>
+                  <span class="method-args">(&amp;)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="set_update-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb/aggregate_function.rb, line 207</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">set_update</span>(<span class="ruby-operator">&amp;</span>)
+          <div class="method-source-code" id="method-i-set_update-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/aggregate_function.rb, line 207</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">set_update</span>(<span class="ruby-operator">&amp;</span>)
   <span class="ruby-ivar">@update_set</span> = <span class="ruby-keyword">true</span>
   <span class="ruby-identifier">_set_update</span>(<span class="ruby-operator">&amp;</span>)
 <span class="ruby-keyword">end</span></pre>
@@ -1307,7 +1385,7 @@ explicitly when the aggregate must be parallel-safe.</pre>
 
 </main>
 
-<aside class="table-of-contents" role="complementary" aria-label="Table of Contents">
+<aside id="table-of-contents" class="table-of-contents" role="complementary" aria-label="Table of Contents">
   <div class="toc-sticky">
     <h3 class="toc-heading">On This Page</h3>
     <nav class="toc-nav" id="toc-nav" aria-label="Page sections">
@@ -1322,7 +1400,7 @@ explicitly when the aggregate must be parallel-safe.</pre>
 
   <div class="footer-bottom">
     <p>
-      Generated by <a href="https://ruby.github.io/rdoc/">RDoc 7.0.4</a>
+      Generated by <a href="https://ruby.github.io/rdoc/">RDoc 8.2.0</a>
       using the Aliki theme by <a href="http://st0012.dev">Stan Lo</a>
     </p>
   </div>

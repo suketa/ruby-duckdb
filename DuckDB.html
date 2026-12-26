@@ -50,41 +50,51 @@
 </script>
 
 <script
-  src="./js/theme-toggle.js?v=7.0.4"
+  src="./js/theme-toggle.js?v=8.2.0"
 ></script>
 
 <script
-  src="./js/search_navigation.js?v=7.0.4"
+  src="./js/search_navigation.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="./js/search_data.js?v=7.0.4"
+  src="./js/search_data.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="./js/search_ranker.js?v=7.0.4"
+  src="./js/navigation.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="./js/search_controller.js?v=7.0.4"
+  src="./js/search_ranker.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="./js/c_highlighter.js?v=7.0.4"
+  src="./js/search_controller.js?v=8.2.0"
   defer
 ></script>
 
 <script
-  src="./js/aliki.js?v=7.0.4"
+  src="./js/c_highlighter.js?v=8.2.0"
+  defer
+></script>
+
+<script
+  src="./js/bash_highlighter.js?v=8.2.0"
+  defer
+></script>
+
+<script
+  src="./js/aliki.js?v=8.2.0"
   defer
 ></script>
 
 <link
-  href="./css/rdoc.css?v=7.0.4"
+  href="./css/rdoc.css?v=8.2.0"
   rel="stylesheet"
 >
 
@@ -306,24 +316,36 @@
     RDoc Documentation
   </a>
 
-  <!-- Desktop search bar -->
-  <div class="navbar-search navbar-search-desktop" role="search">
-    <form action="#" method="get" accept-charset="utf-8">
-      <input id="search-field" role="combobox" aria-label="Search"
-             aria-autocomplete="list" aria-controls="search-results-desktop"
-             type="text" name="search" placeholder="Search (/) for a class, method..."
-             spellcheck="false" autocomplete="off"
-             title="Type to search, Up and Down to navigate, Enter to load">
-      <ul id="search-results-desktop" aria-label="Search Results"
-          aria-busy="false" aria-expanded="false"
-          aria-atomic="false" class="initially-hidden search-results"></ul>
-    </form>
-  </div>
+  <div class="navbar-search" data-search-container>
+    <button id="search-toggle" class="navbar-search-mobile" aria-label="Open search"
+            aria-controls="search-surface" aria-expanded="false" type="button">
+      <span aria-hidden="true">🔍</span>
+    </button>
 
-  <!-- Mobile search icon button -->
-  <button id="search-toggle" class="navbar-search-mobile" aria-label="Open search" type="button">
-    <span aria-hidden="true">🔍</span>
-  </button>
+    <div class="search-backdrop" data-search-close></div>
+    <div id="search-surface" class="search-surface">
+      <form class="search-form" role="search" action="#" method="get" accept-charset="utf-8">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input id="search-field" role="combobox" aria-label="Search"
+               aria-autocomplete="list" aria-controls="search-results"
+               type="text" name="search" placeholder="Search (/) for a class, method..."
+               spellcheck="false" autocomplete="off"
+               title="Type to search, Up and Down to navigate, Enter to load">
+        <button type="button" class="search-close" aria-label="Close search" data-search-close>
+          <span aria-hidden="true">esc</span>
+        </button>
+      </form>
+
+      <div class="search-body">
+        <ul id="search-results" aria-label="Search Results"
+            aria-busy="false" aria-expanded="false"
+            aria-atomic="false" class="initially-hidden search-results"></ul>
+        <div class="search-empty">
+          <p>No recent searches</p>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Theme toggle button -->
   <button id="theme-toggle" class="theme-toggle" aria-label="Switch to dark mode" type="button">
@@ -331,39 +353,12 @@
   </button>
 </header>
 
-<!-- Search Modal (Mobile) -->
-<div id="search-modal" class="search-modal" hidden aria-modal="true" role="dialog" aria-label="Search">
-  <div class="search-modal-backdrop"></div>
-  <div class="search-modal-content">
-    <div class="search-modal-header">
-      <form class="search-modal-form" action="#" method="get" accept-charset="utf-8">
-        <span class="search-modal-icon" aria-hidden="true">🔍</span>
-        <input id="search-field-mobile" role="combobox" aria-label="Search"
-               aria-autocomplete="list" aria-controls="search-results-mobile"
-               type="text" name="search" placeholder="Search documentation"
-               spellcheck="false" autocomplete="off">
-        <button type="button" class="search-modal-close" aria-label="Close search" id="search-modal-close">
-          <span aria-hidden="true">esc</span>
-        </button>
-      </form>
-    </div>
-    <div class="search-modal-body">
-      <ul id="search-results-mobile" aria-label="Search Results"
-          aria-busy="false" aria-expanded="false"
-          aria-atomic="false" class="search-results search-modal-results initially-hidden"></ul>
-      <div class="search-modal-empty">
-        <p>No recent searches</p>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div id="navigation-toggle" role="button" tabindex="0" aria-label="Toggle sidebar" aria-expanded="true" aria-controls="navigation">
+<div id="sidebar-navigation-toggle" role="button" tabindex="0" aria-label="Toggle sidebar" aria-expanded="false" aria-controls="sidebar-navigation">
   <span aria-hidden="true">&#9776;</span>
 </div>
 
 
-<nav id="navigation" role="navigation" hidden>
+<nav id="sidebar-navigation" role="navigation" hidden>
   
 
 
@@ -433,15 +428,6 @@
             <li>
               <a href="./LICENSE.html">
                 LICENSE
-              </a>
-            </li>
-
-
-
-
-            <li>
-              <a href="./README_md.html">
-                README
               </a>
             </li>
 
@@ -521,18 +507,22 @@
       </span>
     </summary>
 
-    <ul class="link-list nav-list"><li><code><a href="./CSVTableAdapter.html">CSVTableAdapter</a></code></li><li><details><summary><code><a href="./DuckDB.html">DuckDB</a></code></summary><ul class="link-list nav-list"><li><code><a href="./DuckDB/AggregateFunction.html">AggregateFunction</a></code></li><li><code><a href="./DuckDB/AggregateFunctionSet.html">AggregateFunctionSet</a></code></li><li><code><a href="./DuckDB/Appender.html">Appender</a></code></li><li><code><a href="./DuckDB/ArrowArrayStream.html">ArrowArrayStream</a></code></li><li><code><a href="./DuckDB/ArrowConvertedSchema.html">ArrowConvertedSchema</a></code></li><li><code><a href="./DuckDB/Blob.html">Blob</a></code></li><li><code><a href="./DuckDB/Casting.html">Casting</a></code></li><li><code><a href="./DuckDB/ClientContext.html">ClientContext</a></code></li><li><code><a href="./DuckDB/Column.html">Column</a></code></li><li><code><a href="./DuckDB/Config.html">Config</a></code></li><li><code><a href="./DuckDB/Connection.html">Connection</a></code></li><li><code><a href="./DuckDB/DataChunk.html">DataChunk</a></code></li><li><code><a href="./DuckDB/Database.html">Database</a></code></li><li><code><a href="./DuckDB/Error.html">Error</a></code></li><li><code><a href="./DuckDB/Expression.html">Expression</a></code></li><li><code><a href="./DuckDB/ExtractedStatements.html">ExtractedStatements</a></code></li><li><code><a href="./DuckDB/FunctionTypeValidation.html">FunctionTypeValidation</a></code></li><li><code><a href="./DuckDB/Infinity.html">Infinity</a></code></li><li><code><a href="./DuckDB/InstanceCache.html">InstanceCache</a></code></li><li><code><a href="./DuckDB/Interval.html">Interval</a></code></li><li><code><a href="./DuckDB/LogicalType.html">LogicalType</a></code></li><li><code><a href="./DuckDB/MemoryHelper.html">MemoryHelper</a></code></li><li><code><a href="./DuckDB/PendingResult.html">PendingResult</a></code></li><li><code><a href="./DuckDB/PreparedStatement.html">PreparedStatement</a></code></li><li><code><a href="./DuckDB/Result.html">Result</a></code></li><li><code><a href="./DuckDB/ScalarFunction.html">ScalarFunction</a></code></li><li><code><a href="./DuckDB/ScalarFunctionSet.html">ScalarFunctionSet</a></code></li><li><code><a href="./DuckDB/TableDescription.html">TableDescription</a></code></li><li><details><summary><code><a href="./DuckDB/TableFunction.html">TableFunction</a></code></summary><ul class="link-list nav-list"><li><code><a href="./DuckDB/TableFunction/FunctionInfo.html">FunctionInfo</a></code></li><li><code><a href="./DuckDB/TableFunction/InitInfo.html">InitInfo</a></code></li></ul></details></li><li><code><a href="./DuckDB/TableNameParser.html">TableNameParser</a></code></li><li><code><a href="./DuckDB/Value.html">Value</a></code></li><li><code><a href="./DuckDB/Vector.html">Vector</a></code></li></ul></details></li><li><code><a href="./Object.html">Object</a></code></li><li><code><a href="./PolarsDataFrameBatchTableAdapter.html">PolarsDataFrameBatchTableAdapter</a></code></li><li><code><a href="./PolarsDataFrameOptimizedTableAdapter.html">PolarsDataFrameOptimizedTableAdapter</a></code></li><li><code><a href="./PolarsDataFrameTableAdapter.html">PolarsDataFrameTableAdapter</a></code></li></ul>
+    <ul id="namespace-navigation" class="link-list nav-list"></ul>
   </details>
 </div>
 
 </nav>
 
-<main role="main" aria-labelledby="module-DuckDB">
+<main role="main" aria-labelledby="module-duckdb">
   
   
 
-  <h1 id="module-DuckDB" class="anchor-link module">
-    module DuckDB
+
+  <span id="module-DuckDB" class="legacy-anchor"></span>
+
+  <h1 id="module-duckdb" class="anchor-link module page-title">
+    <span class="page-title-kind">module</span>
+    <span class="page-title-name">DuckDB</span>
   </h1>
 
   <section class="description">
@@ -542,7 +532,10 @@
   </section>
 
 
-  <section id="5Buntitled-5D" class="documentation-section anchor-link">
+
+  <span id="5Buntitled-5D" class="legacy-anchor"></span>
+
+  <section class="documentation-section anchor-link">
 
 
 
@@ -550,11 +543,13 @@
 
     <section class="constants-list">
       <header>
-        <h3 id="constants"><a href="#constants">Constants</a></h3>
+
+        <h2 id="untitled-constants"><a href="#untitled-constants">Constants</a></h2>
+
       </header>
       <dl>
 
-        <dt id="ColumnDescription">ColumnDescription</dt>
+        <dt id="ColumnDescription" class="anchor-link">ColumnDescription</dt>
 
         <dd>
 
@@ -564,7 +559,7 @@
 <ul><li>
 <p><code>name</code> — the column name as a String</p>
 </li><li>
-<p><a href="lib/duckdb/logical_type_rb.html">logical_type</a> — a <a href="DuckDB/LogicalType.html"><code>DuckDB::LogicalType</code></a> representing the column’s type</p>
+<p><code>logical_type</code> — a <a href="DuckDB/LogicalType.html"><code>DuckDB::LogicalType</code></a> representing the column’s type</p>
 </li><li>
 <p><code>has_default</code> — <code>true</code> if the column has a DEFAULT value, <code>false</code> otherwise</p>
 </li></ul>
@@ -573,12 +568,12 @@
 
 <p>Requires <a href="DuckDB.html"><code>DuckDB</code></a> &gt;= 1.5.0.</p>
 
-<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;duckdb&#39;</span>
+<pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;</span><span class="ruby-string">duckdb</span><span class="ruby-string">&#39;</span>
 <span class="ruby-identifier">db</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Database</span>.<span class="ruby-identifier">open</span>
 <span class="ruby-identifier">con</span> = <span class="ruby-identifier">db</span>.<span class="ruby-identifier">connect</span>
-<span class="ruby-identifier">con</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&quot;CREATE TABLE t (id INTEGER, name VARCHAR DEFAULT &#39;anon&#39;)&quot;</span>)
+<span class="ruby-identifier">con</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&quot;</span><span class="ruby-string">CREATE TABLE t (id INTEGER, name VARCHAR DEFAULT &#39;anon&#39;)</span><span class="ruby-string">&quot;</span>)
 
-<span class="ruby-identifier">td</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">TableDescription</span>.<span class="ruby-identifier">new</span>(<span class="ruby-identifier">con</span>, <span class="ruby-string">&#39;t&#39;</span>)
+<span class="ruby-identifier">td</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">TableDescription</span>.<span class="ruby-identifier">new</span>(<span class="ruby-identifier">con</span>, <span class="ruby-string">&#39;</span><span class="ruby-string">t</span><span class="ruby-string">&#39;</span>)
 <span class="ruby-identifier">cd</span> = <span class="ruby-identifier">td</span>.<span class="ruby-identifier">column_descriptions</span>.<span class="ruby-identifier">last</span>
 <span class="ruby-identifier">cd</span>.<span class="ruby-identifier">name</span>               <span class="ruby-comment">#=&gt; &quot;name&quot;</span>
 <span class="ruby-identifier">cd</span>.<span class="ruby-identifier">logical_type</span>.<span class="ruby-identifier">type</span>  <span class="ruby-comment">#=&gt; :varchar</span>
@@ -587,7 +582,7 @@
         </dd>
 
 
-        <dt id="LIBRARY_VERSION">LIBRARY_VERSION</dt>
+        <dt id="LIBRARY_VERSION" class="anchor-link">LIBRARY_VERSION</dt>
 
         <dd>
 
@@ -595,7 +590,7 @@
         </dd>
 
 
-        <dt id="ProfilingInfo">ProfilingInfo</dt>
+        <dt id="ProfilingInfo" class="anchor-link">ProfilingInfo</dt>
 
         <dd>
 
@@ -603,8 +598,8 @@
 
 <p>Each node holds its metrics as a Hash of String to String, exactly as <a href="DuckDB.html"><code>DuckDB</code></a> reports them, and its child nodes. The metric names and the shape of the tree are defined by <a href="DuckDB.html"><code>DuckDB</code></a> and differ between <a href="DuckDB.html"><code>DuckDB</code></a> versions (for example, <a href="DuckDB.html"><code>DuckDB</code></a> 1.4 uses keys like “OPERATOR_TIMING” while 2.0 uses “timing”).</p>
 
-<pre class="ruby"><span class="ruby-identifier">con</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&quot;PRAGMA enable_profiling = &#39;no_output&#39;&quot;</span>)
-<span class="ruby-identifier">con</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&#39;SELECT 42&#39;</span>)
+<pre class="ruby"><span class="ruby-identifier">con</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&quot;</span><span class="ruby-string">PRAGMA enable_profiling = &#39;no_output&#39;</span><span class="ruby-string">&quot;</span>)
+<span class="ruby-identifier">con</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">SELECT 42</span><span class="ruby-string">&#39;</span>)
 <span class="ruby-identifier">info</span> = <span class="ruby-identifier">con</span>.<span class="ruby-identifier">profiling_info</span>
 <span class="ruby-identifier">info</span>.<span class="ruby-identifier">metrics</span>  <span class="ruby-comment"># =&gt; { ... }</span>
 <span class="ruby-identifier">info</span>.<span class="ruby-identifier">children</span> <span class="ruby-comment"># =&gt; [#&lt;data DuckDB::ProfilingInfo ...&gt;, ...]</span>
@@ -614,7 +609,7 @@
         </dd>
 
 
-        <dt id="QueryProgress">QueryProgress</dt>
+        <dt id="QueryProgress" class="anchor-link">QueryProgress</dt>
 
         <dd>
 
@@ -622,7 +617,7 @@
         </dd>
 
 
-        <dt id="VERSION">VERSION</dt>
+        <dt id="VERSION" class="anchor-link">VERSION</dt>
 
         <dd>
 
@@ -637,7 +632,9 @@
 
     <section class="attribute-method-details method-section">
       <header>
-        <h3 id="attributes"><a href="#attributes">Attributes</a></h3>
+
+        <h2 id="untitled-attributes"><a href="#untitled-attributes">Attributes</a></h2>
+
       </header>
 
 
@@ -647,6 +644,7 @@
             <span class="method-name">default_timezone</span>
             <span class="attribute-access-type">[R]</span>
           </a>
+
         </div>
 
         <div class="method-description">
@@ -654,14 +652,14 @@
 
         <p>Controls how <a href="DuckDB.html"><code>DuckDB</code></a> converts timestamp and time values without explicit time zone information.</p>
 <ul><li>
-<p>‘:utc`   - interpret values as UTC</p>
+<p><code>:utc</code>   - interpret values as UTC</p>
 </li><li>
-<p>‘:local` - (default) interpret values as local time, preserving existing behavior</p>
+<p><code>:local</code> - (default) interpret values as local time, preserving existing behavior</p>
 </li></ul>
 
 <p>Example:</p>
 
-<pre class="ruby"><span class="ruby-constant">DuckDB</span>.<span class="ruby-identifier">default_timezone</span> = <span class="ruby-value">:utc</span>
+<pre class="ruby"><span class="ruby-constant">DuckDB</span>.<span class="ruby-identifier">default_timezone</span> = <span class="ruby-value">:</span><span class="ruby-value">utc</span>
 </pre>
 
 <p>This setting only affects conversion of values without time zone. Values with explicit time zone are always interpreted according to their offset.</p>
@@ -676,34 +674,43 @@
 
 
 
-     <section id="public-class-5Buntitled-5D-method-details" class="method-section anchor-link">
+     <section id="public-class-untitled-method-details" class="method-section anchor-link">
        <header>
-         <h3 id="public-class-methods"><a href="#public-class-methods">Public Class Methods</a></h3>
+
+         <h2 id="public-class-untitled-methods"><a href="#public-class-untitled-methods">Public Class Methods</a></h2>
+
        </header>
 
 
       <div id="method-c-default_timezone-3D" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
-            <div class="method-heading">
-              <a href="#method-c-default_timezone-3D" title="Link to this method">
-                <span class="method-name">default_timezone=</span>
-                <span class="method-args">(value)</span>
-              </a>
+              <div class="method-heading">
+                <a href="#method-c-default_timezone-3D" title="Link to this method">
+                  <span class="method-name">default_timezone=</span>
+                  <span class="method-args">(value)</span>
+                </a>
+              </div>
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
             </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="default_timezone-3D-source">
-            <pre class="ruby" data-language="ruby"><span class="ruby-comment"># File lib/duckdb.rb, line 59</span>
-<span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">default_timezone=</span>(<span class="ruby-identifier">value</span>)
-  <span class="ruby-identifier">raise</span> <span class="ruby-constant">ArgumentError</span>, <span class="ruby-string">&#39;DuckDB.default_timezone must be either :utc or :local.&#39;</span> <span class="ruby-keyword">unless</span> <span class="ruby-node">%i[local utc]</span>.<span class="ruby-identifier">include?</span>(<span class="ruby-identifier">value</span>)
+          <div class="method-source-code" id="method-c-default_timezone-3D-source">
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb.rb, line 59</span>
+<span class="ruby-keyword">def</span> <span class="ruby-identifier">default_timezone=</span>(<span class="ruby-identifier">value</span>)
+  <span class="ruby-identifier">raise</span> <span class="ruby-constant">ArgumentError</span>, <span class="ruby-string">&#39;</span><span class="ruby-string">DuckDB.default_timezone must be either :utc or :local.</span><span class="ruby-string">&#39;</span> <span class="ruby-keyword">unless</span> <span class="ruby-value">%i[</span><span class="ruby-value">local</span> <span class="ruby-value">utc</span><span class="ruby-value">]</span>.<span class="ruby-identifier">include?</span>(<span class="ruby-identifier">value</span>)
 
   <span class="ruby-ivar">@default_timezone</span> = <span class="ruby-identifier">value</span>
 <span class="ruby-keyword">end</span></pre>
@@ -728,27 +735,34 @@
 
       <div id="method-c-library_version" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-c-library_version" title="Link to this method">
-                  <span class="method-callseq">
-                    library_version &rarr; String
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-c-library_version" title="Link to this method">
+                    <span class="method-callseq">
+                      library_version &rarr; String
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="library_version-source">
-            <pre class="c" data-language="c">static VALUE duckdb_s_library_version(VALUE self) {
+          <div class="method-source-code" id="method-c-library_version-source">
+            <pre class="c">static VALUE duckdb_s_library_version(VALUE self) {
     return rb_str_new2(duckdb_library_version());
 }</pre>
           </div>
@@ -775,27 +789,34 @@
 
       <div id="method-c-vector_size" class="method-detail anchor-link ">
         <div class="method-header">
+          <div class="method-heading-group">
 
 
-              <div class="method-heading">
-                <a href="#method-c-vector_size" title="Link to this method">
-                  <span class="method-callseq">
-                    vector_size &rarr; Integer
-                  </span>
-                </a>
-              </div>
+                <div class="method-heading">
+                  <a href="#method-c-vector_size" title="Link to this method">
+                    <span class="method-callseq">
+                      vector_size &rarr; Integer
+                    </span>
+                  </a>
+                </div>
 
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
 
         </div>
 
 
-          <div class="method-controls">
-            <details class="method-source-toggle">
-              <summary>Source</summary>
-            </details>
-          </div>
-          <div class="method-source-code" id="vector_size-source">
-            <pre class="c" data-language="c">static VALUE duckdb_s_vector_size(VALUE self) {
+          <div class="method-source-code" id="method-c-vector_size-source">
+            <pre class="c">static VALUE duckdb_s_vector_size(VALUE self) {
     return ULONG2NUM(duckdb_vector_size());
 }</pre>
           </div>
@@ -835,7 +856,7 @@
 
 </main>
 
-<aside class="table-of-contents" role="complementary" aria-label="Table of Contents">
+<aside id="table-of-contents" class="table-of-contents" role="complementary" aria-label="Table of Contents">
   <div class="toc-sticky">
     <h3 class="toc-heading">On This Page</h3>
     <nav class="toc-nav" id="toc-nav" aria-label="Page sections">
@@ -850,7 +871,7 @@
 
   <div class="footer-bottom">
     <p>
-      Generated by <a href="https://ruby.github.io/rdoc/">RDoc 7.0.4</a>
+      Generated by <a href="https://ruby.github.io/rdoc/">RDoc 8.2.0</a>
       using the Aliki theme by <a href="http://st0012.dev">Stan Lo</a>
     </p>
   </div>
