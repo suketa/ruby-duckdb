@@ -15,6 +15,7 @@ All notable changes to this project will be documented in this file.
 - fix UDF (scalar, aggregate and table function) queries hanging forever in a forked child process, or after the internal executor thread was killed. The executor is now restarted in the child after `fork`, and when a function callback is set (`set_function` and the like) after the executor thread ended.
 - fix use-after-free when the `DuckDB::ClientContext` returned by `DuckDB::ScalarFunction::BindInfo#client_context` or `DuckDB::TableFunction::BindInfo#client_context` is kept and used (`connection_id`, `DuckDB::Expression#fold`) after the bind callback returns. Such use now raises `DuckDB::Error`. `DuckDB::ClientContext.new` now raises `TypeError` (PR #1571).
 - fix out-of-bounds memory access: `DuckDB::Vector#assign_string_element`, `#assign_string_element_len` and `#set_validity` now raise `IndexError` when the index is `DuckDB.vector_size` or larger, `DuckDB::DataChunk#size=` raises `ArgumentError` when the size exceeds `DuckDB.vector_size`, and `DuckDB::Appender#append_varchar_length` raises `ArgumentError` when the length exceeds the string's bytesize.
+- fix `DuckDB::Interval.iso8601_parse` losing the minus sign when the seconds are between -1 and 0 (e.g. `PT-0.5S`).
 
 # 2.0.1.0 - 2026-11-27
 - bump up DuckDB 2.0.1 on CI.
