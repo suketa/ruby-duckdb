@@ -486,6 +486,8 @@
 <p>fix out-of-bounds memory access: <a href="DuckDB/Vector.html#method-i-assign_string_element"><code>DuckDB::Vector#assign_string_element</code></a>, <code>#assign_string_element_len</code> and <code>#set_validity</code> now raise <code>IndexError</code> when the index is <a href="DuckDB.html#method-c-vector_size"><code>DuckDB.vector_size</code></a> or larger, <a href="DuckDB/DataChunk.html#method-i-size-3D"><code>DuckDB::DataChunk#size=</code></a> raises <code>ArgumentError</code> when the size exceeds <a href="DuckDB.html#method-c-vector_size"><code>DuckDB.vector_size</code></a>, and <a href="DuckDB/Appender.html#method-i-append_varchar_length"><code>DuckDB::Appender#append_varchar_length</code></a> raises <code>ArgumentError</code> when the length exceeds the string’s bytesize.</p>
 </li><li>
 <p>fix <a href="DuckDB/Interval.html#method-c-iso8601_parse"><code>DuckDB::Interval.iso8601_parse</code></a> losing the minus sign when the seconds are between -1 and 0 (e.g. <code>PT-0.5S</code>).</p>
+</li><li>
+<p>fix <code>TIMESTAMPTZ</code> values <code>infinity</code> and <code>-infinity</code> being returned as a <code>Time</code> in the year 294247 or -290308. They are now returned as <code>&#39;infinity&#39;</code> and <code>&#39;-infinity&#39;</code>, the same as for <code>TIMESTAMP</code> and <code>DATE</code>.</p>
 </li></ul>
 
 <span id="label-2.0.1.0+-+2026-11-27" class="legacy-anchor"></span>
