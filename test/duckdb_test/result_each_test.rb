@@ -115,6 +115,8 @@ module DuckDBTest
       # set TIMEZONE to Asia/Kabul to test TIMETZ and TIMESTAMPTZ
       [:ok, 'TIMETZ',       'TIMETZ',                       "'2019-11-03 12:34:56.123456789'",         Time,                 timetz_expected                                     ],
       [:ok, 'TIMESTAMPTZ',  'TIMESTAMPTZ',                  "'2019-11-03 12:34:56.123456789'",         Time,                 Time.parse('2019-11-03 08:04:56.123456+0000')       ],
+      [:ok, 'TIMESTAMPTZ',  'TIMESTAMPTZ',                  "'infinity'",                              String,               'infinity'                                          ],
+      [:ok, 'TIMESTAMPTZ',  'TIMESTAMPTZ',                  "'-infinity'",                             String,               '-infinity'                                         ],
       [:ok, 'TIME_NS',      'TIME_NS',                      "'12:34:56.789123456'",                    Time,                 Time.parse('12:34:56.789123')                       ],
     ].freeze
     # rubocop:enable Layout/LineLength, Layout/SpaceInsideArrayLiteralBrackets

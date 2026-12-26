@@ -253,6 +253,9 @@ VALUE rbduckdb_time_tz_to_ruby(duckdb_time_tz tz) {
 }
 
 VALUE rbduckdb_timestamp_tz_to_ruby(duckdb_timestamp ts) {
+    if (!duckdb_is_finite_timestamp(ts)) {
+        return ruby_infinity(LL2NUM(ts.micros));
+    }
     return rb_funcall(mDuckDBConverter, id__to_time_from_duckdb_timestamp_tz, 1,
                       LL2NUM(ts.micros)
                       );
