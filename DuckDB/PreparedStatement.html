@@ -1921,7 +1921,7 @@
           <div class="method-source-code" id="method-i-bind_timestamp_tz-source">
             <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/prepared_statement.rb, line 298</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">bind_timestamp_tz</span>(<span class="ruby-identifier">index</span>, <span class="ruby-identifier">value</span>)
-  <span class="ruby-identifier">time</span> = <span class="ruby-identifier">_parse_time</span>(<span class="ruby-identifier">value</span>).<span class="ruby-identifier">utc</span>
+  <span class="ruby-identifier">time</span> = <span class="ruby-identifier">_parse_time</span>(<span class="ruby-identifier">value</span>).<span class="ruby-identifier">getutc</span>
   <span class="ruby-identifier">_bind_timestamp_tz</span>(<span class="ruby-identifier">index</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">year</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">month</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">day</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">hour</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">min</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">sec</span>, <span class="ruby-identifier">time</span>.<span class="ruby-identifier">usec</span>)
 <span class="ruby-keyword">end</span></pre>
           </div>

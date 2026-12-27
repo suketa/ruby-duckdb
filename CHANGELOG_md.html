@@ -488,6 +488,8 @@
 <p>fix <a href="DuckDB/Interval.html#method-c-iso8601_parse"><code>DuckDB::Interval.iso8601_parse</code></a> losing the minus sign when the seconds are between -1 and 0 (e.g. <code>PT-0.5S</code>).</p>
 </li><li>
 <p>fix <code>TIMESTAMPTZ</code> values <code>infinity</code> and <code>-infinity</code> being returned as a <code>Time</code> in the year 294247 or -290308. They are now returned as <code>&#39;infinity&#39;</code> and <code>&#39;-infinity&#39;</code>, the same as for <code>TIMESTAMP</code> and <code>DATE</code>.</p>
+</li><li>
+<p>fix <a href="DuckDB/PreparedStatement.html#method-i-bind_timestamp_tz"><code>DuckDB::PreparedStatement#bind_timestamp_tz</code></a> converting the given <code>Time</code> itself to UTC, which raised <code>FrozenError</code> for a frozen <code>Time</code>.</p>
 </li></ul>
 
 <span id="label-2.0.1.0+-+2026-11-27" class="legacy-anchor"></span>
