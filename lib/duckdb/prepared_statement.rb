@@ -296,7 +296,7 @@ module DuckDB
     #   #  or you can specify timestamp string.
     #   # stmt.bind_timestamp_tz(1, '2022-02-23 07:39:45+00')
     def bind_timestamp_tz(index, value)
-      time = _parse_time(value).utc
+      time = _parse_time(value).getutc
       _bind_timestamp_tz(index, time.year, time.month, time.day, time.hour, time.min, time.sec, time.usec)
     end
 
