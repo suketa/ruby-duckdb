@@ -479,6 +479,8 @@
 
         <li ><a href="#method-i-init_data">init_data</a></li>
 
+        <li ><a href="#method-i-local_init_data">local_init_data</a></li>
+
         <li ><a href="#method-i-set_error">set_error</a></li>
 
       </ul>
@@ -694,6 +696,69 @@
           <p>Returns the object stored during the init phase with <a href="InitInfo.html#method-i-init_data-3D"><code>DuckDB::TableFunction::InitInfo#init_data=</code></a>, or nil if none was set.</p>
 
 <pre class="ruby"><span class="ruby-identifier">state</span> = <span class="ruby-identifier">function_info</span>.<span class="ruby-identifier">init_data</span>
+</pre>
+
+
+        </div>
+
+
+
+
+
+      </div>
+
+
+      <div id="method-i-local_init_data" class="method-detail anchor-link ">
+        <div class="method-header">
+          <div class="method-heading-group">
+
+
+                <div class="method-heading">
+                  <a href="#method-i-local_init_data" title="Link to this method">
+                    <span class="method-callseq">
+                      local_init_data &rarr; object or nil
+                    </span>
+                  </a>
+                </div>
+
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
+
+        </div>
+
+
+          <div class="method-source-code" id="method-i-local_init_data-source">
+            <pre class="c">static VALUE table_function_function_info_local_init_data(VALUE self) {
+    rubyDuckDBFunctionInfo *ctx;
+    struct table_function_local_state *local_state;
+
+    ctx = get_valid_function_info(self);
+
+    local_state = (struct table_function_local_state *)duckdb_function_get_local_init_data(ctx-&gt;info);
+    if (local_state == NULL) {
+        return Qnil;
+    }
+    return rbduckdb_function_data_lookup(local_state-&gt;init_data_handle);
+}</pre>
+          </div>
+
+
+
+        <div class="method-description">
+
+
+          <p>Returns the object stored during the local init phase with <a href="InitInfo.html#method-i-init_data-3D"><code>DuckDB::TableFunction::InitInfo#init_data=</code></a>, or nil if none was set.</p>
+
+<pre class="ruby"><span class="ruby-identifier">local</span> = <span class="ruby-identifier">function_info</span>.<span class="ruby-identifier">local_init_data</span>
 </pre>
 
 

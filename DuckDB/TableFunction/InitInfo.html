@@ -805,6 +805,14 @@
 
     ctx = get_valid_init_info(self);
 
+    if (ctx-&gt;local_state != NULL) {
+        if (ctx-&gt;local_state-&gt;init_data_handle != NULL) {
+            rbduckdb_function_data_release(ctx-&gt;local_state-&gt;init_data_handle);
+        }
+        ctx-&gt;local_state-&gt;init_data_handle = rbduckdb_function_data_register(data);
+        return self;
+    }
+
     if (ctx-&gt;init_data_handle != NULL) {
         rbduckdb_function_data_release(ctx-&gt;init_data_handle);
     }
@@ -825,7 +833,9 @@
 
 <p>The init data is shared by every thread that executes the table function. When <a href="InitInfo.html#method-i-max_threads-3D"><code>DuckDB::TableFunction::InitInfo#max_threads=</code></a> is greater than 1, the execute callback may run on several threads at once, so guard any mutation of the shared object (e.g. with a Mutex).</p>
 
-<p>Must be called inside the init callback; using the <a href="InitInfo.html"><code>InitInfo</code></a> object after the callback has returned raises <a href="../Error.html"><code>DuckDB::Error</code></a>.</p>
+<p>In the local init callback, it stores the init data of that thread instead, which is retrieved with <a href="FunctionInfo.html#method-i-local_init_data"><code>DuckDB::TableFunction::FunctionInfo#local_init_data</code></a>.</p>
+
+<p>Must be called inside the init or local init callback; using the <a href="InitInfo.html"><code>InitInfo</code></a> object after the callback has returned raises <a href="../Error.html"><code>DuckDB::Error</code></a>.</p>
 
 <pre class="ruby"><span class="ruby-identifier">init_info</span>.<span class="ruby-identifier">init_data</span> = { <span class="ruby-value">offset</span><span class="ruby-value">:</span> <span class="ruby-value">0</span>, <span class="ruby-value">lock</span><span class="ruby-value">:</span> <span class="ruby-constant">Mutex</span>.<span class="ruby-identifier">new</span> }
 </pre>

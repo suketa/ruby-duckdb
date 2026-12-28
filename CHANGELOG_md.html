@@ -11,7 +11,7 @@
   <meta name="keywords" content="ruby,documentation,CHANGELOG">
   <meta
     name="description"
-    content="CHANGELOG: Changelog All notable changes to this project will be documented in this file. DataChunk#set_value` (e."
+    content="CHANGELOG: Changelog All notable changes to this project will be documented in this file. TableFunction#local_init` to set a callback that runs once for each th"
   >
 
 
@@ -23,7 +23,7 @@
 
 
 
-    <meta property="og:description" content="Changelog All notable changes to this project will be documented in this file. DataChunk#set_value` (e.">
+    <meta property="og:description" content="Changelog All notable changes to this project will be documented in this file. TableFunction#local_init` to set a callback that runs once for each th">
 
 
 
@@ -35,7 +35,7 @@
 
 
 
-    <meta name="twitter:description" content="Changelog All notable changes to this project will be documented in this file. DataChunk#set_value` (e.">
+    <meta name="twitter:description" content="Changelog All notable changes to this project will be documented in this file. TableFunction#local_init` to set a callback that runs once for each th">
 
 
 
@@ -461,6 +461,10 @@
 <span id="label-Unreleased" class="legacy-anchor"></span>
 <h1 id="unreleased"><a href="#unreleased">Unreleased</a></h1>
 <ul><li>
+<p>add <a href="DuckDB/TableFunction.html#method-i-local_init"><code>DuckDB::TableFunction#local_init</code></a> to set a callback that runs once for each thread of a scan (wraps <code>duckdb_table_function_set_local_init</code>). <code>InitInfo#init_data=</code> called in it stores the data of that thread (issue #1556).</p>
+</li><li>
+<p>add <a href="DuckDB/TableFunction/FunctionInfo.html#method-i-local_init_data"><code>DuckDB::TableFunction::FunctionInfo#local_init_data</code></a> to return the object stored in the local init callback (wraps <code>duckdb_function_get_local_init_data</code>) (issue #1556).</p>
+</li><li>
 <p>fix use-after-free when converting the value passed to <a href="DuckDB/DataChunk.html#method-i-set_value"><code>DuckDB::DataChunk#set_value</code></a> (e.g. its <code>to_s</code> or <code>to_int</code>) re-initializes the same chunk. <code>set_value</code> now converts the value before it writes to the chunk, and raises <a href="DuckDB/Error.html"><code>DuckDB::Error</code></a> instead of writing if the chunk was re-initialized meanwhile (issue #1561).</p>
 </li><li>
 <p>fix <code>DuckDB::Error#message</code> being an ASCII-8BIT <code>String</code> when the message comes from <a href="DuckDB.html"><code>DuckDB</code></a>. It is now UTF-8, the same as query results, so a message with non-ASCII text (e.g. the <code>±</code> in a timestamp conversion error, or a non-ASCII identifier echoed by a binder error) can be passed to <code>JSON.generate</code> or interpolated into a UTF-8 <code>String</code> without raising. Invalid UTF-8 bytes that <a href="DuckDB.html"><code>DuckDB</code></a> repeats from the input (e.g. from a query containing them) are replaced with U+FFFD, so the message is always valid UTF-8.</p>

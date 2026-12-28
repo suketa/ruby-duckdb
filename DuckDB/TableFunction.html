@@ -510,6 +510,8 @@
 
         <li ><a href="#method-i-init">init</a></li>
 
+        <li ><a href="#method-i-local_init">local_init</a></li>
+
         <li ><a href="#method-i-name-3D">name=</a></li>
 
         <li ><a href="#method-i-set_name">set_name</a></li>
@@ -887,6 +889,7 @@
 
     ctx-&gt;bind_proc = Qnil;
     ctx-&gt;init_proc = Qnil;
+    ctx-&gt;local_init_proc = Qnil;
     ctx-&gt;execute_proc = Qnil;
 
     // Set extra_info to the C struct pointer (safe with GC compaction)
@@ -1310,6 +1313,69 @@
 
 <pre class="ruby"><span class="ruby-identifier">table_function</span>.<span class="ruby-identifier">init</span> <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">init_info</span><span class="ruby-operator">|</span>
   <span class="ruby-comment"># Initialize execution state</span>
+<span class="ruby-keyword">end</span>
+</pre>
+
+
+        </div>
+
+
+
+
+
+      </div>
+
+
+      <div id="method-i-local_init" class="method-detail anchor-link ">
+        <div class="method-header">
+          <div class="method-heading-group">
+
+
+                <div class="method-heading">
+                  <a href="#method-i-local_init" title="Link to this method">
+                    <span class="method-callseq">
+                      local_init { |init_info| ... } &rarr; table_function
+                    </span>
+                  </a>
+                </div>
+
+
+
+
+          </div>
+
+
+            <div class="method-controls">
+              <details class="method-source-toggle">
+                <summary><span class="method-source-icon" aria-hidden="true">{}</span> Source</summary>
+              </details>
+            </div>
+
+        </div>
+
+
+          <div class="method-source-code" id="method-i-local_init-source">
+            <pre class="c">static VALUE table_function_local_init(VALUE self) {
+    rubyDuckDBTableFunction *ctx = table_function_get_settable_ctx(self, &quot;block is required for local_init&quot;);
+
+    RB_OBJ_WRITE(self, &amp;ctx-&gt;local_init_proc, rb_block_proc());
+    duckdb_table_function_set_local_init(ctx-&gt;table_function, table_function_local_init_callback);
+
+    rbduckdb_function_executor_ensure_started();
+
+    return self;
+}</pre>
+          </div>
+
+
+
+        <div class="method-description">
+
+
+          <p>Sets the local init callback for the table function. The callback is invoked once for each thread that runs the scan.</p>
+
+<pre class="ruby"><span class="ruby-identifier">table_function</span>.<span class="ruby-identifier">local_init</span> <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">init_info</span><span class="ruby-operator">|</span>
+  <span class="ruby-identifier">init_info</span>.<span class="ruby-identifier">init_data</span> = { <span class="ruby-value">buffer</span><span class="ruby-value">:</span> [] }
 <span class="ruby-keyword">end</span>
 </pre>
 
