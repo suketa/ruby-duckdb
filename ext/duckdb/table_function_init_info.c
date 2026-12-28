@@ -170,8 +170,12 @@ static VALUE table_function_init_info_bind_data(VALUE self) {
  * execute callback may run on several threads at once, so guard any mutation
  * of the shared object (e.g. with a Mutex).
  *
- * Must be called inside the init callback; using the InitInfo object after
- * the callback has returned raises DuckDB::Error.
+ * In the local init callback, it stores the init data of that thread
+ * instead, which is retrieved with
+ * DuckDB::TableFunction::FunctionInfo#local_init_data.
+ *
+ * Must be called inside the init or local init callback; using the InitInfo
+ * object after the callback has returned raises DuckDB::Error.
  *
  *   init_info.init_data = { offset: 0, lock: Mutex.new }
  */
@@ -180,6 +184,14 @@ static VALUE table_function_init_info_set_init_data(VALUE self, VALUE data) {
     void *handle;
 
     ctx = get_valid_init_info(self);
+
+    if (ctx->local_state != NULL) {
+        if (ctx->local_state->init_data_handle != NULL) {
+            rbduckdb_function_data_release(ctx->local_state->init_data_handle);
+        }
+        ctx->local_state->init_data_handle = rbduckdb_function_data_register(data);
+        return self;
+    }
 
     if (ctx->init_data_handle != NULL) {
         rbduckdb_function_data_release(ctx->init_data_handle);
