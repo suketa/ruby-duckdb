@@ -845,6 +845,15 @@ module DuckDBTest
       assert_equal(1, result.each.first[0])
     end
 
+    def test_bind_timestamp_tz_with_frozen_time
+      stmt = DuckDB::PreparedStatement.new(@con, 'SELECT * FROM a WHERE col_timestamp_tz = $1')
+
+      stmt.bind_timestamp_tz(1, Time.new(2024, 6, 15, 12, 0, 0, '+09:00').freeze)
+      result = stmt.execute
+
+      assert_equal(1, result.each.first[0])
+    end
+
     def test_bind_timestamp_tz_with_non_utc_string
       stmt = DuckDB::PreparedStatement.new(@con, 'SELECT * FROM a WHERE col_timestamp_tz = $1')
 

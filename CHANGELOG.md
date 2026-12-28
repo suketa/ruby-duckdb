@@ -19,6 +19,7 @@ All notable changes to this project will be documented in this file.
 - fix out-of-bounds memory access: `DuckDB::Vector#assign_string_element`, `#assign_string_element_len` and `#set_validity` now raise `IndexError` when the index is `DuckDB.vector_size` or larger, `DuckDB::DataChunk#size=` raises `ArgumentError` when the size exceeds `DuckDB.vector_size`, and `DuckDB::Appender#append_varchar_length` raises `ArgumentError` when the length exceeds the string's bytesize.
 - fix `DuckDB::Interval.iso8601_parse` losing the minus sign when the seconds are between -1 and 0 (e.g. `PT-0.5S`).
 - fix `TIMESTAMPTZ` values `infinity` and `-infinity` being returned as a `Time` in the year 294247 or -290308. They are now returned as `'infinity'` and `'-infinity'`, the same as for `TIMESTAMP` and `DATE`.
+- fix `DuckDB::PreparedStatement#bind_timestamp_tz` converting the given `Time` itself to UTC, which raised `FrozenError` for a frozen `Time`.
 
 # 2.0.1.0 - 2026-11-27
 - bump up DuckDB 2.0.1 on CI.
