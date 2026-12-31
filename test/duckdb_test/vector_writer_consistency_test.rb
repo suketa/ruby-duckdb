@@ -87,6 +87,13 @@ module DuckDBTest
       assert_equal expected, as_varchar(:timestamp_ns, NS_TIME, 'tsns_nanos')
     end
 
+    def test_decimal_rounds_to_scale
+      type = DuckDB::LogicalType.create_decimal(10, 2)
+
+      assert_equal '19.99', as_varchar(type, 19.99, 'decimal_float')
+      assert_equal '-2.00', as_varchar(type, BigDecimal('-1.995'), 'decimal_half')
+    end
+
     def test_data_chunk_set_value_replaces_null
       @con.execute('CREATE TABLE t_null (i INTEGER)')
       chunk = DuckDB::DataChunk.new([DuckDB::LogicalType::INTEGER])
