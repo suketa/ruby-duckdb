@@ -566,8 +566,6 @@
 
 <p>A predicate alias <code>has_default?</code> is provided for idiomatic Ruby usage.</p>
 
-<p>Requires <a href="DuckDB.html"><code>DuckDB</code></a> &gt;= 1.5.0.</p>
-
 <pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;</span><span class="ruby-string">duckdb</span><span class="ruby-string">&#39;</span>
 <span class="ruby-identifier">db</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Database</span>.<span class="ruby-identifier">open</span>
 <span class="ruby-identifier">con</span> = <span class="ruby-identifier">db</span>.<span class="ruby-identifier">connect</span>
@@ -596,7 +594,7 @@
 
           <p>A snapshot of DuckDB’s profiling tree for the last query run on a connection. See <a href="DuckDB/Connection.html#method-i-profiling_info"><code>Connection#profiling_info</code></a>.</p>
 
-<p>Each node holds its metrics as a Hash of String to String, exactly as <a href="DuckDB.html"><code>DuckDB</code></a> reports them, and its child nodes. The metric names and the shape of the tree are defined by <a href="DuckDB.html"><code>DuckDB</code></a> and differ between <a href="DuckDB.html"><code>DuckDB</code></a> versions (for example, <a href="DuckDB.html"><code>DuckDB</code></a> 1.4 uses keys like “OPERATOR_TIMING” while 2.0 uses “timing”).</p>
+<p>Each node holds its metrics as a Hash of String to String, exactly as <a href="DuckDB.html"><code>DuckDB</code></a> reports them, and its child nodes. The metric names and the shape of the tree are defined by <a href="DuckDB.html"><code>DuckDB</code></a> and differ between <a href="DuckDB.html"><code>DuckDB</code></a> versions (for example, <a href="DuckDB.html"><code>DuckDB</code></a> 1.5 uses keys like “OPERATOR_TIMING” while 2.0 uses “timing”).</p>
 
 <pre class="ruby"><span class="ruby-identifier">con</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&quot;</span><span class="ruby-string">PRAGMA enable_profiling = &#39;no_output&#39;</span><span class="ruby-string">&quot;</span>)
 <span class="ruby-identifier">con</span>.<span class="ruby-identifier">query</span>(<span class="ruby-string">&#39;</span><span class="ruby-string">SELECT 42</span><span class="ruby-string">&#39;</span>)

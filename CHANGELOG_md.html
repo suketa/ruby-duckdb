@@ -11,7 +11,7 @@
   <meta name="keywords" content="ruby,documentation,CHANGELOG">
   <meta
     name="description"
-    content="CHANGELOG: Changelog All notable changes to this project will be documented in this file. TableFunction#local_init` to set a callback that runs once for each th"
+    content="CHANGELOG: Changelog All notable changes to this project will be documented in this file. Unreleased - drop support for DuckDB 1."
   >
 
 
@@ -23,7 +23,7 @@
 
 
 
-    <meta property="og:description" content="Changelog All notable changes to this project will be documented in this file. TableFunction#local_init` to set a callback that runs once for each th">
+    <meta property="og:description" content="Changelog All notable changes to this project will be documented in this file. Unreleased - drop support for DuckDB 1.">
 
 
 
@@ -35,7 +35,7 @@
 
 
 
-    <meta name="twitter:description" content="Changelog All notable changes to this project will be documented in this file. TableFunction#local_init` to set a callback that runs once for each th">
+    <meta name="twitter:description" content="Changelog All notable changes to this project will be documented in this file. Unreleased - drop support for DuckDB 1.">
 
 
 
@@ -461,6 +461,8 @@
 <span id="label-Unreleased" class="legacy-anchor"></span>
 <h1 id="unreleased"><a href="#unreleased">Unreleased</a></h1>
 <ul><li>
+<p>drop support for <a href="DuckDB.html"><code>DuckDB</code></a> 1.4.x, which reached end of community support on 2026-11-17. ruby-duckdb now requires <a href="DuckDB.html"><code>DuckDB</code></a> 1.5.0 or later (issue #1595).</p>
+</li><li>
 <p>add <a href="DuckDB/TableFunction.html#method-i-local_init"><code>DuckDB::TableFunction#local_init</code></a> to set a callback that runs once for each thread of a scan (wraps <code>duckdb_table_function_set_local_init</code>). <code>InitInfo#init_data=</code> called in it stores the data of that thread (issue #1556).</p>
 </li><li>
 <p>add <a href="DuckDB/TableFunction/FunctionInfo.html#method-i-local_init_data"><code>DuckDB::TableFunction::FunctionInfo#local_init_data</code></a> to return the object stored in the local init callback (wraps <code>duckdb_function_get_local_init_data</code>) (issue #1556).</p>

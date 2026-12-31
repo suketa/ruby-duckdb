@@ -1010,7 +1010,7 @@
 
 
           <div class="method-source-code" id="method-i-append-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 764</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 762</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">append</span>(<span class="ruby-identifier">value</span>) <span class="ruby-comment"># rubocop:disable Metrics/CyclomaticComplexity, Metrics/MethodLength</span>
   <span class="ruby-keyword">case</span> <span class="ruby-identifier">value</span>
   <span class="ruby-keyword">when</span> <span class="ruby-constant">Integer</span> <span class="ruby-keyword">then</span> <span class="ruby-keyword">return</span> <span class="ruby-identifier">append_integer_value</span>(<span class="ruby-identifier">value</span>)
@@ -1088,7 +1088,7 @@
 
 
           <div class="method-source-code" id="method-i-append_blob-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 465</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 463</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">append_blob</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-keyword">return</span> <span class="ruby-keyword">self</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">_append_blob</span>(<span class="ruby-identifier">value</span>)
 
@@ -1153,7 +1153,7 @@
 
 
           <div class="method-source-code" id="method-i-append_bool-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 196</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 194</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">append_bool</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-keyword">return</span> <span class="ruby-keyword">self</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">_append_bool</span>(<span class="ruby-identifier">value</span>)
 
@@ -1219,7 +1219,7 @@
 
 
           <div class="method-source-code" id="method-i-append_data_chunk-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 712</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 710</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">append_data_chunk</span>(<span class="ruby-identifier">chunk</span>)
   <span class="ruby-identifier">raise</span> <span class="ruby-constant">ArgumentError</span>, <span class="ruby-string">&quot;</span><span class="ruby-string">expected DuckDB::DataChunk, got </span><span class="ruby-string">#{</span><span class="ruby-identifier">chunk</span>.<span class="ruby-identifier">class</span><span class="ruby-string">}</span><span class="ruby-string">&quot;</span> <span class="ruby-keyword">unless</span> <span class="ruby-identifier">chunk</span>.<span class="ruby-identifier">is_a?</span>(<span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">DataChunk</span>)
 
@@ -1288,7 +1288,7 @@
 
 
           <div class="method-source-code" id="method-i-append_date-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 596</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 594</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">append_date</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">date</span> = <span class="ruby-identifier">_parse_date</span>(<span class="ruby-identifier">value</span>)
 
@@ -1357,7 +1357,7 @@
 
 
           <div class="method-source-code" id="method-i-append_default-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 507</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 505</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">append_default</span>
   <span class="ruby-keyword">return</span> <span class="ruby-keyword">self</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">_append_default</span>
 
@@ -1422,7 +1422,7 @@
 
 
           <div class="method-source-code" id="method-i-append_default_to_chunk-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 740</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 738</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">append_default_to_chunk</span>(<span class="ruby-identifier">chunk</span>, <span class="ruby-identifier">col</span>, <span class="ruby-identifier">row</span>)
   <span class="ruby-identifier">raise</span> <span class="ruby-constant">ArgumentError</span>, <span class="ruby-string">&quot;</span><span class="ruby-string">expected DuckDB::DataChunk, got </span><span class="ruby-string">#{</span><span class="ruby-identifier">chunk</span>.<span class="ruby-identifier">class</span><span class="ruby-string">}</span><span class="ruby-string">&quot;</span> <span class="ruby-keyword">unless</span> <span class="ruby-identifier">chunk</span>.<span class="ruby-identifier">is_a?</span>(<span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">DataChunk</span>)
 
@@ -1493,7 +1493,7 @@
 
 
           <div class="method-source-code" id="method-i-append_double-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 405</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 403</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">append_double</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-keyword">return</span> <span class="ruby-keyword">self</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">_append_double</span>(<span class="ruby-identifier">value</span>)
 
@@ -1558,7 +1558,7 @@
 
 
           <div class="method-source-code" id="method-i-append_float-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 385</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 383</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">append_float</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-keyword">return</span> <span class="ruby-keyword">self</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">_append_float</span>(<span class="ruby-identifier">value</span>)
 
@@ -1623,7 +1623,7 @@
 
 
           <div class="method-source-code" id="method-i-append_hugeint-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 527</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 525</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">append_hugeint</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">lower</span>, <span class="ruby-identifier">upper</span> = <span class="ruby-identifier">integer_to_hugeint</span>(<span class="ruby-identifier">value</span>)
 
@@ -1690,7 +1690,7 @@
 
 
           <div class="method-source-code" id="method-i-append_int16-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 239</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 237</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">append_int16</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-keyword">return</span> <span class="ruby-keyword">self</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">_append_int16</span>(<span class="ruby-identifier">value</span>)
 
@@ -1756,7 +1756,7 @@
 
 
           <div class="method-source-code" id="method-i-append_int32-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 260</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 258</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">append_int32</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-keyword">return</span> <span class="ruby-keyword">self</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">_append_int32</span>(<span class="ruby-identifier">value</span>)
 
@@ -1822,7 +1822,7 @@
 
 
           <div class="method-source-code" id="method-i-append_int64-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 281</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 279</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">append_int64</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-keyword">return</span> <span class="ruby-keyword">self</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">_append_int64</span>(<span class="ruby-identifier">value</span>)
 
@@ -1888,7 +1888,7 @@
 
 
           <div class="method-source-code" id="method-i-append_int8-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 218</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 216</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">append_int8</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-keyword">return</span> <span class="ruby-keyword">self</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">_append_int8</span>(<span class="ruby-identifier">value</span>)
 
@@ -1954,7 +1954,7 @@
 
 
           <div class="method-source-code" id="method-i-append_interval-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 666</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 664</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">append_interval</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">value</span> = <span class="ruby-constant">Interval</span>.<span class="ruby-identifier">to_interval</span>(<span class="ruby-identifier">value</span>)
 
@@ -2021,7 +2021,7 @@
 
 
           <div class="method-source-code" id="method-i-append_null-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 485</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 483</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">append_null</span>
   <span class="ruby-keyword">return</span> <span class="ruby-keyword">self</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">_append_null</span>
 
@@ -2083,7 +2083,7 @@
 
 
           <div class="method-source-code" id="method-i-append_row-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 791</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 789</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">append_row</span>(<span class="ruby-operator">*</span><span class="ruby-identifier">args</span>)
   <span class="ruby-identifier">args</span>.<span class="ruby-identifier">each</span> <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">arg</span><span class="ruby-operator">|</span>
     <span class="ruby-identifier">append</span>(<span class="ruby-identifier">arg</span>)
@@ -2148,7 +2148,7 @@
 
 
           <div class="method-source-code" id="method-i-append_time-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 619</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 617</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">append_time</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">time</span> = <span class="ruby-identifier">_parse_time</span>(<span class="ruby-identifier">value</span>)
 
@@ -2216,7 +2216,7 @@
 
 
           <div class="method-source-code" id="method-i-append_timestamp-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 643</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 641</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">append_timestamp</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">time</span> = <span class="ruby-identifier">to_time</span>(<span class="ruby-identifier">value</span>)
 
@@ -2285,7 +2285,7 @@
 
 
           <div class="method-source-code" id="method-i-append_uhugeint-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 549</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 547</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">append_uhugeint</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">lower</span>, <span class="ruby-identifier">upper</span> = <span class="ruby-identifier">integer_to_hugeint</span>(<span class="ruby-identifier">value</span>)
 
@@ -2352,7 +2352,7 @@
 
 
           <div class="method-source-code" id="method-i-append_uint16-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 323</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 321</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">append_uint16</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-keyword">return</span> <span class="ruby-keyword">self</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">_append_uint16</span>(<span class="ruby-identifier">value</span>)
 
@@ -2418,7 +2418,7 @@
 
 
           <div class="method-source-code" id="method-i-append_uint32-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 344</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 342</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">append_uint32</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-keyword">return</span> <span class="ruby-keyword">self</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">_append_uint32</span>(<span class="ruby-identifier">value</span>)
 
@@ -2484,7 +2484,7 @@
 
 
           <div class="method-source-code" id="method-i-append_uint64-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 365</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 363</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">append_uint64</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-keyword">return</span> <span class="ruby-keyword">self</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">_append_uint64</span>(<span class="ruby-identifier">value</span>)
 
@@ -2550,7 +2550,7 @@
 
 
           <div class="method-source-code" id="method-i-append_uint8-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 302</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 300</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">append_uint8</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-keyword">return</span> <span class="ruby-keyword">self</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">_append_uint8</span>(<span class="ruby-identifier">value</span>)
 
@@ -2616,7 +2616,7 @@
 
 
           <div class="method-source-code" id="method-i-append_uuid-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 574</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 572</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">append_uuid</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-keyword">return</span> <span class="ruby-keyword">self</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">_append_uuid</span>(<span class="ruby-identifier">value</span>)
 
@@ -2681,7 +2681,7 @@
 
 
           <div class="method-source-code" id="method-i-append_value-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 688</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 686</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">append_value</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-identifier">raise</span> <span class="ruby-constant">ArgumentError</span>, <span class="ruby-string">&quot;</span><span class="ruby-string">expected DuckDB::Value, got </span><span class="ruby-string">#{</span><span class="ruby-identifier">value</span>.<span class="ruby-identifier">class</span><span class="ruby-string">}</span><span class="ruby-string">&quot;</span> <span class="ruby-keyword">unless</span> <span class="ruby-identifier">value</span>.<span class="ruby-identifier">is_a?</span>(<span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Value</span>)
 
@@ -2748,7 +2748,7 @@
 
 
           <div class="method-source-code" id="method-i-append_varchar-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 425</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 423</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">append_varchar</span>(<span class="ruby-identifier">value</span>)
   <span class="ruby-keyword">return</span> <span class="ruby-keyword">self</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">_append_varchar</span>(<span class="ruby-identifier">value</span>)
 
@@ -2813,7 +2813,7 @@
 
 
           <div class="method-source-code" id="method-i-append_varchar_length-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 445</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 443</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">append_varchar_length</span>(<span class="ruby-identifier">value</span>, <span class="ruby-identifier">length</span>)
   <span class="ruby-keyword">return</span> <span class="ruby-keyword">self</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">_append_varchar_length</span>(<span class="ruby-identifier">value</span>, <span class="ruby-identifier">length</span>)
 
@@ -2930,7 +2930,7 @@
 
 
           <div class="method-source-code" id="method-i-clear-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 174</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/appender.rb, line 173</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">clear</span>
   <span class="ruby-keyword">return</span> <span class="ruby-keyword">self</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">_clear</span>
 

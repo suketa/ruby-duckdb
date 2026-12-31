@@ -579,8 +579,6 @@
 
 <p>Use it to retrieve column descriptions — including name, logical type, and whether a column has a default value — for any accessible table.</p>
 
-<p>Requires <a href="../DuckDB.html"><code>DuckDB</code></a> &gt;= 1.5.0.</p>
-
 <pre class="ruby"><span class="ruby-identifier">require</span> <span class="ruby-string">&#39;</span><span class="ruby-string">duckdb</span><span class="ruby-string">&#39;</span>
 <span class="ruby-identifier">db</span> = <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Database</span>.<span class="ruby-identifier">open</span>
 <span class="ruby-identifier">con</span> = <span class="ruby-identifier">db</span>.<span class="ruby-identifier">connect</span>
@@ -647,7 +645,7 @@
 
 
           <div class="method-source-code" id="method-c-new-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/table_description.rb, line 45</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/table_description.rb, line 42</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">initialize</span>(<span class="ruby-identifier">con</span>, <span class="ruby-identifier">table</span>, <span class="ruby-value">schema:</span> <span class="ruby-keyword">nil</span>, <span class="ruby-value">catalog:</span> <span class="ruby-keyword">nil</span>)
   <span class="ruby-identifier">raise</span> <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Error</span>, <span class="ruby-string">&#39;</span><span class="ruby-string">1st argument must be DuckDB::Connection object.</span><span class="ruby-string">&#39;</span> <span class="ruby-keyword">unless</span> <span class="ruby-identifier">con</span>.<span class="ruby-identifier">is_a?</span>(<span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Connection</span>)
   <span class="ruby-identifier">raise</span> <span class="ruby-constant">DuckDB</span><span class="ruby-operator">::</span><span class="ruby-constant">Error</span>, <span class="ruby-string">&#39;</span><span class="ruby-string">2nd argument must be table name.</span><span class="ruby-string">&#39;</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">table</span>.<span class="ruby-identifier">nil?</span>
@@ -731,7 +729,7 @@
 
 
           <div class="method-source-code" id="method-i-column_descriptions-source">
-            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/table_description.rb, line 66</span>
+            <pre class="ruby"><span class="ruby-comment"># File lib/duckdb/table_description.rb, line 63</span>
 <span class="ruby-keyword">def</span> <span class="ruby-identifier">column_descriptions</span>
   <span class="ruby-constant">Array</span>.<span class="ruby-identifier">new</span>(<span class="ruby-identifier">_column_count</span>) <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">i</span><span class="ruby-operator">|</span>
     <span class="ruby-constant">ColumnDescription</span>.<span class="ruby-identifier">new</span>(
