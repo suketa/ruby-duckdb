@@ -2,7 +2,7 @@
 
 require 'mkmf'
 
-DUCKDB_REQUIRED_VERSION = '1.4.0'
+DUCKDB_REQUIRED_VERSION = '1.5.0'
 
 def brew_prefix(formula = nil)
   cmd = formula ? "brew --prefix #{formula} 2>/dev/null" : 'brew --prefix 2>/dev/null'
@@ -71,10 +71,7 @@ end
 dir_config('duckdb')
 
 check_duckdb_header('duckdb.h', DUCKDB_REQUIRED_VERSION)
-check_duckdb_library('duckdb', 'duckdb_appender_create_query', DUCKDB_REQUIRED_VERSION)
-
-# check duckdb >= 1.5.0
-have_func('duckdb_unsafe_vector_assign_string_element_len', 'duckdb.h')
+check_duckdb_library('duckdb', 'duckdb_unsafe_vector_assign_string_element_len', DUCKDB_REQUIRED_VERSION)
 
 # check duckdb >= 1.5.2
 have_func('duckdb_geometry_type_get_crs', 'duckdb.h')

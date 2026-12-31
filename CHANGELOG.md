@@ -3,6 +3,7 @@
 All notable changes to this project will be documented in this file.
 
 # Unreleased
+- drop support for DuckDB 1.4.x, which reached end of community support on 2026-11-17. ruby-duckdb now requires DuckDB 1.5.0 or later (issue #1595).
 - add `DuckDB::TableFunction#local_init` to set a callback that runs once for each thread of a scan (wraps `duckdb_table_function_set_local_init`). `InitInfo#init_data=` called in it stores the data of that thread (issue #1556).
 - add `DuckDB::TableFunction::FunctionInfo#local_init_data` to return the object stored in the local init callback (wraps `duckdb_function_get_local_init_data`) (issue #1556).
 - fix use-after-free when converting the value passed to `DuckDB::DataChunk#set_value` (e.g. its `to_s` or `to_int`) re-initializes the same chunk. `set_value` now converts the value before it writes to the chunk, and raises `DuckDB::Error` instead of writing if the chunk was re-initialized meanwhile (issue #1561).

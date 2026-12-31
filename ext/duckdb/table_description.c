@@ -1,7 +1,5 @@
 #include "ruby-duckdb.h"
 
-#ifdef HAVE_DUCKDB_H_GE_V1_5_0
-
 VALUE cDuckDBTableDescription;
 
 static void deallocate(void *ctx);
@@ -142,4 +140,3 @@ void rbduckdb_init_table_description(void) {
     rb_define_private_method(cDuckDBTableDescription, "_column_logical_type", table_description__column_logical_type, 1);
     rb_define_private_method(cDuckDBTableDescription, "_column_has_default", table_description__column_has_default, 1);
 }
-#endif

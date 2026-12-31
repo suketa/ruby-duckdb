@@ -309,9 +309,6 @@ module DuckDBTest
     end
 
     def test_scalar_function_time_ns_return_type
-      # The C API supports TIME_NS fully on DuckDB >= 1.5.0.
-      skip 'TIME_NS requires DuckDB >= 1.5.0' if ::DuckDBTest.duckdb_library_version < Gem::Version.new('1.5.0')
-
       @con.execute('CREATE TABLE test_table (t TIME_NS)')
       @con.execute("INSERT INTO test_table VALUES ('10:30:00.123456789'), ('23:59:59.999999999')")
 
@@ -750,13 +747,8 @@ module DuckDBTest
     # actually spreads execution over worker threads (a small range() stays
     # single pipeline and never fires the proxy). Simultaneity assertions
     # (max concurrency) are avoided as scheduler-dependent; throughput is
-    # demonstrated by sample/issue1136.rb instead. Requires DuckDB >= 1.5.0
-    # (duckdb_scalar_function_set_init).
+    # demonstrated by sample/issue1136.rb instead.
     def test_scalar_function_runs_on_per_worker_proxy_threads
-      if ::DuckDBTest.duckdb_library_version < Gem::Version.new('1.5.0')
-        skip 'per-worker proxy requires DuckDB >= 1.5.0'
-      end
-
       rows = 500_000
       @con.execute('SET threads=4')
       @con.execute("CREATE TABLE large_parallel AS SELECT range::INTEGER AS value FROM range(#{rows})")
@@ -788,12 +780,8 @@ module DuckDBTest
     # frozen to make thread creation raise ThreadError; that cannot be undone,
     # so the scenario runs in a child process. The leak itself is not
     # observable from Ruby - this guards the failure path against crashes and
-    # hangs. Requires DuckDB >= 1.5.0 (duckdb_scalar_function_set_init).
+    # hangs.
     def test_scalar_function_falls_back_when_proxy_thread_creation_fails
-      if ::DuckDBTest.duckdb_library_version < Gem::Version.new('1.5.0')
-        skip 'per-worker proxy requires DuckDB >= 1.5.0'
-      end
-
       script = <<~RUBY
         require 'duckdb'
         con = DuckDB::Database.open.connect
@@ -829,13 +817,8 @@ module DuckDBTest
     # thread that kills its own proxy once it is idle waiting for the next
     # request. The worker must not wait forever on the dead proxy; the query
     # must finish via the global executor. Runs in a child process so a hang
-    # is killed by the timeout instead of blocking the suite. Requires
-    # DuckDB >= 1.5.0 (duckdb_scalar_function_set_init).
+    # is killed by the timeout instead of blocking the suite.
     def test_scalar_function_survives_killed_proxy_thread
-      if ::DuckDBTest.duckdb_library_version < Gem::Version.new('1.5.0')
-        skip 'per-worker proxy requires DuckDB >= 1.5.0'
-      end
-
       script = <<~RUBY
         require 'duckdb'
         con = DuckDB::Database.open.connect

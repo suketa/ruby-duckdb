@@ -9,10 +9,6 @@
 #include "ruby/atomic.h"
 #include <duckdb.h>
 
-#ifdef HAVE_DUCKDB_UNSAFE_VECTOR_ASSIGN_STRING_ELEMENT_LEN
-#define HAVE_DUCKDB_H_GE_V1_5_0 1
-#endif
-
 #ifdef HAVE_DUCKDB_GEOMETRY_TYPE_GET_CRS
 #define HAVE_DUCKDB_H_GE_V1_5_2 1
 #endif

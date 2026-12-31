@@ -70,9 +70,7 @@ Init_duckdb_native(void) {
     rbduckdb_init_table_function_bind_info();
     rbduckdb_init_table_function_init_info();
     rbduckdb_init_table_function_function_info();
-#ifdef HAVE_DUCKDB_H_GE_V1_5_0
     rbduckdb_init_table_description();
-#endif
     rbduckdb_init_arrow_array_stream();
     rbduckdb_init_arrow_import();
 }

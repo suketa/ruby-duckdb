@@ -41,9 +41,7 @@ static VALUE appender__append_data_chunk(VALUE self, VALUE chunk);
 static VALUE appender__append_default_to_chunk(VALUE self, VALUE chunk, VALUE col, VALUE row);
 static VALUE appender__flush(VALUE self);
 
-#ifdef HAVE_DUCKDB_H_GE_V1_5_0
 static VALUE appender__clear(VALUE self);
-#endif
 
 static VALUE appender__add_column(VALUE self, VALUE name);
 static VALUE appender__clear_columns(VALUE self);
@@ -464,12 +462,10 @@ static VALUE appender__flush(VALUE self) {
     return state_to_rbool(duckdb_appender_flush(appender_of(self)));
 }
 
-#ifdef HAVE_DUCKDB_H_GE_V1_5_0
 /* :nodoc: */
 static VALUE appender__clear(VALUE self) {
     return state_to_rbool(duckdb_appender_clear(appender_of(self)));
 }
-#endif
 
 /* :nodoc: */
 static VALUE appender__add_column(VALUE self, VALUE name) {
@@ -508,9 +504,7 @@ void rbduckdb_init_appender(void) {
     rb_define_private_method(cDuckDBAppender, "_end_row", appender__end_row, 0);
     rb_define_private_method(cDuckDBAppender, "_flush", appender__flush, 0);
 
-#ifdef HAVE_DUCKDB_H_GE_V1_5_0
     rb_define_private_method(cDuckDBAppender, "_clear", appender__clear, 0);
-#endif
 
     rb_define_private_method(cDuckDBAppender, "_add_column", appender__add_column, 1);
     rb_define_private_method(cDuckDBAppender, "_clear_columns", appender__clear_columns, 0);

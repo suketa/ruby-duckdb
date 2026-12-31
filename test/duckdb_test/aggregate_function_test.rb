@@ -30,9 +30,6 @@ module DuckDBTest
     end
 
     def test_time_ns_parameter_and_return_type
-      # The C API supports TIME_NS fully on DuckDB >= 1.5.0.
-      skip 'TIME_NS requires DuckDB >= 1.5.0' if ::DuckDBTest.duckdb_library_version < Gem::Version.new('1.5.0')
-
       af = DuckDB::AggregateFunction.create(
         name: 'my_max_time_ns',
         return_type: :time_ns,

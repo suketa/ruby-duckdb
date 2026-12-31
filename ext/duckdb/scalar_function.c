@@ -17,9 +17,7 @@ static VALUE scalar_function_set_function(VALUE self);
 static VALUE scalar_function__set_bind(VALUE self);
 static void scalar_function_callback(duckdb_function_info info, duckdb_data_chunk input, duckdb_vector output);
 static void scalar_function_bind_callback(duckdb_bind_info info);
-#ifdef HAVE_DUCKDB_H_GE_V1_5_0
 static void scalar_function_init_callback(duckdb_init_info info);
-#endif
 
 
 struct callback_arg {
@@ -217,10 +215,8 @@ static void scalar_function_callback(duckdb_function_info info, duckdb_data_chun
     arg.row_count = duckdb_data_chunk_get_size(input);
     arg.col_count = duckdb_data_chunk_get_column_count(input);
 
-#ifdef HAVE_DUCKDB_H_GE_V1_5_0
-    /* On DuckDB >= 1.5.0 each worker thread carries its own proxy (see init). */
+    /* Each worker thread carries its own proxy (see init). */
     proxy = (struct worker_proxy *)duckdb_scalar_function_get_state(info);
-#endif
     rbduckdb_function_executor_dispatch_via_proxy(execute_callback_protected, &arg, proxy);
 }
 
@@ -277,9 +273,8 @@ static VALUE cleanup_callback(VALUE varg) {
     return Qnil;
 }
 
-#ifdef HAVE_DUCKDB_H_GE_V1_5_0
 /*
- * Per-worker init for the execute path (DuckDB >= 1.5.0).
+ * Per-worker init for the execute path.
  *
  * Runs once on each worker thread that will execute the callback. Creates the
  * worker's proxy and stores it as per-worker state, so the execute callback
@@ -293,7 +288,6 @@ static void scalar_function_init_callback(duckdb_init_info info) {
         duckdb_scalar_function_init_set_state(info, proxy, rbduckdb_worker_proxy_destroy);
     }
 }
-#endif
 
 rubyDuckDBScalarFunction *rbduckdb_get_struct_scalar_function(VALUE obj) {
     rubyDuckDBScalarFunction *ctx;
@@ -315,10 +309,8 @@ static VALUE scalar_function_set_function(VALUE self) {
 
     duckdb_scalar_function_set_extra_info(p->scalar_function, p, NULL);
     duckdb_scalar_function_set_function(p->scalar_function, scalar_function_callback);
-#ifdef HAVE_DUCKDB_H_GE_V1_5_0
-    /* Per-worker proxy threads for the execute path (DuckDB >= 1.5.0). */
+    /* Per-worker proxy threads for the execute path. */
     duckdb_scalar_function_set_init(p->scalar_function, scalar_function_init_callback);
-#endif
 
     /*
      * Mark as volatile to prevent constant folding during query optimization.

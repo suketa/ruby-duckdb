@@ -3,8 +3,7 @@
 require 'test_helper'
 
 module DuckDBTest
-  if defined?(DuckDB::TableDescription)
-  class TableDescriptionTest < Minitest::Test # rubocop:disable Layout/IndentationWidth
+  class TableDescriptionTest < Minitest::Test
     def setup
       @db = DuckDB::Database.open
       @con = @db.connect
@@ -118,6 +117,5 @@ module DuckDBTest
 
       assert_instance_of DuckDB::TableDescription, td
     end
-  end
   end
 end

@@ -46,7 +46,7 @@ void rbduckdb_function_executor_dispatch(rbduckdb_function_callback_t cb, void *
 
 /*
  * ============================================================================
- * Per-worker proxy threads (DuckDB >= 1.5.0)
+ * Per-worker proxy threads
  * ============================================================================
  *
  * The global executor above serializes every non-Ruby-thread callback through

@@ -206,12 +206,7 @@ module DuckDBTest
     # fails on the old implementation. Simultaneity assertions (max
     # concurrency) are avoided as scheduler-dependent; sample/issue1136.rb
     # demonstrates the throughput win for the scalar twin of this mechanism.
-    # Requires DuckDB >= 1.5.0 (duckdb_table_function_set_local_init).
     def test_execute_runs_on_per_worker_proxy_threads
-      if ::DuckDBTest.duckdb_library_version < Gem::Version.new('1.5.0')
-        skip 'per-worker proxy requires DuckDB >= 1.5.0'
-      end
-
       chunks = 64
       rows_per_chunk = 100
       remaining = chunks
