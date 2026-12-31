@@ -382,10 +382,8 @@ static VALUE table_function_execute(VALUE self) {
 
     RB_OBJ_WRITE(self, &ctx->execute_proc, rb_block_proc());
     duckdb_table_function_set_function(ctx->table_function, table_function_execute_callback);
-#ifdef HAVE_DUCKDB_H_GE_V1_5_0
-    /* Per-worker proxy threads for the execute path (DuckDB >= 1.5.0). */
+    /* Per-worker proxy threads for the execute path. */
     duckdb_table_function_set_local_init(ctx->table_function, table_function_local_init_callback);
-#endif
 
     rbduckdb_function_executor_ensure_started();
 
@@ -546,9 +544,7 @@ static void table_function_local_init_callback(duckdb_init_info info) {
     }
     duckdb_init_set_init_data(info, state, table_function_local_state_destroy);
 
-#ifdef HAVE_DUCKDB_H_GE_V1_5_0
     state->proxy = rbduckdb_worker_proxy_create_for_current_thread();
-#endif
 
     if (ctx->local_init_proc == Qnil) return;
 

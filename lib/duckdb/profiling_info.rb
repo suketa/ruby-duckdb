@@ -7,7 +7,7 @@ module DuckDB
   # Each node holds its metrics as a Hash of String to String, exactly as
   # DuckDB reports them, and its child nodes. The metric names and the
   # shape of the tree are defined by DuckDB and differ between DuckDB
-  # versions (for example, DuckDB 1.4 uses keys like "OPERATOR_TIMING"
+  # versions (for example, DuckDB 1.5 uses keys like "OPERATOR_TIMING"
   # while 2.0 uses "timing").
   #
   #   con.query("PRAGMA enable_profiling = 'no_output'")

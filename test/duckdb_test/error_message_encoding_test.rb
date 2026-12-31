@@ -82,8 +82,6 @@ module DuckDBTest
     end
 
     def test_table_description_error_message_is_utf8
-      skip 'DuckDB::TableDescription requires DuckDB 1.5.0 or later' unless defined?(DuckDB::TableDescription)
-
       err = assert_raises(DuckDB::Error) { DuckDB::TableDescription.new(@con, 'nope_é') }
 
       assert_utf8(err.message)

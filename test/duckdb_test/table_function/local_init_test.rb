@@ -244,10 +244,6 @@ module DuckDBTest
     end
 
     def test_parallel_scan_with_local_init_still_uses_per_worker_proxies
-      if ::DuckDBTest.duckdb_library_version < Gem::Version.new('1.5.0')
-        skip 'per-worker proxy requires DuckDB >= 1.5.0'
-      end
-
       @connection.execute('SET threads=4')
       table_function = build_table_function('local_parallel_proxies')
       values = [1, 2, 3]

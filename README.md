@@ -329,7 +329,7 @@ digit is reserved for ruby-duckdb-only releases, such as gem bug fixes or new
 gem features. For example, `1.5.1.1` still targets DuckDB `1.5.1`.
 
 We also aim to support the latest release from the previous minor series, so
-the `1.5.1.x` series should also support DuckDB `1.4.x`.
+the `2.0.1.x` series should also support DuckDB `1.5.x`.
 
 In addition, we try to support DuckDB LTS releases whenever practical.
 

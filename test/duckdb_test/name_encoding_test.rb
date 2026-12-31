@@ -66,8 +66,6 @@ module DuckDBTest
     end
 
     def test_table_description_column_name_with_invalid_utf8_matches_result_column_name
-      skip 'DuckDB::TableDescription requires DuckDB 1.5.0 or later' unless defined?(DuckDB::TableDescription)
-
       query_or_skip("CREATE TABLE t (\"#{invalid_name}\" INTEGER)")
       name = DuckDB::TableDescription.new(@con, 't').column_descriptions.first.name
 
