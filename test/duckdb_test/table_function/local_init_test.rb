@@ -224,7 +224,71 @@ module DuckDBTest
       assert_raises(DuckDB::Error) { saved_init_info.init_data = { token: 'late' } }
     end
 
+    def test_parallel_scan_keeps_local_init_data_per_state
+      @connection.execute('SET threads=4')
+      table_function = build_table_function('local_parallel_states')
+      values = [1, 2, 3]
+      created = 0
+      mutex = Mutex.new
+      table_function.init { |init_info| init_info.max_threads = 4 }
+      table_function.local_init do |init_info|
+        mutex.synchronize { created += 1 }
+        init_info.init_data = { pos: 0 }
+      end
+      table_function.execute { |func_info, output| emit_next_value(func_info.local_init_data, values, output) }
+
+      rows = run_query(table_function, 'SELECT COUNT(*) FROM local_parallel_states()')
+
+      assert_equal 4, created
+      assert_equal [[12]], rows
+    end
+
+    def test_parallel_scan_with_local_init_still_uses_per_worker_proxies
+      if ::DuckDBTest.duckdb_library_version < Gem::Version.new('1.5.0')
+        skip 'per-worker proxy requires DuckDB >= 1.5.0'
+      end
+
+      @connection.execute('SET threads=4')
+      table_function = build_table_function('local_parallel_proxies')
+      values = [1, 2, 3]
+      threads = {}
+      mutex = Mutex.new
+      arrived = ConditionVariable.new
+      deadline = monotonic_now + 5
+      table_function.init { |init_info| init_info.max_threads = 4 }
+      table_function.local_init { |init_info| init_info.init_data = { pos: 0 } }
+      table_function.execute do |func_info, output|
+        mutex.synchronize do
+          threads[Thread.current] = true
+          arrived.broadcast
+          until threads.size > 2 || (remaining = deadline - monotonic_now) <= 0
+            arrived.wait(mutex, remaining)
+          end
+        end
+        emit_next_value(func_info.local_init_data, values, output)
+      end
+
+      rows = run_query(table_function, 'SELECT COUNT(*) FROM local_parallel_proxies()')
+
+      assert_operator threads.size, :>, 2, 'expected execute on per-worker proxy threads'
+      assert_equal [[12]], rows
+    end
+
     private
+
+    def emit_next_value(state, values, output)
+      if state[:pos] < values.size
+        output.set_value(0, 0, values[state[:pos]])
+        state[:pos] += 1
+        output.size = 1
+      else
+        output.size = 0
+      end
+    end
+
+    def monotonic_now
+      Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    end
 
     def build_table_function(name)
       table_function = DuckDB::TableFunction.new
