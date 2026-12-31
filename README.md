@@ -151,7 +151,7 @@ result = pending_result.execute_pending
 result.each.first
 ```
 
-Here is [the benchmark](./benchmark/async_query.rb).
+See the [async query example](./sample/async_query.rb).
 
 ### Using BLOB column
 
