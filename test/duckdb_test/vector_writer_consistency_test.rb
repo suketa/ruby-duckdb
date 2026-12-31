@@ -94,6 +94,15 @@ module DuckDBTest
       assert_equal '-2.00', as_varchar(type, BigDecimal('-1.995'), 'decimal_half')
     end
 
+    def test_data_chunk_decimal_out_of_range_raises
+      chunk = DuckDB::DataChunk.new([DuckDB::LogicalType.create_decimal(4, 2)])
+
+      chunk.set_value(0, 0, BigDecimal('99.994'))
+      chunk.set_value(0, 0, BigDecimal('-99.994'))
+      assert_raises(RangeError) { chunk.set_value(0, 0, BigDecimal('99.995')) }
+      assert_raises(RangeError) { chunk.set_value(0, 0, BigDecimal('-99.995')) }
+    end
+
     def test_data_chunk_set_value_replaces_null
       @con.execute('CREATE TABLE t_null (i INTEGER)')
       chunk = DuckDB::DataChunk.new([DuckDB::LogicalType::INTEGER])
