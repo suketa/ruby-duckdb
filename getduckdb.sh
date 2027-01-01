@@ -1,6 +1,6 @@
 #!/bin/sh
 
-MACHINE=`uname -m`
+MACHINE=$(uname -m)
 
 case "$MACHINE" in
   "x86_64")
