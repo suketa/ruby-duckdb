@@ -32,6 +32,10 @@ jobs:
           REPO: ${{ github.repository }}
           RUN_ID: ${{ github.event.workflow_run.id }}
           RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          WORKFLOW_ID: ${{ github.event.workflow_run.workflow_id }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          HEAD_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
+          EVENT: ${{ github.event.workflow_run.event }}
         run: |
           jobs=$(gh api "repos/${REPO}/actions/runs/${RUN_ID}/attempts/${RUN_ATTEMPT}/jobs?per_page=100")
           failed=$(echo "${jobs}" | jq '[.jobs[] | select(.conclusion == "failure" or .conclusion == "timed_out")] | length')
@@ -45,5 +49,25 @@ jobs:
 
           # Give the macOS runner pool some time before trying again.
           sleep 300
+
+          # Someone may have re-run it by hand during the wait.
+          run=$(gh api "repos/${REPO}/actions/runs/${RUN_ID}")
+          status=$(echo "${run}" | jq -r '.status')
+          attempt=$(echo "${run}" | jq -r '.run_attempt')
+          if [ "${status}" != "completed" ] || [ "${attempt}" != "${RUN_ATTEMPT}" ]; then
+            echo "Run ${RUN_ID} changed during the wait (status ${status}, attempt ${attempt}). Skipping."
+            exit 0
+          fi
+
+          # Re-running an older run would cancel a newer one through the
+          # concurrency group, so only re-run the latest run for this branch.
+          latest=$(gh api -X GET "repos/${REPO}/actions/workflows/${WORKFLOW_ID}/runs" \
+            -f branch="${HEAD_BRANCH}" -f event="${EVENT}" -F per_page=20 \
+            | jq --arg repo "${HEAD_REPO}" '[.workflow_runs[] | select(.head_repository.full_name == $repo)] | max_by(.id) | .id')
+          if [ "${latest}" != "${RUN_ID}" ]; then
+            echo "A newer run (${latest}) exists for ${HEAD_BRANCH}. Skipping."
+            exit 0
+          fi
+
           gh api -X POST "repos/${REPO}/actions/runs/${RUN_ID}/rerun-failed-jobs"
           echo "Re-ran failed jobs of run ${RUN_ID} (attempt ${RUN_ATTEMPT})."
