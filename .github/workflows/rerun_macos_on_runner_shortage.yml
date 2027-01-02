@@ -1,0 +1,49 @@
+name: Rerun MacOS on runner shortage
+
+# GitHub-hosted macOS runners are sometimes unavailable. The job then ends as
+# "cancelled" with no steps ("The job was not acquired by Runner of type hosted
+# even after multiple attempts"), and the MacOS run fails without running any
+# test. Re-run only those jobs, a limited number of times, and never when a test
+# really failed.
+#
+# workflow_run only fires for this file as it is on the default branch.
+
+on:
+  workflow_run:
+    workflows:
+      - MacOS
+    types:
+      - completed
+
+permissions:
+  actions: write
+
+jobs:
+  rerun:
+    if: >-
+      github.event.workflow_run.conclusion == 'failure' &&
+      github.event.workflow_run.run_attempt < 3
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Re-run jobs that never got a runner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: |
+          jobs=$(gh api "repos/${REPO}/actions/runs/${RUN_ID}/attempts/${RUN_ATTEMPT}/jobs?per_page=100")
+          failed=$(echo "${jobs}" | jq '[.jobs[] | select(.conclusion == "failure" or .conclusion == "timed_out")] | length')
+          starved=$(echo "${jobs}" | jq '[.jobs[] | select(.conclusion == "cancelled" and (.steps | length) == 0)] | length')
+          echo "failed jobs: ${failed}, jobs that never got a runner: ${starved}"
+
+          if [ "${failed}" -ne 0 ] || [ "${starved}" -eq 0 ]; then
+            echo "Nothing to re-run."
+            exit 0
+          fi
+
+          # Give the macOS runner pool some time before trying again.
+          sleep 300
+          gh api -X POST "repos/${REPO}/actions/runs/${RUN_ID}/rerun-failed-jobs"
+          echo "Re-ran failed jobs of run ${RUN_ID} (attempt ${RUN_ATTEMPT})."
