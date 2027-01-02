@@ -3,6 +3,7 @@
 struct vector_writer_type {
     duckdb_type type_id;
     struct {
+        uint8_t width;
         uint8_t scale;
         duckdb_type internal_type;
     } decimal;
@@ -86,9 +87,11 @@ static int scale_add(int64_t value, int64_t factor, int64_t sub, int64_t *out) {
 static void vector_writer_type_load(duckdb_logical_type logical_type, struct vector_writer_type *type) {
     type->type_id = duckdb_get_type_id(logical_type);
     if (type->type_id == DUCKDB_TYPE_DECIMAL) {
+        type->decimal.width = duckdb_decimal_width(logical_type);
         type->decimal.scale = duckdb_decimal_scale(logical_type);
         type->decimal.internal_type = duckdb_decimal_internal_type(logical_type);
     } else {
+        type->decimal.width = 0;
         type->decimal.scale = 0;
         type->decimal.internal_type = DUCKDB_TYPE_INVALID;
     }
@@ -280,7 +283,7 @@ static void vector_writer_convert(const struct vector_writer_type *type, VALUE v
             break;
         }
         case DUCKDB_TYPE_DECIMAL: {
-            VALUE int_val = rb_funcall(mDuckDBConverter, id__decimal_to_unscaled, 2, value, INT2NUM(type->decimal.scale));
+            VALUE int_val = rb_funcall(mDuckDBConverter, id__decimal_to_unscaled, 3, value, INT2NUM(type->decimal.width), INT2NUM(type->decimal.scale));
 
             switch (type->decimal.internal_type) {
                 case DUCKDB_TYPE_SMALLINT:

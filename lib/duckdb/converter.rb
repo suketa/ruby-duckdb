@@ -134,8 +134,11 @@ module DuckDB
       BigDecimal("#{value}e-#{scale}")
     end
 
-    def _decimal_to_unscaled(value, scale)
-      (value * (10**scale)).to_i
+    def _decimal_to_unscaled(value, width, scale)
+      unscaled = (value * (10**scale)).round
+      raise RangeError, "value out of range for DECIMAL(#{width},#{scale})" if unscaled.abs >= 10**width
+
+      unscaled
     end
 
     def _to_interval_from_vector(months, days, micros)

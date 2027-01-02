@@ -21,6 +21,8 @@ All notable changes to this project will be documented in this file.
 - fix `DuckDB::Interval.iso8601_parse` losing the minus sign when the seconds are between -1 and 0 (e.g. `PT-0.5S`).
 - fix `TIMESTAMPTZ` values `infinity` and `-infinity` being returned as a `Time` in the year 294247 or -290308. They are now returned as `'infinity'` and `'-infinity'`, the same as for `TIMESTAMP` and `DATE`.
 - fix `DuckDB::PreparedStatement#bind_timestamp_tz` converting the given `Time` itself to UTC, which raised `FrozenError` for a frozen `Time`.
+- fix DECIMAL return values of UDFs (and `DuckDB::DataChunk#set_value`) being truncated instead of rounded to the scale, e.g. the `Float` `19.99` was stored as `19.98`. They are now rounded, as DuckDB rounds a value cast to DECIMAL.
+- fix values that do not fit into the DECIMAL type of a UDF or `DuckDB::DataChunk#set_value` being stored anyway, e.g. `400` for `DECIMAL(4,2)` came back as `-255.36`. They now raise `RangeError` (`DuckDB::Error` in a query).
 
 # 2.0.1.0 - 2026-11-27
 - bump up DuckDB 2.0.1 on CI.

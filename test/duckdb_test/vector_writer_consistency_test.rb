@@ -87,6 +87,36 @@ module DuckDBTest
       assert_equal expected, as_varchar(:timestamp_ns, NS_TIME, 'tsns_nanos')
     end
 
+    def test_decimal_rounds_float_to_scale
+      type = DuckDB::LogicalType.create_decimal(10, 2)
+
+      assert_equal '19.99', via_scalar_function('decimal_float', type, 19.99)
+      assert_equal '19.99', via_table_function('decimal_float', type, 19.99)
+    end
+
+    def test_decimal_rounds_half_away_from_zero
+      type = DuckDB::LogicalType.create_decimal(10, 2)
+
+      assert_equal '-2.00', via_scalar_function('decimal_half', type, BigDecimal('-1.995'))
+      assert_equal '-2.00', via_table_function('decimal_half', type, BigDecimal('-1.995'))
+    end
+
+    def test_decimal_out_of_range_raises
+      type = DuckDB::LogicalType.create_decimal(4, 2)
+
+      assert_raises(DuckDB::Error) { via_scalar_function('decimal_out_of_range', type, 400) }
+      assert_raises(DuckDB::Error) { via_table_function('decimal_out_of_range', type, 400) }
+    end
+
+    def test_data_chunk_decimal_out_of_range_raises
+      chunk = DuckDB::DataChunk.new([DuckDB::LogicalType.create_decimal(4, 2)])
+
+      chunk.set_value(0, 0, BigDecimal('99.994'))
+      chunk.set_value(0, 0, BigDecimal('-99.994'))
+      assert_raises(RangeError) { chunk.set_value(0, 0, BigDecimal('99.995')) }
+      assert_raises(RangeError) { chunk.set_value(0, 0, BigDecimal('-99.995')) }
+    end
+
     def test_data_chunk_set_value_replaces_null
       @con.execute('CREATE TABLE t_null (i INTEGER)')
       chunk = DuckDB::DataChunk.new([DuckDB::LogicalType::INTEGER])
